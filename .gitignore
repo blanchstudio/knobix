@@ -1,0 +1,11 @@
+.build/
+/dist/
+/_site/
+/qmk_firmware/
+*.bin
+*.hex
+*.uf2
+tools/sim/test
+tools/sim/dev
+node_modules/
+.DS_Store

@@ -1,0 +1,157 @@
+# Knobix CI: build + test on every push, then deploy per environment.
+#   dev branch  -> environment "dev":        site at /dev/,  firmware as a workflow artifact
+#   main branch -> environment "test":       site at /test/, pre-release "Test build (main)"
+#   tag vX.Y    -> environment "production": GitHub Release vX.Y + site at the root
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+    tags: ['v*']
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  QMK_DIR: ${{ github.workspace }}/../qmk_firmware
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      short: ${{ steps.meta.outputs.short }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        run: |
+          echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
+          echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "qmk=$(cat scripts/QMK_COMMIT)" >> "$GITHUB_OUTPUT"
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi dfu-util zip
+          python3 -m venv ~/qmkenv && ~/qmkenv/bin/pip install -q qmk
+          echo "$HOME/qmkenv/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ env.QMK_DIR }}
+          key: qmk-${{ steps.meta.outputs.qmk }}-v1
+
+      - name: Build firmware (QMK ${{ steps.meta.outputs.qmk }})
+        run: scripts/build-firmware.sh "$QMK_DIR" fw
+
+      - name: Firmware logic tests (tools/sim)
+        run: scripts/test-firmware.sh "$QMK_DIR"
+
+      - name: Package release files
+        run: |
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) scripts/package-release.sh fw dist
+          echo '### Firmware' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat dist/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: knobix-v${{ steps.meta.outputs.version }}-${{ steps.meta.outputs.short }}
+          path: dist/
+          if-no-files-found: error
+
+  deploy-dev:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: dev
+      url: https://blanchstudio.github.io/knobix/dev/
+    permissions:
+      contents: write
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/build-site.sh _site "DEV · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _site
+          destination_dir: dev
+          keep_files: false
+          commit_message: 'dev site ${{ needs.build.outputs.short }}'
+
+  deploy-test:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: test
+      url: https://blanchstudio.github.io/knobix/test/
+    permissions:
+      contents: write
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: knobix-v${{ needs.build.outputs.version }}-${{ needs.build.outputs.short }}
+          path: dist
+      - run: scripts/build-site.sh _site "TEST · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}"
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _site
+          destination_dir: test
+          keep_files: false
+          commit_message: 'test site ${{ needs.build.outputs.short }}'
+      - name: Update the "Test build (main)" pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete test-latest --yes --cleanup-tag 2>/dev/null || true
+          gh release create test-latest dist/* --prerelease --target "$GITHUB_SHA" \
+            --title "Test build (main) · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}" \
+            --notes "Automatic build of \`main\` (${GITHUB_SHA}). For testing only: not a release. Site: https://blanchstudio.github.io/knobix/test/"
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://blanchstudio.github.io/knobix/
+    permissions:
+      contents: write
+    concurrency: pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check tag, version and branch
+        run: |
+          [ "$GITHUB_REF_NAME" = "v$(cat VERSION)" ] || { echo "::error::tag $GITHUB_REF_NAME does not match VERSION $(cat VERSION)"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::tag is not on main"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          name: knobix-v${{ needs.build.outputs.version }}-${{ needs.build.outputs.short }}
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=${{ needs.build.outputs.version }}
+          awk -v h="## v$V" 'index($0,h)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+          { echo; echo "### Files"; echo '```'; cat dist/SHA256SUMS.txt; echo '```';
+            echo "Configurator online: https://blanchstudio.github.io/knobix/#configurator"; } >> notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Knobix v$V" --notes-file notes.md --verify-tag
+      - run: scripts/build-site.sh _site
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: _site
+          keep_files: true
+          commit_message: 'production site ${{ github.ref_name }}'

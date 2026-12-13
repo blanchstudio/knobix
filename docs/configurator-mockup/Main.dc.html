@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Knobix configurator</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111214}
+a{color:#4fd2ff}a:hover{color:#9be6ff}
+button,select,input{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4fd2ff;outline-offset:2px}
+input[type=number]{width:84px;min-height:44px;padding:0 10px;font-size:16px;background:#0b0c0e;color:#eceae6;border:1px solid #3a3d42;border-radius:8px}
+select{min-height:44px;padding:0 10px;font-size:16px;background:#0b0c0e;color:#eceae6;border:1px solid #3a3d42;border-radius:8px}
+</style>
+</helmet>
+<div style="position: relative; min-height: 900px; background: #111214; color: #eceae6; font: 15px/1.5 Inter, system-ui, sans-serif">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px clamp(16px, 3vw, 32px); border-bottom: 1px solid #2c2f35; background: #16181b">
+<div style="font: 700 22px/1 'Space Grotesk', Inter, sans-serif; letter-spacing: -0.01em">Knobix <span style="color: #a5a7ad; font-weight: 500">Configurator</span></div>
+<sc-if value="{{connected}}" hint-placeholder-val="{{ true }}">
+<nav style="display: flex; gap: 4px; background: #0b0c0e; border: 1px solid #2c2f35; border-radius: 10px; padding: 3px">
+<button onClick="{{goEdit}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer; background: {{tabEditBg}}; color: {{tabEditFg}}">Controls</button>
+<button onClick="{{goBackup}}" style="min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer; background: {{tabBackupBg}}; color: {{tabBackupFg}}">Backup &amp; restore</button>
+</nav>
+</sc-if>
+<div style="flex: 1 1 0"></div>
+<sc-if value="{{connected}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: #a5a7ad">
+<span style="width: 10px; height: 10px; border-radius: 50%; background: #2bd65a; box-shadow: 0 0 8px #2bd65a"></span>
+<span><b style="color: #eceae6">{{deviceName}}</b> · firmware 1.3 · USB</span>
+<button onClick="{{disconnect}}" style="min-height: 40px; padding: 0 12px; background: transparent; color: #a5a7ad; border: 1px solid #3a3d42; border-radius: 8px; cursor: pointer">Disconnect</button>
+</div>
+<button onClick="{{openSave}}" disabled="{{noChanges}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; cursor: pointer; font-weight: 600; background: {{saveBg}}; color: {{saveFg}}">Save to Knobix{{saveCount}}</button>
+</sc-if>
+</header>
+
+<sc-if value="{{isConnect}}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1240px; margin: 0 auto; padding: clamp(24px, 5vw, 64px) clamp(16px, 3vw, 32px); display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font: 700 clamp(34px, 4.5vw, 50px)/1.05 'Space Grotesk', Inter, sans-serif">Connect your Knobix</h1>
+<p style="margin: 0; font-size: 17px; max-width: 52ch">Change the colour and the CC number of every key and knob, then save them into the keyboard. No reflashing: Knobix keeps your settings when you plug it into your External Device.</p>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; color: #cfd0d4">
+<li>Plug Knobix into this computer with its USB cable.</li>
+<li>Click Connect, then allow MIDI and “system exclusive” access when the browser asks.</li>
+<li>Edit, press Save, unplug, and plug it into your External Device.</li>
+</ol>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button onClick="{{connect}}" style="min-height: 52px; padding: 0 28px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 17px; background: #4fd2ff; color: #06141a">{{connectLabel}}</button>
+<button onClick="{{demo}}" style="min-height: 52px; padding: 0 18px; border: 1px solid #3a3d42; border-radius: 12px; cursor: pointer; background: transparent; color: #eceae6">Try without a keyboard</button>
+</div>
+<div style="border: 1px solid #2c2f35; border-radius: 12px; padding: 14px 16px; background: #1a1c20; font-size: 14px; color: #a5a7ad; display: flex; flex-direction: column; gap: 4px; max-width: 560px">
+<b style="color: #eceae6">Works in</b>
+<span>Chrome, Edge, Opera or Brave on macOS, Windows, Linux and ChromeOS, and Chrome on Android (USB-C cable or adapter).</span>
+<b style="color: #eceae6; margin-top: 6px">Not supported</b>
+<span>Safari, and every browser on iPhone and iPad. Firefox works only after installing its MIDI permission add-on when asked.</span>
+</div>
+</div>
+<div style="flex: 1 1 520px; display: flex; justify-content: center; overflow-x: auto">
+<div aria-hidden="true" style="position: relative; flex: none; width: 565px; height: 379px; border-radius: 30px; background: linear-gradient(#1d1e21, #121315); border: 1.5px solid #3b3e44; box-shadow: 0 14px 40px rgba(0,0,0,.6)">
+<div style="position: absolute; left: 25px; top: 30px; width: 330px; height: 330px; padding: 4px; box-sizing: border-box; background: #050506; border-radius: 5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{heroKeys}}" as="k" hint-placeholder-count="16">
+<div style="border-radius: 7px; background: {{k.bg}}; box-shadow: {{k.shadow}}"></div>
+</sc-for>
+</div>
+<div style="position: absolute; left: 377px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26282c, #0f1012); border: 2px dashed #3a3d42; box-sizing: border-box"></div>
+<div style="position: absolute; left: 487px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26282c, #0f1012); border: 2px dashed #3a3d42; box-sizing: border-box"></div>
+<div style="position: absolute; left: 431px; top: 117px; width: 68px; height: 9px; border-radius: 5px; background: #e9ebee; box-shadow: 0 0 12px rgba(255,255,255,.5)"></div>
+<div style="position: absolute; left: 392px; top: 197px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #26282c, #0f1012); border: 2px dashed #3a3d42; box-sizing: border-box"></div>
+</div>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{ true }}">
+<main style="max-width: 1320px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 40px; display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+<section style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span style="font-size: 14px; color: #a5a7ad; margin-right: 4px">Rows 2–3 page (up to 5)</span>
+<sc-for list="{{pages}}" as="p" hint-placeholder-count="5">
+<button onClick="{{p.pick}}" aria-label="{{p.aria}}" style="min-height: 44px; min-width: 56px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border-radius: 10px; cursor: pointer; background: {{p.bg}}; color: #eceae6; border: {{p.border}}"><span style="width: 14px; height: 14px; border-radius: 4px; background: {{p.dot}}; box-shadow: 0 0 8px {{p.dot}}"></span>{{p.n}}</button>
+</sc-for>
+<sc-if value="{{canAddPage}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{addPage}}" style="min-height: 44px; padding: 0 12px; border-radius: 10px; cursor: pointer; background: transparent; color: #4fd2ff; border: 1px dashed #3a3d42">+ Add page</button>
+</sc-if>
+<div style="flex: 1 1 0"></div>
+<div style="display: flex; gap: 4px; background: #0b0c0e; border: 1px solid #2c2f35; border-radius: 10px; padding: 3px" role="group" aria-label="LED preview">
+<button onClick="{{viewIdle}}" style="min-height: 38px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer; background: {{idleBg}}; color: #eceae6">Idle LEDs</button>
+<button onClick="{{viewActive}}" style="min-height: 38px; padding: 0 12px; border: 0; border-radius: 8px; cursor: pointer; background: {{activeBg}}; color: #eceae6">Active LEDs</button>
+</div>
+</div>
+
+<div style="background: #1a1c20; border: 1px solid #2c2f35; border-radius: 18px; padding: clamp(16px, 3vw, 36px); display: flex; justify-content: center; overflow-x: auto">
+<div style="position: relative; flex: none; width: 565px; height: 379px; border-radius: 30px; background: linear-gradient(#1d1e21, #121315); border: 1.5px solid #3b3e44; box-shadow: 0 14px 40px rgba(0,0,0,.6)">
+<div style="position: absolute; left: 25px; top: 30px; width: 330px; height: 330px; padding: 4px; box-sizing: border-box; background: #050506; border-radius: 5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{keys}}" as="k" hint-placeholder-count="16">
+<button onClick="{{k.pick}}" aria-label="{{k.aria}}" style="border: 0; border-radius: 7px; cursor: pointer; padding: 0 0 7px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: {{k.bg}}; box-shadow: {{k.shadow}}; color: {{k.fg}}; font: 600 12px/1.2 Inter, sans-serif">{{k.label}}</button>
+</sc-for>
+</div>
+<button onClick="{{pickN0}}" aria-label="Top-left knob" style="position: absolute; left: 377px; top: 30px; width: 70px; height: 70px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 40% 35%, #26282c, #0f1012); border: 2px dashed #3a3d42; box-shadow: {{n0Ring}}; color: #a5a7ad; font-size: 11px">{{n0Label}}</button>
+<button onClick="{{pickN1}}" aria-label="Top-right knob" style="position: absolute; left: 487px; top: 30px; width: 70px; height: 70px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 40% 35%, #26282c, #0f1012); border: 2px dashed #3a3d42; box-shadow: {{n1Ring}}; color: #a5a7ad; font-size: 11px">{{n1Label}}</button>
+<div style="position: absolute; left: 431px; top: 117px; width: 68px; height: 9px; border-radius: 5px; background: #e9ebee; box-shadow: 0 0 12px rgba(255,255,255,.5)"></div>
+<button onClick="{{pickN2}}" aria-label="Big knob" style="position: absolute; left: 392px; top: 197px; width: 150px; height: 150px; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 40% 35%, #26282c, #0f1012); border: 2px dashed #3a3d42; box-shadow: {{n2Ring}}; color: #a5a7ad; font-size: 13px">{{n2Label}}</button>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #a5a7ad">Click a key or a knob to edit it. Pressing a key or turning a knob on the real Knobix selects it here too, and the keyboard's LEDs show your colours live before you save.</p>
+</section>
+
+<aside style="flex: 1 1 340px; min-width: 0; background: #1a1c20; border: 1px solid #2c2f35; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<div style="font-size: 13px; color: #a5a7ad">{{selGroup}}</div>
+<h2 style="margin: 2px 0 0; font: 700 26px/1.1 'Space Grotesk', Inter, sans-serif">{{selTitle}}</h2>
+<div style="font-size: 14px; color: #a5a7ad; margin-top: 4px">{{selHelp}}</div>
+</div>
+
+<sc-if value="{{isKey}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<b>Action</b>
+<div style="display: flex; gap: 4px; background: #0b0c0e; border: 1px solid #2c2f35; border-radius: 10px; padding: 3px" role="group" aria-label="Key action">
+<button onClick="{{setMute}}" style="flex: 1 1 0; min-height: 40px; border: 0; border-radius: 8px; cursor: pointer; background: {{muteTabBg}}; color: #eceae6">Mute / toggle</button>
+<button onClick="{{setFx}}" style="flex: 1 1 0; min-height: 40px; border: 0; border-radius: 8px; cursor: pointer; background: {{fxTabBg}}; color: #eceae6">FX</button>
+</div>
+</div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span><b>{{ccLabel}}</b><br><span style="font-size: 13px; color: #a5a7ad">{{ccNote}}</span></span>
+<input type="number" min="0" max="127" value="{{ccValue}}" onChange="{{onCC}}">
+</label>
+<sc-if value="{{hasDup}}" hint-placeholder-val="{{ false }}">
+<div style="background: #2a1d10; border: 1px solid #6b3d12; color: #ffc08a; border-radius: 10px; padding: 10px 12px; font-size: 14px">{{dupText}}</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isFxKey}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div><b>Knobs while this FX is blue</b> <span style="color: #a5a7ad; font-size: 13px">values 0 to 127</span></div>
+<sc-for list="{{fxKnobs}}" as="r" hint-placeholder-count="3">
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid #2c2f35">
+<span>{{r.name}}</span>
+<input type="number" min="0" max="127" value="{{r.cc}}" onChange="{{r.onCC}}">
+</label>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div><b>Colours</b> <span style="color: #a5a7ad; font-size: 13px">fixed for every FX key</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #ff2d2d"></span>Off</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #2f5bff"></span>On, selected</span>
+<span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 6px; background: #2bd65a"></span>On</span>
+</div>
+</div>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer">
+<input type="checkbox" checked="{{inGroup}}" onChange="{{toggleGroup}}" style="width: 22px; height: 22px">
+<span>{{groupLabel}}</span>
+</label>
+</sc-if>
+
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div><b>{{s.label}}</b> <span style="color: #a5a7ad; font-size: 13px">{{s.note}}</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{s.sw}}" as="w" hint-placeholder-count="9">
+<button onClick="{{w.pick}}" aria-label="{{w.name}}" title="{{w.name}}" style="width: 44px; height: 44px; border-radius: 10px; cursor: pointer; background: {{w.bg}}; border: {{w.border}}; color: #eceae6; font-size: 11px">{{w.text}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+
+<sc-if value="{{isKnob}}" hint-placeholder-val="{{ false }}">
+<div style="background: #0b0c0e; border: 1px solid #2c2f35; border-radius: 12px; padding: 12px 14px; font-size: 14px; color: #cfd0d4">{{knobTurn}}</div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<b>Push</b>
+<select value="{{pushValue}}" onChange="{{onPush}}">
+<option value="prev">Previous page</option>
+<option value="next">Next page</option>
+<option value="group">FX group on/off</option>
+<option value="none">Nothing</option>
+</select>
+</label>
+<sc-if value="{{showGroup}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<b>FX in the group</b>
+<span style="font-size: 13px; color: #a5a7ad">Push turns the ticked FX on or off together. While the group is on, turning this knob moves their Param 1 together.</span>
+<sc-for list="{{groupRows}}" as="g" hint-placeholder-count="4">
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px; border-bottom: 1px solid #2c2f35; cursor: pointer">
+<input type="checkbox" checked="{{g.on}}" onChange="{{g.toggle}}" style="width: 22px; height: 22px">
+<span style="width: 14px; height: 14px; border-radius: 4px; background: #ff2d2d"></span>
+<span><b>{{g.name}}</b> <span style="color: #a5a7ad; font-size: 13px">{{g.where}} · turns CC {{g.cc}}</span></span>
+</label>
+</sc-for>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{isPageKey}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{removePage}}" style="align-self: flex-start; min-height: 44px; padding: 0 14px; border-radius: 10px; cursor: pointer; background: transparent; color: #ff8a8a; border: 1px solid #5a2a2a">Delete page {{pageNo}}</button>
+</sc-if>
+</aside>
+</main>
+</sc-if>
+
+<sc-if value="{{isBackup}}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 1100px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 32px) 48px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0 0 6px; font: 700 clamp(30px, 4vw, 42px)/1.05 'Space Grotesk', Inter, sans-serif">Backup &amp; restore</h1>
+<p style="margin: 0; color: #a5a7ad; max-width: 64ch">Knobix stores one setup. Each Save to Knobix replaces it. To keep a copy on this computer, export it as a file. An import only fills the editor: nothing reaches Knobix until you press Save.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button onClick="{{exportFile}}" style="min-height: 48px; padding: 0 18px; border: 0; border-radius: 10px; cursor: pointer; font-weight: 600; background: #4fd2ff; color: #06141a">Export setup to a file</button>
+<button onClick="{{importFile}}" style="min-height: 48px; padding: 0 18px; border-radius: 10px; cursor: pointer; background: transparent; color: #eceae6; border: 1px solid #3a3d42">Import a setup file</button>
+</div>
+<div style="border: 1px solid #5a2a2a; border-radius: 16px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
+<div style="flex: 1 1 300px"><b>Factory settings</b><div style="font-size: 14px; color: #a5a7ad">Puts back the v1.2 layout: CC 102–117 for FX and knobs, five pages, mutes on CC 28–31.</div></div>
+<button onClick="{{askReset}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer; background: transparent; color: #ff8a8a; border: 1px solid #5a2a2a">Reset to factory</button>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{hasDialog}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(5,6,8,.72); display: flex; align-items: flex-start; justify-content: center; padding: 120px 16px 16px">
+<div role="dialog" aria-modal="true" style="width: 460px; max-width: 100%; background: #1a1c20; border: 1px solid #3a3d42; border-radius: 18px; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6)">
+<h2 style="margin: 0; font: 700 24px/1.15 'Space Grotesk', Inter, sans-serif">{{dlgTitle}}</h2>
+<p style="margin: 0; color: #cfd0d4">{{dlgText}}</p>
+<sc-if value="{{dlgList}}" hint-placeholder-val="{{ false }}">
+<ul style="margin: 0; padding-left: 20px; color: #a5a7ad; font-size: 14px">
+<sc-for list="{{changeList}}" as="c" hint-placeholder-count="3"><li>{{c.t}}</li></sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{dlgBusy}}" hint-placeholder-val="{{ false }}">
+<div style="height: 8px; border-radius: 4px; background: #0b0c0e; overflow: hidden"><div style="width: 62%; height: 100%; background: #4fd2ff"></div></div>
+</sc-if>
+<div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap">
+<sc-if value="{{dlgCancel}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{closeDlg}}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer; background: transparent; color: #eceae6; border: 1px solid #3a3d42">Cancel</button>
+</sc-if>
+<sc-if value="{{dlgOk}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{dlgAction}}" style="min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; cursor: pointer; font-weight: 600; background: {{dlgOkBg}}; color: #06141a">{{dlgOkLabel}}</button>
+</sc-if>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); background: #eceae6; color: #111214; border-radius: 12px; padding: 12px 18px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.5)">{{toast}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+const COL = { red: '#ff2d2d', orange: '#ff6a10', yellow: '#ffd21f', green: '#2bd65a', cyan: '#19d3e6', blue: '#2f5bff', violet: '#9a3cff', pink: '#ff3fa4', white: '#8e9096', off: '#26282c' };
+const NAME = { red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', cyan: 'Cyan', blue: 'Blue', violet: 'Violet', pink: 'Pink', white: 'Dim white', off: 'Off (dark)' };
+const DARKTXT = { orange: 1, yellow: 1, green: 1, cyan: 1, white: 1, pink: 1 };
+const PALETTE = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'violet', 'pink', 'white', 'off'];
+const KN = ['Top-left', 'Top-right', 'Big'];
+const MAXPAGES = 5;
+const range = (a, n) => Array.from({ length: n }, (_, i) => a + i);
+const fxKey = (cc, knobs) => ({ type: 'fx', cc, knobs, own: null });
+const muteKey = (cc) => ({ type: 'mute', cc, knobs: [0, 0, 0], own: null });
+function factory() {
+  return {
+    top: [fxKey(102, [106, 107, 108]), fxKey(103, [109, 110, 111]), fxKey(104, [112, 113, 114]), fxKey(105, [115, 116, 117])],
+    bottom: [28, 29, 30, 31].map(muteKey),
+    muteCol: { off: 'white', on: 'orange' },
+    pages: [
+      { color: 'white', keys: range(20, 8).map(muteKey) },
+      { color: 'violet', keys: range(70, 8).map(muteKey) },
+      { color: 'green', keys: [78, 79, 80, 81, 82, 83, 118, 119].map(muteKey) },
+      { color: 'blue', keys: range(85, 8).map(muteKey) },
+      { color: 'yellow', keys: [3, 9, 14, 15, 16, 17, 18, 19].map(muteKey) }
+    ],
+    active: 'orange', push: ['prev', 'next', 'group'], groupFx: ['t0', 't1', 't2']
+  };
+}
+function gigSetup() {
+  const c = factory();
+  c.pages = c.pages.slice(0, 3); c.pages[0].color = 'cyan';
+  c.pages[0].keys[0].own = 'pink'; c.pages[0].keys[1].own = 'pink';
+  c.active = 'yellow'; c.muteCol.on = 'red';
+  return c;
+}
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const clamp = (v) => Math.max(0, Math.min(127, parseInt(v, 10) || 0));
+const ring = '0 0 0 3px #111214, 0 0 0 6px #4fd2ff';
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { screen: 'connect', link: 'idle', cfg: factory(), page: 0, sel: 'k4', view: 'idle', changes: [], dialog: null, toast: '', pending: null };
+  }
+  edit(desc, fn) {
+    const cfg = clone(this.state.cfg); fn(cfg);
+    this.setState({ cfg, changes: [...this.state.changes, desc] });
+  }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  keyAt(cfg, i, page) {
+    const r = Math.floor(i / 4), c = i % 4;
+    if (r === 0) return { id: 't' + c, k: cfg.top[c], row: 'top' };
+    if (r === 3) return { id: 'b' + c, k: cfg.bottom[c], row: 'bottom' };
+    const pg = cfg.pages[page] || cfg.pages[0];
+    return { id: 'p' + page + '-' + (i - 4), k: pg.keys[i - 4], row: 'page', pg };
+  }
+  allKeys(cfg) {
+    const out = [];
+    cfg.top.forEach((k, c) => out.push({ id: 't' + c, k, where: 'Top row, key ' + (c + 1) }));
+    cfg.bottom.forEach((k, c) => out.push({ id: 'b' + c, k, where: 'Bottom row, key ' + (c + 1) }));
+    cfg.pages.forEach((p, pi) => p.keys.forEach((k, j) => out.push({ id: 'p' + pi + '-' + j, k, where: 'Page ' + (pi + 1) + ', key ' + (j + 1) })));
+    return out;
+  }
+  fxList(cfg) { let n = 0; return this.allKeys(cfg).filter((x) => x.k.type === 'fx').map((x) => ({ ...x, n: ++n })); }
+  freeCCs(cfg, count) {
+    const used = new Set();
+    this.allKeys(cfg).forEach(({ k }) => { used.add(k.cc); if (k.type === 'fx') k.knobs.forEach((v) => used.add(v)); });
+    const out = []; for (let v = 40; v < 128 && out.length < count; v++) if (!used.has(v)) out.push(v);
+    return out;
+  }
+  keyColor(cfg, i, page, view, firstFx) {
+    const { id, k, row, pg } = this.keyAt(cfg, i, page);
+    if (k.type === 'fx') return view === 'idle' ? 'red' : (id === firstFx ? 'blue' : 'green');
+    if (row !== 'page') return view === 'idle' ? cfg.muteCol.off : cfg.muteCol.on;
+    return view === 'idle' ? (k.own || pg.color) : cfg.active;
+  }
+  whoUses(cfg, cc, selfId) {
+    const out = [];
+    this.allKeys(cfg).forEach(({ id, k, where }) => {
+      if (k.cc === cc && id !== selfId) out.push(where);
+      if (k.type === 'fx') k.knobs.forEach((v, n) => v === cc && out.push(where + ' (Param ' + (n + 1) + ')'));
+    });
+    return out;
+  }
+  swatches(cur, pick, extra) {
+    const list = (extra ? [extra] : []).concat(PALETTE.map((c) => ({ c, name: NAME[c], bg: COL[c] })));
+    return list.map((x) => ({ name: x.name, text: x.text || '', bg: x.bg, border: x.c === cur ? '3px solid #4fd2ff' : '1px solid #3a3d42', pick: () => pick(x.c) }));
+  }
+  renderVals() {
+    const s = this.state, cfg = s.cfg, set = (o) => this.setState(o);
+    const connected = s.screen !== 'connect';
+    const fxs = this.fxList(cfg), fxNo = {}; fxs.forEach((f) => { fxNo[f.id] = f.n; });
+    let firstFx = null; /* no FX key selected: every FX shows green */
+    if (s.sel[0] === 'k') { const r0 = this.keyAt(cfg, +s.sel.slice(1), s.page); if (r0.k.type === 'fx') firstFx = r0.id; } /* the selected FX key is the blue one */
+    const keys = range(0, 16).map((i) => {
+      const { id, k, row } = this.keyAt(cfg, i, s.page);
+      const col = this.keyColor(cfg, i, s.page, s.view, firstFx);
+      const sel = s.sel === 'k' + i;
+      const label = k.type === 'fx' ? 'FX ' + fxNo[id] : 'CC ' + k.cc;
+      return {
+        bg: COL[col], fg: DARKTXT[col] ? '#111214' : '#ffffff', label,
+        shadow: (sel ? ring + ', ' : '') + (col === 'off' ? 'none' : '0 0 16px ' + COL[col] + '88'),
+        aria: label + ', ' + (row === 'page' ? 'page key' : row + ' row'), pick: () => set({ sel: 'k' + i })
+      };
+    });
+    const f0 = factory(), f0fx = 't0';
+    const heroKeys = range(0, 16).map((i) => { const col = this.keyColor(f0, i, 0, 'idle', f0fx); return { bg: COL[col], shadow: '0 0 16px ' + COL[col] + '88' }; });
+    const pages = cfg.pages.map((p, i) => ({
+      n: 'P' + (i + 1), dot: COL[p.color], aria: 'Page ' + (i + 1),
+      bg: i === s.page ? '#23262b' : 'transparent', border: i === s.page ? '2px solid #4fd2ff' : '1px solid #3a3d42',
+      pick: () => set({ page: i })
+    }));
+    let selGroup = '', selTitle = '', selHelp = '', slots = [], isKey = false, isFxKey = false, isKnob = false, isPageKey = false;
+    let ccValue = 0, onCC = null, selfId = '', ccLabel = '', ccNote = '', fxKnobs = [], inGroup = false, toggleGroup = null, setMute = null, setFx = null, isMuteType = false;
+    let knobTurn = '', pushValue = 'none', onPush = null, showGroup = false, groupRows = [];
+    if (s.sel[0] === 'k') {
+      const i = +s.sel.slice(1), r = Math.floor(i / 4), c = i % 4, p = s.page; isKey = true;
+      const ref = this.keyAt(cfg, i, p), k = ref.k; selfId = ref.id; ccValue = k.cc;
+      const ek = (desc, fn) => this.edit(desc, (x) => fn(this.keyAt(x, i, p).k, x));
+      const place = ref.row === 'top' ? 'Top row, key ' + (c + 1) : ref.row === 'bottom' ? 'Bottom row, key ' + (c + 1) : 'Page ' + (p + 1) + ', row ' + (r + 1) + ', key ' + (c + 1);
+      selGroup = place + (ref.row === 'page' ? '' : ' · same on every page');
+      isPageKey = ref.row === 'page'; isFxKey = k.type === 'fx'; isMuteType = !isFxKey;
+      setMute = () => k.type !== 'mute' && ek(place + ': Mute', (x, all) => { x.type = 'mute'; all.groupFx = all.groupFx.filter((g) => g !== selfId); });
+      setFx = () => { if (k.type === 'fx') return; const free = this.freeCCs(cfg, 3); ek(place + ': FX', (x) => { x.type = 'fx'; if (!x.knobs.some((v) => v)) x.knobs = free; }); };
+      if (isFxKey) {
+        selTitle = 'FX ' + fxNo[selfId]; selHelp = 'Tap: on and selected. Double tap: off. The knobs control this FX while it is blue.';
+        ccLabel = 'On/off CC'; ccNote = 'Channel 1 · sends 127 on, 0 off';
+        onCC = (e) => { const v = clamp(e.target.value); ek(selTitle + ' on/off: CC ' + v, (x) => { x.cc = v; }); };
+        fxKnobs = k.knobs.map((v, n) => ({ name: 'Param ' + (n + 1), cc: v, onCC: (e) => { const x2 = clamp(e.target.value); ek(selTitle + ' Param ' + (n + 1) + ': CC ' + x2, (x) => { x.knobs[n] = x2; }); } }));
+        inGroup = cfg.groupFx.includes(selfId);
+        toggleGroup = () => this.edit(selTitle + (inGroup ? ' left' : ' joined') + ' the group', (all) => { all.groupFx = inGroup ? all.groupFx.filter((g) => g !== selfId) : [...all.groupFx, selfId]; });
+      } else {
+        selTitle = ref.row === 'page' ? 'Toggle ' + (i - 3) : 'Mute'; selHelp = 'Tap: on (127). Tap again: off (0).';
+        ccLabel = 'CC number'; ccNote = 'Channel 1 · sends 127 on, 0 off';
+        onCC = (e) => { const v = clamp(e.target.value); ek(place + ': CC ' + v, (x) => { x.cc = v; }); };
+        if (ref.row === 'page') {
+          const pg = ref.pg;
+          slots = [
+            { label: 'Page colour', note: 'all mute keys of page ' + (p + 1), sw: this.swatches(pg.color, (col) => this.edit('Page ' + (p + 1) + ' colour: ' + NAME[col], (x) => { x.pages[p].color = col; })) },
+            { label: 'This key when off', note: 'overrides the page colour', sw: this.swatches(k.own || 'page', (col) => ek(place + ' colour: ' + (col === 'page' ? 'page colour' : NAME[col]), (x) => { x.own = col === 'page' ? null : col; }), { c: 'page', name: 'Same as page', text: 'Page', bg: '#0b0c0e' }) },
+            { label: 'When on', note: 'every page key', sw: this.swatches(cfg.active, (col) => this.edit('Page key on colour: ' + NAME[col], (x) => { x.active = col; })) }
+          ];
+        } else {
+          slots = [['off', 'Playing'], ['on', 'Muted']].map(([key, label]) => ({
+            label, note: 'mute keys of the top and bottom rows', sw: this.swatches(cfg.muteCol[key], (col) => this.edit('Mute colour “' + label + '”: ' + NAME[col], (x) => { x.muteCol[key] = col; }))
+          }));
+        }
+      }
+    } else {
+      const n = +s.sel.slice(1); isKnob = true;
+      selGroup = 'Knob'; selTitle = KN[n] + ' knob'; selHelp = 'Same on every page.';
+      knobTurn = 'Turn: sends Param ' + (n + 1) + ' of the blue FX. Set it on each FX key.';
+      pushValue = cfg.push[n];
+      onPush = (e) => {
+        const v = e.target.value, g = cfg.push.indexOf('group');
+        if (v === cfg.push[n]) return;
+        if (v === 'group' && g !== -1 && g !== n) return set({ dialog: 'groupSwap', gpend: { n, g, prev: cfg.push[n] } });
+        if (n === g) return set({ dialog: 'groupKeep', gpend: { n, g } });
+        this.edit(selTitle + ' push: ' + v, (x) => { x.push[n] = v; });
+      };
+      showGroup = cfg.push[n] === 'group';
+      groupRows = fxs.map((f) => {
+        const on = cfg.groupFx.includes(f.id);
+        return { name: 'FX ' + f.n, where: f.where, cc: f.k.knobs[0], on, toggle: () => this.edit('FX ' + f.n + (on ? ' left' : ' joined') + ' the group', (x) => { x.groupFx = on ? x.groupFx.filter((g) => g !== f.id) : [...x.groupFx, f.id]; }) };
+      });
+    }
+    const dups = isKey ? this.whoUses(cfg, ccValue, selfId) : [];
+    const knobRing = (n) => (s.sel === 'n' + n ? ring : '0 3px 0 rgba(0,0,0,.6)');
+    const D = {
+      save: { t: 'Save this setup to Knobix?', x: 'It replaces the setup stored in Knobix, which keeps it after you unplug it. If you changed CC numbers, learn those controls again on your External Device.', ok: 'Save', bg: '#4fd2ff', act: () => { set({ dialog: 'saving' }); setTimeout(() => set({ dialog: 'saved', changes: [] }), 1400); } },
+      saving: { t: 'Writing to Knobix…', x: 'Keep the cable plugged in.', busy: true, noCancel: true },
+      saved: { t: 'Saved to Knobix', x: 'You can unplug it and connect it to your External Device.', ok: 'Done', bg: '#2bd65a', noCancel: true, act: () => set({ dialog: null }) },
+      restore: { t: 'Import “' + (s.pending ? s.pending.name : '') + '”?', x: 'This replaces the settings in the editor. Nothing is written to Knobix until you press Save.', ok: 'Import', bg: '#4fd2ff', act: () => set({ cfg: clone(s.pending.cfg), page: 0, changes: [...s.changes, 'Imported “' + s.pending.name + '”'], dialog: null, screen: 'edit' }) },
+      groupSwap: s.gpend ? { t: 'Param ' + (s.gpend.g + 1) + ' already controls the FX group', x: 'Only one knob can push the FX group on and off. Replace it with Param ' + (s.gpend.n + 1) + '? Param ' + (s.gpend.g + 1) + ' then takes over “' + ({ prev: 'Previous page', next: 'Next page', none: 'Nothing' }[s.gpend.prev]) + '”, the action Param ' + (s.gpend.n + 1) + ' had.', ok: 'Replace', bg: '#4fd2ff', act: () => { const { n, g, prev } = s.gpend; this.edit('FX group moved to Param ' + (n + 1), (x) => { x.push[n] = 'group'; x.push[g] = prev; }); set({ dialog: null, gpend: null }); } } : {},
+      groupKeep: s.gpend ? { t: 'One knob must control the FX group', x: 'Param ' + (s.gpend.n + 1) + ' is the FX group knob. To change its action, first set “FX group on/off” on another knob: the two knobs then swap their actions.', ok: 'OK', bg: '#4fd2ff', noCancel: true, act: () => set({ dialog: null, gpend: null }) } : {},
+      reset: { t: 'Reset to factory settings?', x: 'The editor goes back to the v1.2 layout. Press Save afterwards to write it to Knobix.', ok: 'Reset', bg: '#ff8a8a', act: () => set({ cfg: factory(), page: 0, changes: [...s.changes, 'Factory settings'], dialog: null, screen: 'edit' }) }
+    };
+    const d = D[s.dialog] || {};
+    const tab = (on) => (on ? '#2c2f35' : 'transparent');
+    return {
+      connected, isConnect: !connected, isEdit: s.screen === 'edit', isBackup: s.screen === 'backup',
+      deviceName: s.link === 'demo' ? 'Demo (no keyboard)' : 'Knobix',
+      connectLabel: s.link === 'busy' ? 'Connecting…' : 'Connect Knobix',
+      connect: () => { set({ link: 'busy' }); setTimeout(() => set({ link: 'on', screen: 'edit' }), 1100); },
+      demo: () => set({ link: 'demo', screen: 'edit' }),
+      disconnect: () => set({ screen: 'connect', link: 'idle' }),
+      goEdit: () => set({ screen: 'edit' }), goBackup: () => set({ screen: 'backup' }),
+      tabEditBg: tab(s.screen === 'edit'), tabBackupBg: tab(s.screen === 'backup'),
+      tabEditFg: s.screen === 'edit' ? '#eceae6' : '#a5a7ad', tabBackupFg: s.screen === 'backup' ? '#eceae6' : '#a5a7ad',
+      noChanges: s.changes.length === 0,
+      saveCount: s.changes.length ? ' •' : '',
+      saveBg: s.changes.length ? '#4fd2ff' : '#2c2f35', saveFg: s.changes.length ? '#06141a' : '#8a8c92',
+      openSave: () => set({ dialog: 'save' }),
+      keys, heroKeys, pages,
+      canAddPage: cfg.pages.length < MAXPAGES,
+      addPage: () => { const n = cfg.pages.length; if (n >= MAXPAGES) return; const free = this.freeCCs(cfg, 8); this.edit('Added page ' + (n + 1), (x) => { x.pages.push({ color: 'pink', keys: free.map(muteKey) }); }); set({ page: n }); },
+      removePage: () => {
+        if (cfg.pages.length <= 1) return this.flash('Keep at least one page');
+        const p = s.page;
+        this.edit('Deleted page ' + (p + 1), (x) => {
+          x.pages.splice(p, 1);
+          x.groupFx = x.groupFx.filter((g) => g.indexOf('p' + p + '-') !== 0).map((g) => { const m = /^p(\d+)-(\d+)$/.exec(g); return m && +m[1] > p ? 'p' + (m[1] - 1) + '-' + m[2] : g; });
+        });
+        set({ page: Math.max(0, p - 1) });
+      },
+      pageNo: s.page + 1,
+      viewIdle: () => set({ view: 'idle' }), viewActive: () => set({ view: 'active' }),
+      idleBg: tab(s.view === 'idle'), activeBg: tab(s.view === 'active'),
+      pickN0: () => set({ sel: 'n0' }), pickN1: () => set({ sel: 'n1' }), pickN2: () => set({ sel: 'n2' }),
+      n0Ring: knobRing(0), n1Ring: knobRing(1), n2Ring: knobRing(2),
+      n0Label: 'Param 1', n1Label: 'Param 2', n2Label: 'Param 3',
+      selGroup, selTitle, selHelp, slots, isKey, isFxKey, isKnob, isPageKey, ccValue, onCC, ccLabel, ccNote,
+      setMute, setFx, muteTabBg: tab(isMuteType), fxTabBg: tab(isFxKey),
+      fxKnobs, inGroup, toggleGroup,
+      groupLabel: (() => { const g = cfg.push.map((v, n) => (v === 'group' ? 'Param ' + (n + 1) : null)).filter(Boolean); return g.length ? 'Part of the ' + g.join(' and ') + ' group' : 'Part of the FX group (no knob push is set to group)'; })(),
+      hasDup: dups.length > 0, dupText: 'CC ' + ccValue + ' is also used by ' + dups.slice(0, 3).join(', ') + '. Your External Device will see them as one control.',
+      knobTurn, pushValue, onPush, showGroup, groupRows,
+      hasDialog: !!s.dialog, dlgTitle: d.t, dlgText: d.x, dlgList: false, dlgBusy: !!d.busy,
+      dlgCancel: !d.noCancel, dlgOk: !!d.ok, dlgOkLabel: d.ok, dlgOkBg: d.bg, dlgAction: d.act, closeDlg: () => set({ dialog: null, gpend: null }),
+      changeList: [],
+      exportFile: () => this.flash('Saved knobix-setup.knobix to your downloads'),
+      importFile: () => set({ pending: { name: 'Saturday gig.knobix', cfg: gigSetup() }, dialog: 'restore' }),
+      askReset: () => set({ dialog: 'reset' }),
+      hasToast: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

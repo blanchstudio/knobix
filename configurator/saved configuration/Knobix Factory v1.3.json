@@ -1,0 +1,556 @@
+{
+ "knobix": 2,
+ "name": "Knobix Factory v1.3",
+ "firmware": "1.3",
+ "saved": "factory",
+ "settings": {
+  "name": "Knobix",
+  "channel": 0,
+  "pageCount": 5,
+  "pageColor": [
+   8,
+   6,
+   3,
+   5,
+   2
+  ],
+  "active": 1,
+  "muteOff": 8,
+  "muteOn": 1,
+  "push": [
+   1,
+   2,
+   3
+  ],
+  "keys": [
+   {
+    "fx": true,
+    "group": true,
+    "cc": 102,
+    "knobs": [
+     106,
+     107,
+     108
+    ],
+    "own": 127
+   },
+   {
+    "fx": true,
+    "group": true,
+    "cc": 103,
+    "knobs": [
+     109,
+     110,
+     111
+    ],
+    "own": 127
+   },
+   {
+    "fx": true,
+    "group": true,
+    "cc": 104,
+    "knobs": [
+     112,
+     113,
+     114
+    ],
+    "own": 127
+   },
+   {
+    "fx": true,
+    "group": false,
+    "cc": 105,
+    "knobs": [
+     115,
+     116,
+     117
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 28,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 29,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 30,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 31,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 20,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 21,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 22,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 23,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 24,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 25,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 26,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 27,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 70,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 71,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 72,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 73,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 74,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 75,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 76,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 77,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 78,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 79,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 80,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 81,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 82,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 83,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 118,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 119,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 85,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 86,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 87,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 88,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 89,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 90,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 91,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 92,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 3,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 9,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 14,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 15,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 16,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 17,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 18,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   },
+   {
+    "fx": false,
+    "group": false,
+    "cc": 19,
+    "knobs": [
+     0,
+     0,
+     0
+    ],
+    "own": 127
+   }
+  ]
+ }
+}
