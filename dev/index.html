@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knobix website mockup</title>
+<meta name="claude:search" content="Website mockup for Knobix, open-source firmware and a web configurator that turn a 16-key, 3-knob macropad into a USB MIDI controller. Pages for home, configurator, guide, downloads and about. Minimal black hardware-brand look with a huge thin wordmark behind the device, small monospace captions, chip-style navigation and white buttons, like a premium synth maker's site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== THEME TOKENS (version B): swap these to restyle ===== */
+:root{color-scheme:dark;
+ --bg:#000;--pan:#0c0c0d;--chip:#1b1c1e;--line:#232427;--ink:#f2f2f0;--mut:#8d8f94;--ghost:#cfd0d2;
+ --btn:#f2f2f0;--btn-ink:#000;--led:#7fb2ff;
+ --head:"Inter Tight",Inter,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.55 var(--head);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:300;line-height:1.04;margin:0 0 .45em;letter-spacing:-.01em}
+h1{font-size:clamp(38px,5.4vw,60px)}h2{font-size:clamp(30px,4vw,48px)}h3{font-size:22px;font-weight:500}
+p{max-width:62ch}a{color:var(--ink)}b{font-weight:500}
+.cap{font:400 13px/1.45 var(--mono);color:var(--mut);text-transform:uppercase;letter-spacing:.02em}
+.band{padding:clamp(40px,6vw,96px) max(4vw,16px)}
+.in{max-width:1320px;margin:0 auto}
+.mut{color:var(--mut)}
+code{font:400 .86em var(--mono);background:var(--chip);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+
+/* placeholder marker */
+.ph{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--mono);color:#ffd21f;border:1px dashed #ffd21f;border-radius:6px;padding:6px 9px;white-space:nowrap;text-transform:uppercase}
+
+/* header: logo left, LED-dot links right */
+header.top{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.85);backdrop-filter:blur(8px)}
+.bar{max-width:1320px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;gap:2px 22px;align-items:center}
+.nav a{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:var(--mut);text-decoration:none;font:400 16px var(--head)}
+.nav a i{width:9px;height:9px;border-radius:2px;background:var(--c);opacity:.28}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current=page]{color:var(--ink)}.nav a[aria-current=page] i{opacity:1;box-shadow:0 0 10px var(--c),0 0 2px var(--c)}
+.logo{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
+.logo svg{height:26px;width:auto}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--led);outline-offset:3px}
+
+/* buttons: white blocks with a turn arrow */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);border-radius:999px;text-decoration:none;font:500 16px var(--head)}
+.btn::after{content:"";width:7px;height:7px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:rotate(45deg);margin-left:2px}
+.btn.dark{background:transparent;color:var(--ink);border-color:#4a4c51}.btn.dark:hover{border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* hero: wordmark on top, three columns, fact strip */
+.hero{display:flex;flex-direction:column;gap:clamp(10px,2vh,24px);min-height:calc(100svh - var(--hh,69px));padding:clamp(10px,2.2vh,28px) max(4vw,16px) 0;overflow:hidden}
+.word{flex:1;display:flex;align-items:flex-end;justify-content:center;font:200 min(40vw,42vh)/.78 var(--head);margin-bottom:-.22em!important;position:relative;z-index:0;letter-spacing:-.045em;color:var(--ghost);user-select:none;white-space:nowrap;margin:0;text-align:center}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr);height:var(--sh,auto);max-height:max(300px,calc(100svh - var(--hh,69px) - 19vh - 110px));position:relative;z-index:1;gap:clamp(12px,1.6vw,24px);align-items:stretch;max-width:1320px;width:100%;margin:0 auto}
+.hl,.ro{border:1px solid var(--line);border-radius:12px;background:var(--pan);padding:clamp(12px,2vh,20px) clamp(14px,1.4vw,20px)}
+.dev{position:relative}
+.dev svg{position:absolute;inset:0;width:100%!important;height:100%!important}
+.dev svg{width:100%;height:auto;display:block}
+.hl{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.tag{font:300 clamp(22px,min(2.3vw,4vh),34px)/1.1 var(--head);margin:0 0 10px}
+.hl p.sub{color:var(--mut);margin:0;font-size:clamp(15px,2.2vh,17px)}
+.hl .row{flex-direction:column;align-items:stretch;gap:8px}.hl .btn{min-height:46px}
+.ro{font:400 13px/1.4 var(--mono);display:grid;align-content:space-between;gap:clamp(6px,1.3vh,12px)}
+.ro .k{color:var(--mut);text-transform:uppercase;font-size:12px;display:block;margin-bottom:3px}
+.pg{display:flex;gap:6px}.pg i{width:22px;height:22px;border-radius:4px;background:var(--c);opacity:.22}.pg i.on{opacity:1;box-shadow:0 0 12px var(--c)}
+.fx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fx span{border-radius:4px;padding:3px 0;text-align:center;color:#000;font-weight:500}
+.kn{display:grid;grid-template-columns:auto minmax(0,1fr) 2.4em;gap:10px;white-space:nowrap;align-items:center}.kn b{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--v),#2a2b2e var(--v))}
+.ro .msg{color:var(--ink);font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin:0 calc(-1*max(4vw,16px))}
+.strip div{padding:clamp(10px,1.8vh,16px) max(2vw,12px);border-right:1px solid var(--line);font-size:15px;display:flex;gap:10px;align-items:baseline}
+.strip div:last-child{border-right:0}.strip b{font-weight:500}
+.strip span{color:var(--mut);font-size:14px}
+.oss{background:var(--pan);border-block:1px solid var(--line)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.badges span{border:1px solid #3a3b3f;border-radius:999px;padding:8px 14px;font-size:15px}
+.tree{font:400 14px/1.7 var(--mono);background:#050505;border:1px solid var(--line);border-radius:10px;padding:18px 20px;overflow-x:auto;white-space:pre;color:var(--mut);margin:0}
+.tree b{color:var(--ink);font-weight:500}
+
+/* intro split */
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+
+/* numbered spec rows */
+.specs{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:1px solid var(--line)}
+.specs li{padding:18px 18px 22px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.specs li:nth-child(-n+3){border-top:1px solid var(--line)}
+.specs b{display:block;font:200 clamp(44px,5vw,64px)/1 var(--head);letter-spacing:-.03em;margin-bottom:8px}
+.specs span{font-size:15px;color:var(--mut)}
+
+/* features: device panel + text */
+.feat{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.feat .pic{background:linear-gradient(160deg,#141518,#050505);padding:clamp(20px,4vw,56px);display:grid;place-items:center}
+.feat .pic svg{width:100%;max-width:520px;height:auto}
+.feat .txt{padding:clamp(24px,4vw,64px);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.feat.flip .pic{order:2}
+
+/* hosts */
+.hosts{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.hosts span{background:var(--chip);border-radius:8px;padding:10px 14px;font:500 13px var(--head)}
+
+/* embeds */
+.frame{width:100%;height:min(86vh,900px);border:1px solid var(--line);border-radius:10px;background:#111214;display:block;margin-top:20px}
+.note{display:flex;gap:14px;align-items:flex-start;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-top:18px}
+.note::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--led);box-shadow:0 0 10px var(--led);margin-top:8px;flex:none}
+.note p{margin:0}
+
+/* downloads */
+.files{border-top:1px solid var(--line);margin-top:24px}
+.file{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.file .n{width:56px;height:56px;border-radius:8px;border:1px solid #3a3b3f;background:linear-gradient(#1a1b1e,#0c0c0d);display:grid;place-items:end start;padding:6px 7px;font:500 11px var(--mono);color:var(--mut)}
+.file b{font-size:19px}
+.sha{font:400 12px var(--mono);color:var(--mut);overflow-wrap:anywhere;display:block;margin-top:4px}
+.file .btn{min-width:0}
+pre{font:400 13px/1.5 var(--mono);background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;margin:8px 0}
+ol.flash{padding-left:22px}ol.flash li{margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:400 12px var(--mono);color:var(--mut);text-transform:uppercase}
+td:first-child{font:400 14px var(--mono);white-space:nowrap}
+
+/* about */
+.avatar{width:min(320px,70vw);aspect-ratio:4/5;border-radius:10px;border:1px dashed #3a3b3f;display:grid;place-items:center;color:var(--mut);background:var(--pan);text-align:center;padding:16px}
+.links{border-top:1px solid var(--line);margin-top:22px;max-width:520px}
+.links div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-weight:500}
+
+/* footer */
+footer{border-top:1px solid var(--line)}
+.fword{font:200 clamp(80px,18vw,260px)/.85 var(--head);letter-spacing:-.04em;color:#161719;margin:0 0 24px;white-space:nowrap;overflow:hidden}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:28px}
+footer a{display:block;padding:5px 0;text-decoration:none;color:var(--mut)}footer a:hover{color:var(--ink)}
+footer p{font-size:15px;color:var(--mut)}
+
+.view{display:none}.view.on{display:block}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr);height:auto!important;max-height:none}.dev{order:-1;aspect-ratio:452/303;max-width:560px;width:100%;margin:0 auto}.hl .row{flex-direction:row}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip div:nth-child(2){border-right:0}.strip div:nth-child(-n+2){border-bottom:1px solid var(--line)}.word{font-size:30vw}.specs{grid-template-columns:repeat(2,minmax(0,1fr))}.specs li:nth-child(3){border-top:0}
+ .split,.feat,.fgrid{grid-template-columns:minmax(0,1fr)}.feat.flip .pic{order:0}
+}
+@media(max-width:600px){.file{grid-template-columns:minmax(0,1fr)}.file .n{display:none}.btn{min-width:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.fsb{background:none;border:0;padding:10px 0;min-height:44px;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.frame.full{position:fixed;inset:0;width:100%;height:100%;z-index:50;border:0;border-radius:0;margin:0}
+.back{position:fixed;top:12px;right:28px;z-index:51;display:none;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #4a4c51;background:#f2f2f0;color:#000;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+body.fs .back{display:block}body.fs{overflow:hidden}
+.gfull{display:block;width:100%;height:calc(100svh - var(--hh,69px));border:0;background:#111214}
+body.g footer{display:none}body.g{overflow:hidden}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="bar">
+  <a class="logo" href="#home" aria-label="Knobix home"><span id="logo"></span></a>
+  <nav class="nav" aria-label="Main">
+   <a href="#home" style="--c:#ff6a10"><i></i>Home</a>
+   <a href="#configurator" style="--c:#2f5bff"><i></i>Configurator</a>
+   <a href="#guide" style="--c:#2bd65a"><i></i>Guide</a>
+   <a href="#releases" style="--c:#ffd21f"><i></i>Downloads</a>
+   <a href="#about" style="--c:#9a3cff"><i></i>About</a>
+  </nav>
+ </div>
+</header>
+
+<button type="button" class="back" id="back">← Back to site</button>
+<main>
+<!-- ================= HOME ================= -->
+<section class="view" id="v-home">
+ <div class="hero">
+  <div class="word" aria-hidden="true">knobix</div>
+  <div class="stage">
+   <div class="hl">
+    <div>
+    <p class="tag">Open-source MIDI firmware for the Cybrix 16 macropad</p>
+    <p class="sub">Flash it once. Set every key, knob and colour from your browser.</p>
+    </div>
+    <div class="row"><a class="btn" href="#releases">Download v1.3</a><a class="btn dark" href="#source">View the source</a></div>
+   </div>
+   <div class="dev" id="heroKb" role="img" aria-label="Knobix keyboard with lit keys"></div>
+   <div class="ro" aria-label="What the keyboard is sending">
+    <div><span class="k">Page</span><div class="pg" id="roPg"></div></div>
+    <div><span class="k">FX keys</span><div class="fx" id="roFx"></div></div>
+    <div><span class="k" id="roKt">Knobs</span><div id="roKn" style="display:grid;gap:3px"></div></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span class="k">Last message</span><span class="msg" id="roMsg"></span></div>
+    <span class="k" style="margin:0">Example readout · channel 1</span>
+   </div>
+  </div>
+  <div class="strip">
+   <div><b>GPL-2.0</b><span>open source</span></div>
+   <div><b>QMK</b><span>firmware</span></div>
+   <div><b>Web MIDI</b><span>configurator</span></div>
+   <div><b>USB MIDI</b><span>no driver</span></div>
+  </div>
+ </div>
+
+ <div class="band oss" id="source">
+  <div class="in split" style="align-items:center">
+   <div>
+    <p class="cap">Open source</p>
+    <h2>Free firmware you can read, change and share</h2>
+    <p>Every line of Knobix is public: the QMK firmware that runs on the keyboard, the web configurator, the user guide and the test tools. Fork it, adapt it to your own setup, or send improvements back.</p>
+    <div class="badges"><span>GPL-2.0-or-later</span><span>Built on QMK</span><span>No account, no cloud</span><span>Free forever</span></div>
+    <div class="row"><a class="btn" href="https://github.com/blanchstudio/knobix" target="_blank" rel="noopener">View the source</a><a class="btn dark" href="https://github.com/blanchstudio/knobix#build" target="_blank" rel="noopener">Build it yourself</a></div>
+    <p class="cap" style="margin-top:14px"><a href="https://github.com/blanchstudio/knobix" target="_blank" rel="noopener">github.com/blanchstudio/knobix</a></p>
+   </div>
+<pre class="tree" aria-label="What is in the source">knobix/
+├─ keyboards/kiiboom/cybrix16/
+│  └─ keymaps/mpc_fx/<b>keymap.c</b>   all Knobix logic
+├─ configurator/<b>knobix-configurator.html</b>
+├─ docs/user-guide/
+├─ tools/sim/        firmware tests on a PC
+├─ website/          this site
+├─ .github/workflows/ CI builds every release
+└─ LICENSE           GPL-2.0-or-later</pre>
+  </div>
+ </div>
+
+ <div class="band">
+  <div class="in split">
+   <div>
+    <h2>A macropad, rebuilt as a MIDI controller</h2>
+    <p>Knobix replaces the firmware of the KiiBOOM Cybrix 16. Flash it once and the keyboard becomes a class-compliant USB MIDI device. Every key, knob and LED colour is set from your browser and kept in the keyboard.</p>
+    <div class="row" style="margin-top:24px"><a class="btn" href="#configurator">Try the configurator</a><a class="btn dark" href="#guide">Read the guide</a></div>
+   </div>
+   <div>
+    <p class="cap">In numbers</p>
+    <ul class="specs" id="specs"></ul>
+   </div>
+  </div>
+ </div>
+
+ <div id="feats"></div>
+
+ <div class="band">
+  <div class="in">
+   <div>
+    <h2>Plays with any USB MIDI host</h2>
+    <p>Plain Control Change messages on channel 1, no driver. Built and tested on a standalone sampler; map it in any DAW or device with MIDI learn.</p>
+    <div class="hosts"><span>Standalone samplers</span><span>Grooveboxes</span><span>Ableton Live</span><span>Logic Pro</span><span>Bitwig</span><span>FL Studio</span><span>Reaper</span></div>
+    <p class="cap" style="margin-top:16px">Tested so far on one standalone sampler. Other hosts listed because they accept USB MIDI CC.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= CONFIGURATOR ================= -->
+<section class="view" id="v-configurator">
+ <iframe class="gfull" src="configurator/index.html" title="Knobix configurator" allow="midi"></iframe>
+</section>
+
+<!-- ================= GUIDE ================= -->
+<section class="view" id="v-guide">
+ <iframe class="gfull" src="guide/index.html" title="Knobix user guide"></iframe>
+</section>
+
+<!-- ================= DOWNLOADS ================= -->
+<section class="view" id="v-releases">
+ <div class="band"><div class="in">
+  <p class="cap">Release v1.3 · 13 Dec 2026 · <a href="https://github.com/blanchstudio/knobix/releases" target="_blank" rel="noopener">All releases on GitHub</a></p>
+  <h1>Downloads</h1>
+  <p>Free. Flashing replaces the keyboard's original firmware, which can't be backed up first, and resets Knobix to its factory setup.</p>
+  <div class="files" id="files"></div>
+  <div class="split" style="margin-top:clamp(40px,6vw,80px)">
+   <div>
+    <h2>Flash it</h2>
+    <ol class="flash">
+     <li>Install QMK Toolbox. On an Apple Silicon Mac, install Rosetta 2 first:<pre>softwareupdate --install-rosetta --agree-to-license</pre></li>
+     <li>Open <code>knobix_v1.3.bin</code> in QMK Toolbox.</li>
+     <li>Unplug the keyboard, hold the top-left key and plug it back in.</li>
+     <li>Wait for <code>STM32Duino … (1EAF:0003)</code>, then click Flash. <code>LIBUSB_ERROR_IO</code> after “Download done” is normal.</li>
+    </ol>
+    <p>On Linux:</p><pre>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.3.bin</pre>
+   </div>
+   <div>
+    <h2>Version history</h2>
+    <div class="scroll"><table><thead><tr><th>Version</th><th>What changed</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <h3 style="margin-top:32px">Build from source</h3>
+    <p>Copy <code>keyboards/kiiboom</code> into <code>qmk_firmware/keyboards/</code>, then:</p>
+    <pre>make kiiboom/cybrix16:mpc_fx</pre>
+    <p class="cap">QMK commit 261e936c · gcc-arm-none-eabi</p>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="view" id="v-about">
+ <div class="band"><div class="in split" style="align-items:center">
+  <div>
+   <p class="cap">About</p>
+   <h1>Made for a live set, shared for every musician</h1>
+   <p>Knobix started as a way to get hands-on FX and mute control on stage without buying another controller. A small, solid macropad with three knobs was enough, once it spoke MIDI.</p>
+   <p>It is a personal open-source project. Ideas, bug reports and pull requests are welcome.</p>
+   <p><span class="ph">Placeholder text: your story, name or alias</span></p>
+   <div class="links">
+    <div>Instagram<span class="ph">Link TBD</span></div>
+    <div>YouTube<span class="ph">Link TBD</span></div>
+    <div>SoundCloud<span class="ph">Link TBD</span></div>
+    <div>Source code<a href="https://github.com/blanchstudio/knobix" target="_blank" rel="noopener">GitHub</a></div>
+   </div>
+  </div>
+  <div style="display:grid;justify-items:center"><div class="avatar cap">Photo placeholder<br>portrait, 1200 × 1500</div></div>
+ </div></div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="in">
+  <div class="fword" aria-hidden="true">knobix</div>
+  <div class="fgrid">
+   <div>
+    <span id="logo2"></span>
+    <p>Knobix is an independent open-source project, not affiliated with, endorsed by or sponsored by KiiBOOM. “KiiBOOM” and “Cybrix 16” only name the compatible hardware and belong to their owner. Firmware GPL-2.0-or-later, based on QMK.</p>
+    <p class="cap">Domain <span class="ph">TBD</span></p>
+   </div>
+   <div><p class="cap">Project</p><a href="#home">Home</a><a href="#configurator">Configurator</a><a href="#guide">Guide</a><a href="#releases">Downloads</a><a href="#about">About</a></div>
+   <div><p class="cap">Mockup</p><p>Logo, colours and pictures are placeholders. Yellow dashed tags mark what is still to define.</p></div>
+  </div>
+ </div>
+</footer>
+
+<script>
+{
+/* ===== PLACEHOLDER LOGO B: thin line mark (a knob with its pointer inside a key outline) + light wordmark ===== */
+const logo=()=>`<svg viewBox="0 0 150 30" role="img" aria-label="Knobix" fill="none" stroke="#f2f2f0" stroke-width="2">
+ <rect x="1" y="1" width="28" height="28" rx="6"/><rect x="6" y="6" width="7" height="7" rx="1.5"/><rect x="17" y="6" width="7" height="7" rx="1.5"/><rect x="6" y="17" width="7" height="7" rx="1.5"/><circle cx="20.5" cy="20.5" r="4.2"/><path d="M20.5 20.5l2.4-2.4" stroke-linecap="round"/>
+ <text x="38" y="22" stroke="none" fill="#f2f2f0" font-family="Inter Tight,Inter,sans-serif" font-weight="300" font-size="22" letter-spacing="1">KNOBIX</text></svg>`;
+document.getElementById('logo').innerHTML=logo();
+document.getElementById('logo2').innerHTML=logo();
+
+/* keyboard drawing, as in the guide, with white callouts */
+const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20'};
+let uid=0;
+const tag=(x,y,s)=>{const w=s.length*10+20;return `<g><rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="5" fill="#f2f2f0"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="14" fill="#000">${s.toUpperCase()}</text></g>`};
+const knob=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy+3}" r="${r}" fill="#000" opacity=".6"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#0c0d0f" stroke="#3a3d42" stroke-width="2" stroke-dasharray="1.5 2"/><circle cx="${cx}" cy="${cy}" r="${r-3}" fill="url(#k${uid})"/>`;
+function draw(s){
+ uid++;const gl='g'+uid;
+ const cols=(s.t+s.m+s.b).split('');
+ const kn=[[330,52,28],[418,52,28],[374,218,60]];
+ let o=`<svg viewBox="0 0 460 312" xmlns="http://www.w3.org/2000/svg"><defs>
+ <radialGradient id="k${uid}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#2a2c30"/><stop offset="1" stop-color="#0d0e10"/></radialGradient>
+ <linearGradient id="c${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222326"/><stop offset="1" stop-color="#0f1012"/></linearGradient>
+ <filter id="${gl}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+ <rect x="4" y="4" width="452" height="303" rx="24" fill="url(#c${uid})" stroke="#3b3e44" stroke-width="1.5"/>
+ <rect x="20" y="24" width="264" height="264" rx="4" fill="#050506"/>`;
+ kn.forEach(k=>o+=knob(...k));
+ o+=`<rect x="345" y="94" width="54" height="7" rx="3.5" fill="#fff" opacity=".45" filter="url(#${gl})"/><rect x="345" y="94" width="54" height="7" rx="3.5" fill="#e9ebee"/>`;
+ const kx=i=>23+(i%4)*65, ky=i=>27+Math.floor(i/4)*65;
+ cols.forEach((c,i)=>{const x=kx(i),y=ky(i),col=C[c];
+  o+=`<rect x="${x}" y="${y+2}" width="62" height="62" rx="6" fill="${col}" opacity="${c==='W'?.4:.75}" filter="url(#${gl})"/>
+  <rect x="${x}" y="${y}" width="61" height="61" rx="5" fill="${col}" opacity="${c==='W'?.6:.95}"/>
+  <rect x="${x}" y="${y+50}" width="61" height="11" rx="5" fill="#000" opacity=".22"/>
+  <rect x="${x+9}" y="${y+5}" width="43" height="44" rx="5" fill="#fff" opacity=".15"/>`;});
+ (s.k||[]).forEach(([i,l])=>{const x=kx(i),y=ky(i);
+  o+=`<rect x="${x-3}" y="${y-3}" width="67" height="67" rx="8" fill="none" stroke="#f2f2f0" stroke-width="2.5"/>`+tag(x+30.5,y+30.5,l);});
+ (s.n||[]).forEach(([i,l])=>{const [cx,cy,r]=kn[i];
+  o+=`<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="none" stroke="#f2f2f0" stroke-width="2.5"/>`+tag(cx,cy,l);});
+ return o+'</svg>';
+}
+
+/* hero: the keyboard flips through pages */
+const heroStates=[
+ {t:'BGRR',m:'VVOVVOVV',b:'WOWW'},
+ {t:'BGRR',m:'GGGOGGGG',b:'WOWW'},
+ {t:'GGBR',m:'BOBBBBOB',b:'WOWO'},
+ {t:'GGBR',m:'YYYYYYOY',b:'WWWO'}];
+/* readout beside the keyboard, in step with it (factory CC map) */
+const heroRO=[
+ {pg:1,fx:'BGRR',sel:0,kn:[64,90,30],msg:'CC 75 · 127'},
+ {pg:2,fx:'BGRR',sel:0,kn:[72,90,44],msg:'CC 81 · 127'},
+ {pg:3,fx:'GGBR',sel:2,kn:[20,110,96],msg:'CC 104 · 127'},
+ {pg:4,fx:'GGBR',sel:2,kn:[38,104,96],msg:'CC 18 · 127'}];
+const pgC=['#8e9096','#9a3cff','#2bd65a','#2f5bff','#ffd21f'];
+const fxN={R:'off',B:'sel',G:'on'};
+const hk=document.getElementById('heroKb');
+function hero(i){
+ hk.innerHTML=draw(heroStates[i]);hk.firstChild.setAttribute('viewBox','4 4 452 303');const r=heroRO[i];
+ document.getElementById('roPg').innerHTML=pgC.map((c,j)=>`<i style="--c:${c}" class="${j===r.pg?'on':''}"></i>`).join('')+`<span style="margin-left:6px">${r.pg+1} / 5</span>`;
+ document.getElementById('roFx').innerHTML=r.fx.split('').map((c,j)=>`<span style="background:${C[c]}">${j+1} ${fxN[c]}</span>`).join('');
+ document.getElementById('roKt').textContent=`Knobs → FX ${r.sel+1}`;
+ document.getElementById('roKn').innerHTML=r.kn.map((v,j)=>`<div class="kn"><span>CC ${106+r.sel*3+j}</span><b style="--v:${Math.round(v/1.27)}%"></b><span>${v}</span></div>`).join('');
+ document.getElementById('roMsg').textContent=r.msg;
+}
+let hi=0;hero(0);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{hi=(hi+1)%heroStates.length;hero(hi)},2200);
+
+const specs=[['16','RGB keys, any colour'],['3','push knobs'],['5','pages of 8 keys'],['3','parameters per FX key'],['10','LED colours'],['0','drivers: USB MIDI class compliant']];
+document.getElementById('specs').innerHTML=specs.map(([n,l])=>`<li><b>${n}</b><span>${l}</span></li>`).join('');
+
+const feats=[
+ {s:{t:'RBGR',m:'WWWWWWWW',b:'WWWW',n:[[0,'P1'],[1,'P2'],[2,'P3']]},c:'FX keys',h:'Three knobs on every effect',p:'Tap an FX key to switch it on and select it, double tap to switch it off. While it is blue, the three knobs send its Param 1, 2 and 3. Red off, blue selected, green on.'},
+ {s:{t:'RRRR',m:'VVOVVVOV',b:'WWWW',n:[[1,'next']]},c:'Pages',h:'Forty keys in eight',p:'The middle rows hold 1 to 5 pages, each in its own colour. Push a knob to flip pages; the top and bottom rows stay put.'},
+ {s:{t:'RRRR',m:'WWWWWWWW',b:'WOWO',k:[[13,'tap'],[15,'tap']]},c:'Mutes',h:'Mute, toggle, see it lit',p:'One tap sends 127, the next sends 0, and the LED shows the state in the colours you choose.'},
+ {s:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},c:'FX group',h:'Several effects, one knob',p:'Push the group knob to switch the ticked FX on or off together, and turn it to move their Param 1 at once.'}];
+document.getElementById('feats').innerHTML=feats.map((f,i)=>`<div class="feat${i%2?' flip':''}"><div class="pic">${draw(f.s)}</div><div class="txt"><p class="cap">${f.c}</p><h2>${f.h}</h2><p>${f.p}</p></div></div>`).join('')+'<p class="cap band" style="padding-block:14px 0">Drawings from the user guide, in the real LED colours. To be replaced by photos.</p>';
+
+const files=[
+ {n:'knobix_v1.3.bin',d:'Firmware · 44 868 bytes',sha:'2cfa3ccc0dab4315a0a56257bd73086d9aa21b664474700bfbc73e17d3f5bd41',b:'Firmware'},
+ {n:'knobix-configurator-v1.3.html',d:'Configurator for offline use · Chrome, Edge, Brave',b:'Configurator'},
+ {n:'Knobix Factory v1.3.json',a:'knobix-factory-v1.3.json',d:'Factory setup, to restore from the configurator',b:'Setup'},
+ {n:'knobix-v1.3.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 102 KB',b:'Full release'}];
+document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v1.3/${f.a||f.n}">${f.b}</a></div>`).join('');
+const hist=[
+ ['v1.3','Settings stored in the keyboard, web configurator, any key Mute or FX, 1 to 5 pages, keyboard name'],
+ ['v1.2','Big knob push = FX group on/off, turning it moves the group together'],
+ ['v1.1','5 pages on rows 2 and 3, knob push to change page, all on channel 1'],
+ ['v1.0','First release: 4 FX keys, 12 mutes, three knobs']];
+document.getElementById('hist').innerHTML=hist.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+
+const views=['home','configurator','guide','releases','about'];
+function route(){
+ const h=location.hash.slice(1);const v=views.includes(h)?h:'home';if(h==='source'){views.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x==='home'));document.getElementById('source').scrollIntoView();return}
+ views.forEach(x=>document.getElementById('v-'+x).classList.toggle('on',x===v));document.body.classList.toggle('g',v==='guide'||v==='configurator');
+ document.querySelectorAll('.nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+const hd=document.querySelector('header.top');
+const setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');
+const hro=new ResizeObserver(setH);hro.observe(hd);setH();
+/* hero row height = the keyboard's height at the middle column's width (capped by the screen height) */
+const dv=document.getElementById('heroKb'),stg=document.querySelector('.stage');
+const fitH=()=>stg.style.setProperty('--sh',(dv.clientWidth*303/452).toFixed(1)+'px');
+const dro=new ResizeObserver(fitH);dro.observe(dv);fitH();
+const fsClose=()=>{document.querySelectorAll('.frame.full').forEach(f=>f.classList.remove('full'));document.body.classList.remove('fs')};
+document.querySelectorAll('.fsb').forEach(b=>b.addEventListener('click',()=>{const f=b.closest('section').querySelector('.frame');f.classList.add('full');document.body.classList.add('fs')}));
+document.getElementById('back').addEventListener('click',fsClose);
+addEventListener('keydown',e=>{if(e.key==='Escape')fsClose()});
+addEventListener('hashchange',fsClose);
+}
+</script>
+<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.3 · 53a3658</div>
+</body>
+</html>
