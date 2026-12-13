@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knobix user guide v1.3</title>
+<meta name="claude:search" content="User guide for Knobix, a 16-key, 3-knob macropad reflashed as a USB MIDI controller for an External Device. Each feature (key actions, FX keys, knobs, pages, mutes, FX group, the web configurator, saved setups, flashing, MIDI check) is explained with drawn keyboard views showing the real LED colours, plus full CC tables. Dark hardware-manual look, like a product quick-start guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111214;--pan:#1a1c20;--line:#2c2f35;--ink:#eceae6;--mut:#a5a7ad;--acc:#4fd2ff;
+--R:#ff2d2d;--B:#2f5bff;--G:#2bd65a;--W:#8e9096;--O:#ff6a10;--V:#9a3cff;--Y:#ffd21f}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;letter-spacing:-.01em;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:19px;margin-top:1.4em}
+p,li{max-width:68ch}a{color:var(--acc)}
+code{font-size:.92em;background:#23262b;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--pan);border-block:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:18px;color:var(--ink)}
+.mut{color:var(--mut);font-size:14px}
+nav.scroll{display:flex;gap:6px 18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;flex-wrap:nowrap;overflow-x:auto}
+nav a{flex:none;color:var(--mut);text-decoration:none;white-space:nowrap;padding:8px 0}nav a:hover{color:var(--ink)}
+.kb svg{width:100%;height:auto;display:block}
+.two .step .kb{max-width:440px;margin:0 auto}
+.big{max-width:520px;justify-self:center;width:100%}
+.zones{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.zones li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start}
+.sw{width:22px;height:22px;border-radius:6px;margin-top:2px;box-shadow:0 0 12px currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:22px}
+.step{background:#15171a;border:1px solid var(--line);border-radius:14px;padding:12px}
+.alt .step{background:var(--bg)}
+.step b{display:block;font-family:"Inter Tight",sans-serif;font-weight:500;font-size:16px;margin:8px 0 2px}
+.step span{font-size:14px;color:var(--mut);display:block;line-height:1.45}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0;font-size:15px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:7px;box-shadow:0 0 8px currentColor}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.flash{padding-left:22px}ol.flash li{margin:6px 0}
+.note{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:16px 0;color:var(--ink)}
+pre{background:#0b0c0e;border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:14px}
+@media(max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+code,pre,kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+h3{font-weight:500}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="in hero">
+ <div>
+  <h1>Knobix user guide</h1>
+  <p class="lead">Knobix is a KiiBOOM Cybrix 16 (16 keys, 3 knobs) running custom QMK firmware. Plugged into an External Device over USB (built for an MPC Live 2), it becomes a MIDI controller. Every key, knob and colour is set with the Knobix configurator in Chrome, and kept in the keyboard.</p>
+  <p class="mut">Firmware and configurator v1.3. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.3</b>.</p>
+  <ul class="zones">
+   <li><span class="sw" style="background:var(--R);color:var(--R)"></span><span><b>FX keys.</b> Red off, blue selected, green on. Factory: the top row.</span></li>
+   <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 and 3: 1 to 5 pages.</b> 8 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
+   <li><span class="sw" style="background:var(--W);color:var(--W)"></span><span><b>Mute / toggle keys.</b> Factory: the bottom row mutes 4 tracks, dim white playing, orange muted.</span></li>
+   <li><span class="sw" style="background:#cfd2d6;color:#cfd2d6;border-radius:50%"></span><span><b>Knobs.</b> Turn: Param 1, 2, 3 of the blue FX. Push: previous page, next page, FX group or nothing. Factory: small knobs change page, big knob drives the FX group.</span></li>
+  </ul>
+ </div>
+ <div class="kb big" data-k="hero"></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Mute / toggle</a><a href="#group">FX group</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
+</nav>
+
+<section class="band" id="actions">
+<div class="in two">
+ <div>
+  <h2>Every key is either a Mute / toggle or an FX</h2>
+  <p>In the configurator, click a key and choose its <b>Action</b>. Any key, on any row and any page, can take either action.</p>
+  <ul>
+   <li><b>Mute / toggle:</b> each tap flips it. On sends its CC = 127, off sends 0. You choose its CC and its colours.</li>
+   <li><b>FX:</b> switches an effect on and off with its on/off CC, and gives the knobs three CCs of its own, <b>Param 1, 2 and 3</b>. FX colours are fixed: red, blue, green. They cannot be changed.</li>
+   <li>Changing a key's action resets it: off, not selected, knob values back to 64.</li>
+  </ul>
+ </div>
+ <div class="step"><div class="kb" data-k="act"></div><b>A custom setup</b><span>Here a key of row 2 and a key of row 3 were made FX keys too (red, off). The other keys keep the page colour.</span></div>
+</div>
+</section>
+
+<section class="band alt" id="fx">
+<div class="in">
+ <h2>FX keys switch effects on, off and select one</h2>
+ <p>One effect at a time can be <b>selected</b>: that is the one the knobs control.</p>
+ <div class="legend">
+  <span><i style="background:var(--R);color:var(--R)"></i>Red: FX off</span>
+  <span><i style="background:var(--B);color:var(--B)"></i>Blue: FX on and selected</span>
+  <span><i style="background:var(--G);color:var(--G)"></i>Green: FX on, not selected</span>
+ </div>
+ <div class="steps">
+  <div class="step"><div class="kb" data-k="fx1"></div><b>At power-up</b><span>All effects are off (red). Nothing is selected.</span></div>
+  <div class="step"><div class="kb" data-k="fx2"></div><b>Tap a red key</b><span>FX 1 turns on and is selected (blue). Sends its on/off CC = 127 (factory: CC 102).</span></div>
+  <div class="step"><div class="kb" data-k="fx3"></div><b>Tap another red key</b><span>FX 3 turns on and takes the selection. FX 1 stays on and turns green.</span></div>
+  <div class="step"><div class="kb" data-k="fx4"></div><b>Tap a green key</b><span>FX 1 becomes selected again (blue). No MIDI is sent: the effect was already on.</span></div>
+  <div class="step"><div class="kb" data-k="fx5"></div><b>Double tap to turn off</b><span>Two quick taps (within 0.3 s) on an effect that was on turn it off (red, CC = 0). If it was the blue one, nothing is selected any more.</span></div>
+ </div>
+ <p class="mut">Tapping the blue key once does nothing. A double tap on a red key only turns it on: the second tap is ignored.</p>
+</div>
+</section>
+
+<section class="band" id="knobs">
+<div class="in two">
+ <div>
+  <h2>The three knobs send Param 1, 2 and 3 of the blue FX</h2>
+  <p>Turn a knob to change one parameter of the <b>blue</b> effect. Each FX key has its own three CCs, set in the configurator under "Knobs while this FX is blue".</p>
+  <div class="scroll"><table>
+   <thead><tr><th>Knob</th><th>Sends</th></tr></thead>
+   <tbody>
+    <tr><td>Top-left small knob</td><td>Param 1 of the blue FX</td></tr>
+    <tr><td>Top-right small knob</td><td>Param 2 of the blue FX</td></tr>
+    <tr><td>Big knob</td><td>Param 3 of the blue FX (Param 1 of the group while the FX group is on, if it is the group knob)</td></tr>
+   </tbody></table></div>
+  <ul>
+   <li>Values are absolute, 0 to 127, and every parameter starts at 64.</li>
+   <li>Clockwise raises the value. Turning fast moves 4 steps per click instead of 1.</li>
+   <li>Each FX remembers its own knob values while you switch between effects.</li>
+   <li>When no FX key is blue, turning the knobs sends nothing.</li>
+   <li>The white light bar between the small knobs and the big knob always stays lit. It has no meaning.</li>
+  </ul>
+ </div>
+ <div class="step"><div class="kb" data-k="enc"></div><b>FX 2 is blue</b><span>Factory setup: the knobs send CC 109, 110 and 111. FX 1 is on but not selected, so its values are untouched.</span></div>
+</div>
+</section>
+
+<section class="band alt" id="pages">
+<div class="in">
+ <h2>Rows 2 and 3 hold up to five pages</h2>
+ <p>The eight keys of rows 2 and 3 exist in 1 to 5 pages. Each page has its own colour, and each key on each page has its own action and CC. Rows 1 and 4 stay the same on every page.</p>
+ <ul>
+  <li>A knob push set to <b>Next page</b> goes forward; after the last page it goes back to page 1. <b>Previous page</b> goes the other way. Factory: top-right = next, top-left = previous.</li>
+  <li>Each page remembers which of its keys are on. Changing page sends no MIDI.</li>
+  <li>A toggle that is on turns to the "When on" colour (factory: orange). A key can also have its own colour instead of the page colour.</li>
+  <li>In the configurator, add a page with <b>+</b> in the page bar (up to 5), or delete the page shown.</li>
+ </ul>
+ <div class="steps">
+  <div class="step"><div class="kb" data-k="p1"></div><b>Page 1, dim white</b><span>Factory CC 20 to 27. One key on.</span></div>
+  <div class="step"><div class="kb" data-k="p2"></div><b>Page 2, violet</b><span>Factory CC 70 to 77.</span></div>
+  <div class="step"><div class="kb" data-k="p3"></div><b>Page 3, green</b><span>Factory CC 78 to 83, 118, 119.</span></div>
+  <div class="step"><div class="kb" data-k="p4"></div><b>Page 4, blue</b><span>Factory CC 85 to 92.</span></div>
+  <div class="step"><div class="kb" data-k="p5"></div><b>Page 5, yellow</b><span>Factory CC 3, 9, 14 to 19.</span></div>
+ </div>
+</div>
+</section>
+
+<section class="band" id="mutes">
+<div class="in two">
+ <div>
+  <h2>Mute / toggle keys on rows 1 and 4</h2>
+  <p>Rows 1 and 4 do not change with the page. A Mute / toggle key there uses two shared colours, <b>Playing</b> and <b>Muted</b>.</p>
+  <ul>
+   <li>Factory: the four bottom keys mute four tracks, CC 28 to 31.</li>
+   <li>Dim white: playing. Tap: orange, sends 127 (muted). Tap again: dim white, sends 0.</li>
+  </ul>
+ </div>
+ <div class="step"><div class="kb" data-k="mute"></div><b>Keys 2 and 4 muted</b><span>Factory setup: CC 29 = 127 and CC 31 = 127 were sent.</span></div>
+</div>
+</section>
+
+<section class="band alt" id="group">
+<div class="in">
+ <h2>Push the group knob to drive several FX together</h2>
+ <p>One knob, and only one, has the push action <b>FX group on/off</b> (factory: the big knob). The FX in the group are the FX keys ticked "Part of the Param … group" in the configurator (factory: FX 1, 2 and 3).</p>
+ <div class="steps">
+  <div class="step"><div class="kb" data-k="g0"></div><b>Before</b><span>FX 2 is on and selected. FX 1 and FX 3 are off.</span></div>
+  <div class="step"><div class="kb" data-k="g1"></div><b>Push the group knob</b><span>FX 1 and FX 3 turn on (CC 102 and 104 = 127). FX 2 was already on, so nothing is sent for it. The selection does not change.</span></div>
+  <div class="step"><div class="kb" data-k="g2"></div><b>Turn the group knob</b><span>Param 1 of every FX in the group moves together (factory: CC 106, 109, 112), each from its own value.</span></div>
+  <div class="step"><div class="kb" data-k="g3"></div><b>Push it again</b><span>Every FX in the group turns off (CC = 0). The selection is cleared if it was one of them.</span></div>
+ </div>
+ <ul>
+  <li>Turning an FX of the group off by double tap also ends group mode.</li>
+  <li>The other knobs keep working on the blue effect during group mode.</li>
+  <li>Outside group mode, the group knob keeps its usual role (factory big knob: Param 3 of the blue FX).</li>
+  <li>To move the group to another knob, set that knob's push to FX group on/off in the configurator. A message offers <b>Replace</b> (the two knobs swap their push actions) or <b>Cancel</b>.</li>
+  <li>No light shows that group mode is on. If you are unsure, push the group knob: if the group turns red, it was on.</li>
+ </ul>
+</div>
+</section>
+
+<section class="band" id="startup">
+<div class="in two">
+ <div>
+  <h2>At power-up everything starts clean</h2>
+  <p>About 1.5 s after the External Device recognises Knobix, the keyboard sends the on/off CC of every FX key = 0 (factory: CC 102 to 105), so the effects match the red keys.</p>
+  <ul>
+   <li>Your setup (actions, CCs, colours, pages, pushes, name) is kept in the keyboard.</li>
+   <li>The live state is not: all toggles off, page 1, knob values back to 64, group mode off.</li>
+   <li>Toggles send nothing at start. If a track was left muted on the External Device, tap its key twice.</li>
+  </ul>
+ </div>
+ <div class="step"><div class="kb" data-k="start"></div><b>Ready</b><span>Factory setup: top row red, page 1 dim white, bottom row dim white, light bar white.</span></div>
+</div>
+</section>
+
+<section class="band alt" id="config">
+<div class="in">
+ <h2>Set everything with the Knobix configurator</h2>
+ <p>Open <code>knobix-configurator-v1.3.html</code> (in the <code>configurator</code> folder of the release) in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
+ <ol class="flash">
+  <li>Click <b>Connect Knobix</b>, then <b>Allow</b> when Chrome asks to use MIDI devices. If nothing appears, allow it in <code>chrome://settings/content/midiDevices</code> and reload.</li>
+  <li>The header shows the keyboard's name and "firmware 1.3". If several Knobix are plugged in, pick one by its name.</li>
+  <li>Click a key or knob on the drawing, or press or turn it on Knobix: its panel opens.</li>
+  <li>Change what you need. Every edit shows at once on the real keyboard LEDs.</li>
+  <li>Click <b>Save to Knobix</b>. The keyboard keeps one setup: saving replaces the previous one. Unplugging without saving brings back the last saved setup.</li>
+ </ol>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Panel</th><th>What you set</th></tr></thead>
+  <tbody>
+   <tr><td>Mute / toggle key</td><td>CC. Rows 2–3: "This key when off" (page colour or its own) and "When on" (shared). Rows 1 and 4: Playing and Muted colours (shared)</td></tr>
+   <tr><td>FX key</td><td>On/off CC, Param 1, 2, 3 CCs, and the "Part of the Param … group" tick. No colours: red, blue, green are fixed</td></tr>
+   <tr><td>Knob</td><td>Push: Previous page, Next page, FX group on/off or Nothing. For the group knob: the FX in the group</td></tr>
+   <tr><td>Page bar</td><td>Page shown, page colour, add a page (up to 5), delete a page</td></tr>
+   <tr><td>Idle LEDs / Active LEDs</td><td>Drawing at rest, or with FX on: the selected FX key blue, every other FX key green</td></tr>
+  </tbody></table></div>
+ <ul>
+  <li><b>Keyboard name:</b> click <b>Rename</b>, type up to 16 characters, then Save to Knobix. The name is stored in the keyboard, so several Knobix can be told apart. The External Device and the computer still list every unit as "Knobix".</li>
+  <li><b>Unplugged:</b> the header shows <b>No keyboard</b> with a red dot. Your edits stay on screen and are sent when you plug Knobix back in; it reconnects by itself.</li>
+  <li><b>No keyboard at hand:</b> "Try with a simulated keyboard" runs the configurator without hardware.</li>
+ </ul>
+</div>
+</section>
+
+<section class="band" id="backup">
+<div class="in">
+ <h2>Keep named setups in "saved configuration"</h2>
+ <p>Setups are kept on your computer as .json files in the <code>saved configuration</code> folder next to the configurator. <code>Knobix Factory v1.3.json</code> is already there.</p>
+ <ol class="flash">
+  <li>In <b>Backup &amp; restore</b>, the first time, click <b>Choose the folder</b> and pick <code>saved configuration</code>. Chrome remembers it.</li>
+  <li>Type a name under "Setup name (also the file name)", then click <b>Save the current setup on this computer</b>. The same name replaces the older file.</li>
+  <li>Saved setups are listed: click <b>Load</b> to bring one back, then <b>Save to Knobix</b> to write it to the keyboard.</li>
+  <li><b>Load a file from somewhere else</b> opens any .json setup. <b>Reset to factory</b> brings back Knobix Factory v1.3.</li>
+ </ol>
+</div>
+</section>
+
+<section class="band alt" id="ext">
+<div class="in">
+ <h2>On the External Device, learn each control once</h2>
+ <ol class="flash">
+  <li>Plug Knobix into a USB host port of the External Device (MPC Live 2: a USB-A port). It appears as a MIDI input named <b>Knobix</b>. On the MPC, set its port to Control in Menu &gt; MIDI / Sync.</li>
+  <li>Use MIDI Learn on the parameter you want to control, then move the matching Knobix control. Learn each FX on/off key, each knob for each FX (make the FX blue first), each toggle (choose the page first) and each mute.</li>
+  <li>Keep the learn type on absolute CC: Knobix sends absolute values 0 to 127.</li>
+ </ol>
+ <p class="note">Tip: knobs only send while an FX is blue, so turn the right effect on before learning its knobs.</p>
+</div>
+</section>
+
+<section class="band" id="cc">
+<div class="in">
+ <h2>Factory CCs, channel 1</h2>
+ <p>Knobix Factory v1.3. Your own setup may differ: the configurator shows each control's CC.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Control</th><th>CC</th><th>Values</th><th>Light</th></tr></thead>
+  <tbody>
+   <tr><td>FX 1 to 4 on/off (top row)</td><td class="n">102 to 105</td><td>127 on, 0 off</td><td>Red, blue, green</td></tr>
+   <tr><td>Param 1 · 2 · 3, FX 1</td><td class="n">106 · 107 · 108</td><td>0 to 127</td><td>None</td></tr>
+   <tr><td>Param 1 · 2 · 3, FX 2</td><td class="n">109 · 110 · 111</td><td>0 to 127</td><td>None</td></tr>
+   <tr><td>Param 1 · 2 · 3, FX 3</td><td class="n">112 · 113 · 114</td><td>0 to 127</td><td>None</td></tr>
+   <tr><td>Param 1 · 2 · 3, FX 4</td><td class="n">115 · 116 · 117</td><td>0 to 127</td><td>None</td></tr>
+   <tr><td>Big knob, group on (FX 1 to 3)</td><td class="n">106 + 109 + 112</td><td>0 to 127 each</td><td>FX 1 to 3 on</td></tr>
+   <tr><td>Page 1 toggles</td><td class="n">20 to 27</td><td>127 on, 0 off</td><td>Dim white / orange</td></tr>
+   <tr><td>Page 2 toggles</td><td class="n">70 to 77</td><td>127 on, 0 off</td><td>Violet / orange</td></tr>
+   <tr><td>Page 3 toggles</td><td class="n">78 to 83, 118, 119</td><td>127 on, 0 off</td><td>Green / orange</td></tr>
+   <tr><td>Page 4 toggles</td><td class="n">85 to 92</td><td>127 on, 0 off</td><td>Blue / orange</td></tr>
+   <tr><td>Page 5 toggles</td><td class="n">3, 9, 14 to 19</td><td>127 on, 0 off</td><td>Yellow / orange</td></tr>
+   <tr><td>Bottom row mutes</td><td class="n">28 to 31</td><td>127 muted, 0 playing</td><td>Dim white / orange</td></tr>
+  </tbody></table></div>
+ <p class="mut">Page changes and knob pushes send no MIDI, except the group push (on/off CCs of the group).</p>
+</div>
+</section>
+
+<section class="band alt" id="flash">
+<div class="in two">
+ <div>
+  <h2>Flashing the firmware on an Apple Silicon Mac</h2>
+  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.3.bin</code> from <code>knobix-v1.3.zip</code>. Homebrew is not needed. Flashing resets the setup to Knobix Factory v1.3: keep a backup first.</p>
+  <ol class="flash">
+   <li>Install Rosetta once, in Terminal (without it QMK Toolbox fails with “Bad CPU type”):</li>
+  </ol>
+  <pre><code>softwareupdate --install-rosetta --agree-to-license</code></pre>
+  <ol class="flash" start="2">
+   <li>Open QMK Toolbox. Leave the MCU menu as it is: it is not used here.</li>
+   <li>Click Open and choose <code>knobix_v1.3.bin</code>.</li>
+   <li>Unplug the keyboard.</li>
+   <li>Hold the top-left key and plug the cable back into the Mac. Release after 1 to 2 s.</li>
+   <li>Wait for the yellow line “STM32Duino / LeafLabs SmartBoot device connected … (1EAF:0003)”.</li>
+   <li>Click Flash. Do not unplug while it writes.</li>
+   <li>“Download done” followed by <code>LIBUSB_ERROR_IO</code> is normal: the keyboard restarts by itself.</li>
+   <li>Check: four red keys on top, twelve dim white keys.</li>
+  </ol>
+  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.3.bin</code>.</p>
+ </div>
+ <div class="step"><div class="kb" data-k="boot"></div><b>Bootloader</b><span>Hold the top-left key while plugging in. The key lights usually stay dark while the keyboard waits to be flashed.</span></div>
+</div>
+</section>
+
+<section class="band" id="check">
+<div class="in">
+ <h2>Checking the MIDI output with MIDI Monitor</h2>
+ <ol class="flash">
+  <li>Open Audio MIDI Setup, then Window, Show MIDI Studio. <b>Knobix</b> must be listed.</li>
+  <li>Open <a href="https://www.snoize.com/midimonitor/">MIDI Monitor</a> and tick Knobix under Sources.</li>
+  <li>Try each gesture below with the factory setup. All messages are on channel 1.</li>
+ </ol>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Gesture</th><th>Expected message</th></tr></thead>
+  <tbody>
+   <tr><td>Plug in</td><td>Control 102 to 105 = 0, about 1.5 s later</td></tr>
+   <tr><td>Tap FX 1 (red to blue)</td><td>Control 102 = 127</td></tr>
+   <tr><td>Double tap FX 1 (blue to red)</td><td>Control 102 = 0</td></tr>
+   <tr><td>Tap a green FX</td><td>Nothing (selection only)</td></tr>
+   <tr><td>Turn the knobs with FX 1 blue</td><td>Control 106, 107, 108, rising clockwise</td></tr>
+   <tr><td>Turn a knob with no FX blue</td><td>Nothing</td></tr>
+   <tr><td>First key of row 2, page 1</td><td>Control 20 = 127, then 0 on the second tap</td></tr>
+   <tr><td>Push the top-right small knob, then first key of row 2</td><td>Control 70 = 127 (page 2)</td></tr>
+   <tr><td>Last bottom key</td><td>Control 31 = 127, then 0 on the second tap</td></tr>
+   <tr><td>Push big knob, then turn it</td><td>Control 102 to 104 = 127 for those that were off, then 106, 109, 112 together</td></tr>
+  </tbody></table></div>
+</div>
+</section>
+
+<section class="band alt" id="help">
+<div class="in">
+ <h2>Troubleshooting</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Symptom</th><th>What to do</th></tr></thead>
+  <tbody>
+   <tr><td>Knobs send nothing</td><td>Select an effect: one FX key must be blue.</td></tr>
+   <tr><td>A knob moves several parameters at once</td><td>Group mode is on. Push the group knob to leave it (the group turns off).</td></tr>
+   <tr><td>Knob pushes go the wrong way through pages</td><td>In the configurator, swap Previous page and Next page on the two knobs, then Save to Knobix.</td></tr>
+   <tr><td>Configurator shows "No keyboard"</td><td>Plug Knobix into the computer; it reconnects by itself. Use Chrome or Edge, and allow MIDI devices.</td></tr>
+   <tr><td>Changes are lost after unplugging</td><td>Click Save to Knobix before unplugging.</td></tr>
+   <tr><td>A key looks off on the External Device but lit on Knobix (or the reverse)</td><td>Tap it twice to resend its state. Knobix forgets toggle states when unplugged.</td></tr>
+   <tr><td>The External Device flips an effect or mute the wrong way</td><td>Pulse mode is a build option: set <code>FX_PULSE_MODE</code> or <code>MUTE_PULSE_MODE</code> to 1 in <code>config.h</code> and rebuild. Knobix then sends 127 followed by 0 on each press.</td></tr>
+   <tr><td>Knobix does not appear in MIDI Studio</td><td>Replug the cable. If the LEDs stay dark, the keyboard is in bootloader mode: flash it again.</td></tr>
+   <tr><td>Back to a normal keyboard</td><td>The factory firmware cannot be saved. Flash <code>kiiboom_cybrix16_via.bin</code> from the UkeHa/cybrix16-via project the same way.</td></tr>
+  </tbody></table></div>
+ <p class="mut">Knobix v1.3, GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.3.zip</code>.</p>
+</div>
+</section>
+
+<script>
+{
+const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20'};
+const F={
+ hero:{t:'BGRR',m:'VVOVVOVV',b:'WOWW'},
+ act:{t:'RRRR',m:'WRWWWWRW',b:'WWWW',k:[[5,'FX'],[10,'FX']]},
+ fx1:{t:'RRRR',m:'WWWWWWWW',b:'WWWW'},
+ fx2:{t:'BRRR',m:'WWWWWWWW',b:'WWWW',k:[[0,'tap']]},
+ fx3:{t:'GRBR',m:'WWWWWWWW',b:'WWWW',k:[[2,'tap']]},
+ fx4:{t:'BRGR',m:'WWWWWWWW',b:'WWWW',k:[[0,'tap']]},
+ fx5:{t:'RRGR',m:'WWWWWWWW',b:'WWWW',k:[[0,'tap ×2']]},
+ enc:{t:'GBRR',m:'WWWWWWWW',b:'WWWW',n:[[0,'turn'],[1,'turn'],[2,'turn']]},
+ p1:{t:'RRRR',m:'WOWWWWWW',b:'WWWW'},
+ p2:{t:'RRRR',m:'VVVVVVVV',b:'WWWW',n:[[1,'push']]},
+ p3:{t:'RRRR',m:'GGGOGGGG',b:'WWWW',n:[[1,'push']]},
+ p4:{t:'RRRR',m:'BBBBBBBB',b:'WWWW',n:[[1,'push']]},
+ p5:{t:'RRRR',m:'YYYYYYOY',b:'WWWW',n:[[1,'push']]},
+ mute:{t:'RRRR',m:'WWWWWWWW',b:'WOWO',k:[[13,'tap'],[15,'tap']]},
+ g0:{t:'RBRR',m:'WWWWWWWW',b:'WWWW'},
+ g1:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},
+ g2:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'turn']]},
+ g3:{t:'RRRR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},
+ start:{t:'RRRR',m:'WWWWWWWW',b:'WWWW'},
+ boot:{t:'KKKK',m:'KKKKKKKK',b:'KKKK',k:[[0,'hold']],off:1}
+};
+let uid=0;
+const tag=(x,y,s)=>{const w=s.length*10+20;return `<g><rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="13" fill="#4fd2ff"/><text x="${x}" y="${y+6}" text-anchor="middle" font-family="Inter Tight,Inter,sans-serif" font-size="17" font-weight="600" fill="#06141a">${s}</text></g>`};
+const knob=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy+3}" r="${r}" fill="#000" opacity=".6"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#0c0d0f" stroke="#3a3d42" stroke-width="2" stroke-dasharray="1.5 2"/><circle cx="${cx}" cy="${cy}" r="${r-3}" fill="url(#k${uid})"/>`;
+function draw(s){
+ uid++;const gl='g'+uid;
+ const cols=(s.t+s.m+s.b).split('');
+ const kn=[[330,52,28],[418,52,28],[374,218,60]];
+ let o=`<svg viewBox="0 0 460 312" xmlns="http://www.w3.org/2000/svg" role="img"><defs>
+ <radialGradient id="k${uid}" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#26282c"/><stop offset="1" stop-color="#0f1012"/></radialGradient>
+ <linearGradient id="c${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1e21"/><stop offset="1" stop-color="#121315"/></linearGradient>
+ <filter id="${gl}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+ <rect x="6" y="10" width="452" height="303" rx="24" fill="#000" opacity=".55"/>
+ <rect x="4" y="4" width="452" height="303" rx="24" fill="url(#c${uid})" stroke="#3b3e44" stroke-width="1.5"/>
+ <rect x="20" y="24" width="264" height="264" rx="4" fill="#050506"/>`;
+ kn.forEach(k=>o+=knob(...k));
+ o+=`<rect x="345" y="94" width="54" height="7" rx="3.5" fill="#fff" opacity=".45" filter="url(#${gl})"/><rect x="345" y="94" width="54" height="7" rx="3.5" fill="${s.off?'#4a4c50':'#e9ebee'}"/>`;
+ const kx=i=>23+(i%4)*65, ky=i=>27+Math.floor(i/4)*65;
+ cols.forEach((c,i)=>{const x=kx(i),y=ky(i),col=C[c];
+  if(c!=='K')o+=`<rect x="${x}" y="${y+2}" width="62" height="62" rx="6" fill="${col}" opacity="${c==='W'?.4:.75}" filter="url(#${gl})"/>`;
+  o+=`<rect x="${x}" y="${y}" width="61" height="61" rx="5" fill="${col}" opacity="${c==='K'?1:c==='W'?.6:.95}"/>
+  <rect x="${x}" y="${y+50}" width="61" height="11" rx="5" fill="#000" opacity=".22"/>
+  <rect x="${x+9}" y="${y+5}" width="43" height="44" rx="5" fill="#fff" opacity="${c==='K'?.05:.15}"/>`;});
+ (s.k||[]).forEach(([i,l])=>{const x=kx(i),y=ky(i);
+  o+=`<rect x="${x-3}" y="${y-3}" width="67" height="67" rx="8" fill="none" stroke="#4fd2ff" stroke-width="3.5"/>`+tag(x+30.5,y+30.5,l);});
+ (s.n||[]).forEach(([i,l])=>{const [cx,cy,r]=kn[i];
+  o+=`<circle cx="${cx}" cy="${cy}" r="${r+5}" fill="none" stroke="#4fd2ff" stroke-width="3.5"/>`+tag(cx,cy,l);});
+ return o+'</svg>';
+}
+document.querySelectorAll('.kb').forEach(el=>{const s=F[el.dataset.k];if(s){el.innerHTML=draw(s);el.firstChild.setAttribute('aria-label','Knobix keyboard view: '+el.dataset.k);}});
+}
+</script>
+</body>
+</html>
