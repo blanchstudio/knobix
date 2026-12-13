@@ -9,7 +9,7 @@ V="$(cat "$ROOT/VERSION")"; BIN="${1:?firmware dir}/knobix_v$V.bin"; OUT="${2:?o
 FACTORY="$ROOT/configurator/saved configuration/Knobix Factory v$V.json"
 [ -f "$FACTORY" ] || { echo "::error::missing $FACTORY"; exit 1; }
 
-rm -rf "$OUT"; mkdir -p "$OUT"; T="$(mktemp -d)"; P="$T/knobix-v$V"
+rm -rf "$OUT"; mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"; T="$(mktemp -d)"; P="$T/knobix-v$V"
 mkdir -p "$P/firmware" "$P/configurator" "$P/docs"
 cp "$BIN" "$P/firmware/"
 cp -r "$ROOT/keyboards" "$ROOT/tools" "$ROOT/scripts" "$P/"
