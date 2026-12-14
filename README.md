@@ -82,11 +82,12 @@ Builds are reproducible: the same commit gives the same binary, byte for byte
 | --- | --- | --- | --- |
 | dev | push to `dev` | https://blanchstudio.github.io/knobix/dev/ | workflow artifact |
 | test | push to `main` (merge of `dev`) | https://blanchstudio.github.io/knobix/test/ | pre-release `test-latest` |
-| production | tag `vX.Y` on `main` | https://blanchstudio.github.io/knobix/ | GitHub Release `vX.Y` |
+| production | push to `prod` (fast-forward from `main`) | https://blanchstudio.github.io/knobix/ | GitHub Release `vX.Y` (tag created by CI) |
 
 Day-to-day work goes to `dev`. When a version is ready to try, `dev` is merged into `main` with a pull request.
 To publish, bump `VERSION` (it must match `FW_MAJOR.FW_MINOR` in `keymap.c`), add a `## vX.Y` section to
-`CHANGELOG.md`, and push the tag `vX.Y`. The production job waits for the owner's approval in GitHub Actions.
+`CHANGELOG.md`, merge into `main`, then push `main` to `prod`. The production job waits for the owner's approval
+in GitHub Actions, then tags `vX.Y`, publishes the Release and updates the site. Pushing a tag `vX.Y` by hand does the same.
 
 ## Settings block and SysEx protocol
 
