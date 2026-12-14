@@ -94,7 +94,7 @@ const PNAME = ['Red','Orange','Yellow','Green','Cyan','Blue','Violet','Pink','Di
 const DARK = [0,1,1,1,1,0,0,1,1,0];
 const KN = ['Top-left','Top-right','Big'];
 const PUSH = ['none','prev','next','group'];
-const SIZE = 420, LAYOUT = 5, NAME_OFF = 404, NAME_LEN = 16, SLOTS = 64, KPP = 12, OWN_NONE = 127, MAXP = 5;
+const SIZE = 416, LAYOUT = 4, NAME_OFF = 400, NAME_LEN = 16, SLOTS = 64, KPP = 12, OWN_NONE = 127, MAXP = 5;
 const FOLDER = 'saved configuration';
 const HDR = [0xF0,0x7D,0x4B,0x58];
 
@@ -105,23 +105,23 @@ function defaults(){
   const keys=[];
   for(let i=0;i<4;i++)keys.push({fx:true,group:i<3,cc:102+i,knobs:[106+3*i,107+3*i,108+3*i],own:OWN_NONE});
   for(let p=0;p<5;p++)for(let j=0;j<KPP;j++)keys.push(toggleKey(j<8?pcc[p][j]:28+j-8));
-  return {name:'Knobix',channel:0,pageCount:5,pageColor:[8,6,3,5,2],pageOn:[1,1,1,1,1],muteOff:8,muteOn:1,push:[1,2,3],keys};
+  return {name:'Knobix',channel:0,pageCount:5,pageColor:[8,6,3,5,2],active:1,muteOff:8,muteOn:1,push:[1,2,3],keys};
 }
 function toggleKey(cc){return {fx:false,group:false,cc,knobs:[OWN_NONE,0,0],own:OWN_NONE};}
-/* Settings layout 5 (firmware 1.4), 420 bytes: header 20 (page "off" and "on" colours), 64 slots x 6 (0-3 top row, then 5 pages x 12 keys of
+/* Settings layout 4 (firmware 1.4), 416 bytes: header 16, 64 slots x 6 (0-3 top row, then 5 pages x 12 keys of
    rows 2-4), name 16. A Toggle key's knobs[0] is its own "on" colour and own its "off" colour (OWN_NONE = shared). */
 function encode(m){
   const b=new Uint8Array(SIZE);
-  b.set([0x4B,LAYOUT,m.channel,m.pageCount,...m.pageColor,...m.pageOn,m.muteOff,m.muteOn,...m.push,0]);
-  m.keys.forEach((k,i)=>b.set([(k.fx?1:0)|(k.fx&&k.group?2:0),k.cc,...k.knobs,k.own],20+i*6));
+  b.set([0x4B,LAYOUT,m.channel,m.pageCount,...m.pageColor,m.active,m.muteOff,m.muteOn,...m.push,0]);
+  m.keys.forEach((k,i)=>b.set([(k.fx?1:0)|(k.fx&&k.group?2:0),k.cc,...k.knobs,k.own],16+i*6));
   b.set(cleanName(m.name).split('').map(c=>c.charCodeAt(0)),NAME_OFF);
   return b;
 }
 function decode(b){
   if(b[0]!==0x4B||b[1]!==LAYOUT)throw new Error('Unknown settings layout');
   const keys=[];
-  for(let i=0;i<SLOTS;i++){const o=20+i*6;keys.push({fx:!!(b[o]&1),group:!!(b[o]&2),cc:b[o+1],knobs:[b[o+2],b[o+3],b[o+4]],own:b[o+5]});}
-  return {name:nameOf(b.slice(NAME_OFF,NAME_OFF+NAME_LEN))||'Knobix',channel:b[2],pageCount:b[3],pageColor:[...b.slice(4,9)],pageOn:[...b.slice(9,14)],muteOff:b[14],muteOn:b[15],push:[...b.slice(16,19)],keys};
+  for(let i=0;i<SLOTS;i++){const o=16+i*6;keys.push({fx:!!(b[o]&1),group:!!(b[o]&2),cc:b[o+1],knobs:[b[o+2],b[o+3],b[o+4]],own:b[o+5]});}
+  return {name:nameOf(b.slice(NAME_OFF,NAME_OFF+NAME_LEN))||'Knobix',channel:b[2],pageCount:b[3],pageColor:[...b.slice(4,9)],active:b[9],muteOff:b[10],muteOn:b[11],push:[...b.slice(12,15)],keys};
 }
 const cleanName=n=>(String(n||'').replace(/[^\x20-\x7E]/g,'').trim().slice(0,NAME_LEN))||'Knobix';
 const nameOf=a=>String.fromCharCode(...[...a].filter(c=>c>=32&&c<=126)).trim();
@@ -193,7 +193,7 @@ const simDir={name:'saved configuration',kind:'directory',
   async *entries(){for(const n of simFiles.keys())yield [n,{kind:'file'}];},
   async getFileHandle(n,o){if(!simFiles.has(n)&&!(o&&o.create))throw new Error('Not found');return {getFile:async()=>({text:async()=>simFiles.get(n)}),createWritable:async()=>{let t='';return {write:async x=>{t+=x;},close:async()=>{simFiles.set(n,t);}};}};},
   async getDirectoryHandle(){return simDir;},queryPermission:async()=>'granted',requestPermission:async()=>'granted'};
-simFiles.set('Knobix Factory v1.4.json',JSON.stringify({knobix:5,name:'Knobix Factory v1.4',firmware:'1.4',saved:'factory',settings:defaults()},null,1));
+simFiles.set('Knobix Factory v1.4.json',JSON.stringify({knobix:4,name:'Knobix Factory v1.4',firmware:'1.4',saved:'factory',settings:defaults()},null,1));
 
 /* ---------- MIDI link ---------- */
 let waiters=[];
@@ -353,7 +353,7 @@ function keyColor(m,i,page,view,firstFx){
   const s=slotOf(i,page),k=m.keys[s];
   if(k.fx)return view==='idle'?'#ff2d2d':(s===firstFx?'#2f5bff':'#2bd65a');
   if(s<4)return PAL[view==='idle'?m.muteOff:m.muteOn];
-  return PAL[view==='idle'?(k.own!==OWN_NONE?k.own:m.pageColor[page]):(k.knobs[0]!==OWN_NONE?k.knobs[0]:m.pageOn[page])];
+  return PAL[view==='idle'?(k.own!==OWN_NONE?k.own:m.pageColor[page]):(k.knobs[0]!==OWN_NONE?k.knobs[0]:m.active)];
 }
 function edit(fn){fn(S.model);render();preview();}
 /* a CC arrived from Knobix: select the control that sent it */
@@ -427,7 +427,7 @@ function vInspector(){
       h+=S.view==='idle'
         ?`<div><b>Page colour</b> <span class="small">all keys of page ${S.page+1} when off</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
         <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>`
-        :`<div><b>Page colour</b> <span class="small">all keys of page ${S.page+1} when on</span>${swatches(m.pageOn[S.page],'activecol')}</div>
+        :`<div><b>Page colour</b> <span class="small">all keys of every page when on</span>${swatches(m.active,'activecol')}</div>
         <div><b>This key when on</b> <span class="small">overrides the page colour</span>${swatches(k.knobs[0],'onown',true)}</div>`;
     }else{
       h+=S.view==='idle'
@@ -504,7 +504,7 @@ async function pickDir(){
 const fileSafe=n=>(n.replace(/[\\/:*?"<>|]/g,'-').trim()||'Knobix setup').slice(0,60);
 async function exportSetup(){
   const name=fileSafe(S.setupName||defaultSetupName()),file=name+'.json';
-  const text=JSON.stringify({knobix:5,name,firmware:'1.4',saved:new Date().toLocaleString('en-CA'),settings:S.model},null,1);
+  const text=JSON.stringify({knobix:4,name,firmware:'1.4',saved:new Date().toLocaleString('en-CA'),settings:S.model},null,1);
   if(fsOn()&&S.dirState==='ok'){
     const write=async()=>{try{const fh=await S.dir.getFileHandle(file,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();await listDir();render();toast('Saved “'+name+'” in '+S.dir.name);}catch(e){toast(e.message);}};
     if(S.dirFiles.includes(file))return ask('Replace “'+name+'”?','A setup with this name is already in the folder.','Replace',write);
@@ -527,7 +527,6 @@ function loadSetup(text,label){
     const j=JSON.parse(text),m=j&&j.settings;
     if(!m||!Array.isArray(m.keys))throw 0;
     if(m.keys.length===48)convertOld(m,j.knobix); /* setup saved by v1.3 */
-    if(!Array.isArray(m.pageOn))m.pageOn=Array(MAXP).fill(m.active??1); /* one shared "on" colour before */
     if(m.keys.length!==SLOTS)throw 0;
     const b=encode({...m,name:S.model.name});
     if(b.some(x=>x>127)||m.pageCount<1||m.pageCount>MAXP)throw 0;
@@ -574,11 +573,11 @@ function act(a,v,el){
     case 'view':S.view=v;return render();
     case 'addpage':return edit(x=>{if(x.pageCount>=MAXP)return;const p=x.pageCount;const free=freeCCs(x,8);
       /* rows 2-3: free CCs; row 4: the same CCs as page 1 */
-      for(let j=0;j<KPP;j++)x.keys[4+p*KPP+j]=toggleKey(j<8?free[j]??0:x.keys[4+j].cc);x.pageColor[p]=7;x.pageOn[p]=1;x.pageCount++;S.page=p;});
+      for(let j=0;j<KPP;j++)x.keys[4+p*KPP+j]=toggleKey(j<8?free[j]??0:x.keys[4+j].cc);x.pageColor[p]=7;x.pageCount++;S.page=p;});
     case 'delpage':
       if(m.pageCount<=1)return toast('Keep at least one page');
       return ask('Delete page '+(S.page+1)+'?','Its 12 keys and their settings go away. Pages after it move up.','Delete',()=>edit(x=>{const p=S.page;
-        for(let q=p;q<MAXP-1;q++){for(let j=0;j<KPP;j++)x.keys[4+q*KPP+j]=x.keys[4+(q+1)*KPP+j];x.pageColor[q]=x.pageColor[q+1];x.pageOn[q]=x.pageOn[q+1];}
+        for(let q=p;q<MAXP-1;q++){for(let j=0;j<KPP;j++)x.keys[4+q*KPP+j]=x.keys[4+(q+1)*KPP+j];x.pageColor[q]=x.pageColor[q+1];}
         for(let j=0;j<KPP;j++)x.keys[4+(MAXP-1)*KPP+j]=toggleKey(0);
         x.pageCount--;S.page=Math.max(0,Math.min(p,x.pageCount-1));}));
     case 'type':{const {s}=curKey();return edit(x=>{const k=x.keys[s];if(v==='fx'&&!k.fx){k.fx=true;k.group=false;k.knobs=freeCCs(x,3);}if(v==='mute'&&k.fx){k.fx=false;k.group=false;k.knobs=[OWN_NONE,0,0];}});}
@@ -589,7 +588,7 @@ function act(a,v,el){
     case 'pagecol':S.view='idle';return edit(x=>{x.pageColor[S.page]=+v;});
     case 'own':{S.view='idle';const {s}=curKey();return edit(x=>{x.keys[s].own=+v;});}
     /* show the LEDs the colour applies to: "on" colours in the Active preview, "off" colours in the Idle one */
-    case 'activecol':S.view='active';return edit(x=>{x.pageOn[S.page]=+v;});
+    case 'activecol':S.view='active';return edit(x=>{x.active=+v;});
     case 'onown':{S.view='active';const {s}=curKey();return edit(x=>{x.keys[s].knobs[0]=+v;});}
     case 'muteoff':S.view='idle';return edit(x=>{x.muteOff=+v;});
     case 'muteon':S.view='active';return edit(x=>{x.muteOn=+v;});

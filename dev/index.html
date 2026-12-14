@@ -381,7 +381,7 @@ function hero(i){
 let hi=0;hero(0);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{hi=(hi+1)%heroStates.length;hero(hi)},2200);
 
-const specs=[['16','RGB keys, any colour'],['3','push knobs'],['5','pages of 12 keys'],['3','parameters per FX key'],['10','LED colours'],['0','drivers: USB MIDI class compliant']];
+const specs=[['16','RGB keys, any colour'],['3','push knobs'],['5','pages of 8 keys'],['3','parameters per FX key'],['10','LED colours'],['0','drivers: USB MIDI class compliant']];
 document.getElementById('specs').innerHTML=specs.map(([n,l])=>`<li><b>${n}</b><span>${l}</span></li>`).join('');
 
 const feats=[
@@ -392,10 +392,10 @@ const feats=[
 document.getElementById('feats').innerHTML=feats.map((f,i)=>`<div class="feat${i%2?' flip':''}"><div class="pic">${draw(f.s)}</div><div class="txt"><p class="cap">${f.c}</p><h2>${f.h}</h2><p>${f.p}</p></div></div>`).join('')+'<p class="cap band" style="padding-block:14px 0">Drawings from the user guide, in the real LED colours. To be replaced by photos.</p>';
 
 const files=[
- {n:'knobix_v1.4.bin',d:'Firmware · 45 348 bytes',sha:'1f3b769f860d691340537e66bf2b543d3e26ee0f416d9e51c750cba9bf04fe7f',b:'Firmware'},
+ {n:'knobix_v1.4.bin',d:'Firmware · 45 240 bytes',sha:'e545e2c7e44e11cabfdb74e1bfc5e362afc200bded00e68f5c511b69fb75e5b4',b:'Firmware'},
  {n:'knobix-configurator-v1.4.html',d:'Configurator for offline use · Chrome, Edge, Brave',b:'Configurator'},
  {n:'Knobix Factory v1.4.json',a:'knobix-factory-v1.4.json',d:'Factory setup, to restore from the configurator',b:'Setup'},
- {n:'knobix-v1.4.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 110 KB',b:'Full release'}];
+ {n:'knobix-v1.4.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 109 KB',b:'Full release'}];
 document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v1.4/${f.a||f.n}">${f.b}</a></div>`).join('');
 const hist=[
  ['v1.4','Own "on" colour for each key of rows 2 and 3, Reconnect button in the configurator'],
@@ -427,6 +427,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fsClose()});
 addEventListener('hashchange',fsClose);
 }
 </script>
-<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.4 · 7b62635</div>
+<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.4 · 7c17fc8</div>
 </body>
 </html>
