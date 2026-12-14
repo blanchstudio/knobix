@@ -368,6 +368,9 @@ function follow(cc){
 }
 
 /* ---------- views ---------- */
+function colourTabs(){
+  return `<div><b>LED colours</b><div class="seg" style="margin-top:8px"><button class="${S.view==='idle'?'on':''}" style="flex:1" data-act="view" data-v="idle">Idle (off)</button><button class="${S.view==='active'?'on':''}" style="flex:1" data-act="view" data-v="active">Active (on)</button></div></div>`;
+}
 function swatches(cur,act,extra,label='Page',title='Same as page'){
   return '<div class="sw">'+(extra?`<button class="${cur===OWN_NONE?'on':''}" data-act="${act}" data-v="${OWN_NONE}" title="${title}" aria-label="${title}" style="background:#0b0c0e">${label}</button>`:'')+
     PAL.map((c,i)=>`<button class="${cur===i?'on':''}" data-act="${act}" data-v="${i}" title="${PNAME[i]}" aria-label="${PNAME[i]}" style="background:${c}"></button>`).join('')+'</div>';
@@ -414,13 +417,18 @@ function vInspector(){
         <div><b>Colours</b> <span class="small">fixed for every FX key</span><div class="legend" style="margin-top:8px"><span><i class="sq" style="width:20px;height:20px;background:#ff2d2d"></i>Off</span><span><i class="sq" style="width:20px;height:20px;background:#2f5bff"></i>On, selected</span><span><i class="sq" style="width:20px;height:20px;background:#2bd65a"></i>On</span></div></div>
         <label class="check"><input type="checkbox" data-act="ingroup" ${k.group?'checked':''}><span>${groupLabel(m)}</span></label>`;
     }else if(pageKey){
-      h+=`<div><b>Page colour</b> <span class="small">all mute keys of page ${S.page+1}</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
-        <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>
-        <div><b>This key when on</b> <span class="small">${(S.layout||LAYOUT)>=3?'overrides the colour of every page key':'needs firmware 1.4'}</span>${(S.layout||LAYOUT)>=3?swatches(k.knobs[0],'onown',true,'All','Same as every page key'):''}</div>
+      /* the colours shown follow the LED preview: Idle = off colours, Active = on colours */
+      h+=colourTabs();
+      h+=S.view==='idle'
+        ?`<div><b>Page colour</b> <span class="small">all keys of page ${S.page+1} when off</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
+        <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>`
+        :`<div><b>This key when on</b> <span class="small">${(S.layout||LAYOUT)>=3?'overrides the colour of every page key':'needs firmware 1.4'}</span>${(S.layout||LAYOUT)>=3?swatches(k.knobs[0],'onown',true,'All','Same as every page key'):''}</div>
         <div><b>Every page key when on</b> <span class="small">all pages, unless a key has its own</span>${swatches(m.active,'activecol')}</div>`;
     }else{
-      h+=`<div><b>Playing</b> <span class="small">mute keys of the top and bottom rows</span>${swatches(m.muteOff,'muteoff')}</div>
-        <div><b>Muted</b> <span class="small">mute keys of the top and bottom rows</span>${swatches(m.muteOn,'muteon')}</div>`;
+      h+=colourTabs();
+      h+=S.view==='idle'
+        ?`<div><b>Playing (off)</b> <span class="small">mute keys of the top and bottom rows</span>${swatches(m.muteOff,'muteoff')}</div>`
+        :`<div><b>Muted (on)</b> <span class="small">mute keys of the top and bottom rows</span>${swatches(m.muteOn,'muteon')}</div>`;
     }
     if(pageKey)h+=`<button class="btn danger" style="align-self:flex-start" data-act="delpage">Delete page ${S.page+1}</button>`;
   }else{
