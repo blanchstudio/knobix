@@ -36,7 +36,7 @@ jobs:
 
       - name: Install toolchain
         run: |
-          sudo apt-get update -q
+          sudo apt-get update -q || echo "::warning::apt-get update reported errors (a third-party repository may be down); installing anyway"
           sudo apt-get install -y -q gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi dfu-util zip
           python3 -m venv ~/qmkenv && ~/qmkenv/bin/pip install -q qmk
           echo "$HOME/qmkenv/bin" >> "$GITHUB_PATH"
