@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knobix user guide v1.3</title>
+<title>Knobix user guide v1.4</title>
 <meta name="claude:search" content="User guide for Knobix, a 16-key, 3-knob macropad reflashed as a USB MIDI controller for an External Device. Each feature (key actions, FX keys, knobs, pages, mutes, FX group, the web configurator, saved setups, flashing, MIDI check) is explained with drawn keyboard views showing the real LED colours, plus full CC tables. Dark hardware-manual look, like a product quick-start guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -62,11 +62,11 @@ h3{font-weight:500}
  <div>
   <h1>Knobix user guide</h1>
   <p class="lead">Knobix is a KiiBOOM Cybrix 16 (16 keys, 3 knobs) running custom QMK firmware. Plugged into an External Device over USB (built for an MPC Live 2), it becomes a MIDI controller. Every key, knob and colour is set with the Knobix configurator in Chrome, and kept in the keyboard.</p>
-  <p class="mut">Firmware and configurator v1.3. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.3</b>.</p>
+  <p class="mut">Firmware and configurator v1.4. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.4</b>.</p>
   <ul class="zones">
    <li><span class="sw" style="background:var(--R);color:var(--R)"></span><span><b>FX keys.</b> Red off, blue selected, green on. Factory: the top row.</span></li>
-   <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 and 3: 1 to 5 pages.</b> 8 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
-   <li><span class="sw" style="background:var(--W);color:var(--W)"></span><span><b>Mute / toggle keys.</b> Factory: the bottom row mutes 4 tracks, dim white playing, orange muted.</span></li>
+   <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 to 4: 1 to 5 pages.</b> 12 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
+   <li><span class="sw" style="background:var(--W);color:var(--W)"></span><span><b>Toggle keys.</b> Factory: the bottom row mutes 4 tracks (CC 28 to 31) on every page, orange when on.</span></li>
    <li><span class="sw" style="background:#cfd2d6;color:#cfd2d6;border-radius:50%"></span><span><b>Knobs.</b> Turn: Param 1, 2, 3 of the blue FX. Push: previous page, next page, FX group or nothing. Factory: small knobs change page, big knob drives the FX group.</span></li>
   </ul>
  </div>
@@ -75,16 +75,16 @@ h3{font-weight:500}
 </header>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Mute / toggle</a><a href="#group">FX group</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
+ <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Toggle</a><a href="#group">FX group</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
 </nav>
 
 <section class="band" id="actions">
 <div class="in two">
  <div>
-  <h2>Every key is either a Mute / toggle or an FX</h2>
+  <h2>Every key is either a Toggle or an FX</h2>
   <p>In the configurator, click a key and choose its <b>Action</b>. Any key, on any row and any page, can take either action.</p>
   <ul>
-   <li><b>Mute / toggle:</b> each tap flips it. On sends its CC = 127, off sends 0. You choose its CC and its colours.</li>
+   <li><b>Toggle:</b> each tap flips it. On sends its CC = 127, off sends 0. You choose its CC and its colours.</li>
    <li><b>FX:</b> switches an effect on and off with its on/off CC, and gives the knobs three CCs of its own, <b>Param 1, 2 and 3</b>. FX colours are fixed: red, blue, green. They cannot be changed.</li>
    <li>Changing a key's action resets it: off, not selected, knob values back to 64.</li>
   </ul>
@@ -139,12 +139,12 @@ h3{font-weight:500}
 
 <section class="band alt" id="pages">
 <div class="in">
- <h2>Rows 2 and 3 hold up to five pages</h2>
- <p>The eight keys of rows 2 and 3 exist in 1 to 5 pages. Each page has its own colour, and each key on each page has its own action and CC. Rows 1 and 4 stay the same on every page.</p>
+ <h2>Rows 2 to 4 hold up to five pages</h2>
+ <p>The twelve keys of rows 2, 3 and 4 exist in 1 to 5 pages. Each page has its own colour, and each key on each page has its own action, CC and colours. Row 1 stays the same on every page. Toggle keys with the same CC on different pages switch on and off together.</p>
  <ul>
   <li>A knob push set to <b>Next page</b> goes forward; after the last page it goes back to page 1. <b>Previous page</b> goes the other way. Factory: top-right = next, top-left = previous.</li>
   <li>Each page remembers which of its keys are on. Changing page sends no MIDI.</li>
-  <li>A toggle that is on turns to the "When on" colour (factory: orange). A key can also have its own colour instead of the page colour.</li>
+  <li>A toggle that is on turns to the "on" page colour, shared by every page (factory: orange), or to its own "This key when on" colour. When off, a key shows the page colour or its own colour.</li>
   <li>In the configurator, add a page with <b>+</b> in the page bar (up to 5), or delete the page shown.</li>
  </ul>
  <div class="steps">
@@ -160,11 +160,11 @@ h3{font-weight:500}
 <section class="band" id="mutes">
 <div class="in two">
  <div>
-  <h2>Mute / toggle keys on rows 1 and 4</h2>
-  <p>Rows 1 and 4 do not change with the page. A Mute / toggle key there uses two shared colours, <b>Playing</b> and <b>Muted</b>.</p>
+  <h2>Toggle keys and mutes</h2>
+  <p>A Toggle key on rows 2 to 4 is off in its page colour (or its own colour) and on in the shared "on" page colour (or its own). A Toggle key on row 1 uses two shared colours, "top row when off" and "when on".</p>
   <ul>
-   <li>Factory: the four bottom keys mute four tracks, CC 28 to 31.</li>
-   <li>Dim white: playing. Tap: orange, sends 127 (muted). Tap again: dim white, sends 0.</li>
+   <li>Factory: the four bottom keys mute four tracks, CC 28 to 31, on every page.</li>
+   <li>Page colour: playing. Tap: orange, sends 127 (muted). Tap again: page colour, sends 0.</li>
   </ul>
  </div>
  <div class="step"><div class="kb" data-k="mute"></div><b>Keys 2 and 4 muted</b><span>Factory setup: CC 29 = 127 and CC 31 = 127 were sent.</span></div>
@@ -209,10 +209,10 @@ h3{font-weight:500}
 <section class="band alt" id="config">
 <div class="in">
  <h2>Set everything with the Knobix configurator</h2>
- <p>Open <code>knobix-configurator-v1.3.html</code> (in the <code>configurator</code> folder of the release) in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
+ <p>Open <code>knobix-configurator-v1.4.html</code> (in the <code>configurator</code> folder of the release) in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
  <ol class="flash">
   <li>Click <b>Connect Knobix</b>, then <b>Allow</b> when Chrome asks to use MIDI devices. If nothing appears, allow it in <code>chrome://settings/content/midiDevices</code> and reload.</li>
-  <li>The header shows the keyboard's name and "firmware 1.3". If several Knobix are plugged in, pick one by its name.</li>
+  <li>The header shows the keyboard's name and "firmware 1.4". If several Knobix are plugged in, pick one by its name.</li>
   <li>Click a key or knob on the drawing, or press or turn it on Knobix: its panel opens.</li>
   <li>Change what you need. Every edit shows at once on the real keyboard LEDs.</li>
   <li>Click <b>Save to Knobix</b>. The keyboard keeps one setup: saving replaces the previous one. Unplugging without saving brings back the last saved setup.</li>
@@ -220,7 +220,7 @@ h3{font-weight:500}
  <div class="scroll"><table class="stack">
   <thead><tr><th>Panel</th><th>What you set</th></tr></thead>
   <tbody>
-   <tr><td>Mute / toggle key</td><td>CC. Rows 2–3: "This key when off" (page colour or its own) and "When on" (shared). Rows 1 and 4: Playing and Muted colours (shared)</td></tr>
+   <tr><td>Toggle key</td><td>CC. Rows 2–4, with the Idle (off) / Active (on) switch: "This key when off" (page colour or its own) and "This key when on" (its own, or the shared "on" page colour). Row 1: "Top row when off" and "when on" colours (shared)</td></tr>
    <tr><td>FX key</td><td>On/off CC, Param 1, 2, 3 CCs, and the "Part of the Param … group" tick. No colours: red, blue, green are fixed</td></tr>
    <tr><td>Knob</td><td>Push: Previous page, Next page, FX group on/off or Nothing. For the group knob: the FX in the group</td></tr>
    <tr><td>Page bar</td><td>Page shown, page colour, add a page (up to 5), delete a page</td></tr>
@@ -228,7 +228,7 @@ h3{font-weight:500}
   </tbody></table></div>
  <ul>
   <li><b>Keyboard name:</b> click <b>Rename</b>, type up to 16 characters, then Save to Knobix. The name is stored in the keyboard, so several Knobix can be told apart. The External Device and the computer still list every unit as "Knobix".</li>
-  <li><b>Unplugged:</b> the header shows <b>No keyboard</b> with a red dot. Your edits stay on screen and are sent when you plug Knobix back in; it reconnects by itself.</li>
+  <li><b>Unplugged:</b> the header shows <b>No keyboard</b> with a red dot. Your edits stay on screen and are sent when you plug Knobix back in; it reconnects by itself, or click <b>Reconnect</b>.</li>
   <li><b>No keyboard at hand:</b> "Try with a simulated keyboard" runs the configurator without hardware.</li>
  </ul>
 </div>
@@ -237,12 +237,12 @@ h3{font-weight:500}
 <section class="band" id="backup">
 <div class="in">
  <h2>Keep named setups in "saved configuration"</h2>
- <p>Setups are kept on your computer as .json files in the <code>saved configuration</code> folder next to the configurator. <code>Knobix Factory v1.3.json</code> is already there.</p>
+ <p>Setups are kept on your computer as .json files in the <code>saved configuration</code> folder next to the configurator. <code>Knobix Factory v1.4.json</code> is already there.</p>
  <ol class="flash">
   <li>In <b>Backup &amp; restore</b>, the first time, click <b>Choose the folder</b> and pick <code>saved configuration</code>. Chrome remembers it.</li>
   <li>Type a name under "Setup name (also the file name)", then click <b>Save the current setup on this computer</b>. The same name replaces the older file.</li>
   <li>Saved setups are listed: click <b>Load</b> to bring one back, then <b>Save to Knobix</b> to write it to the keyboard.</li>
-  <li><b>Load a file from somewhere else</b> opens any .json setup. <b>Reset to factory</b> brings back Knobix Factory v1.3.</li>
+  <li><b>Load a file from somewhere else</b> opens any .json setup. <b>Reset to factory</b> brings back Knobix Factory v1.4.</li>
  </ol>
 </div>
 </section>
@@ -262,7 +262,7 @@ h3{font-weight:500}
 <section class="band" id="cc">
 <div class="in">
  <h2>Factory CCs, channel 1</h2>
- <p>Knobix Factory v1.3. Your own setup may differ: the configurator shows each control's CC.</p>
+ <p>Knobix Factory v1.4. Your own setup may differ: the configurator shows each control's CC.</p>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Control</th><th>CC</th><th>Values</th><th>Light</th></tr></thead>
   <tbody>
@@ -277,7 +277,7 @@ h3{font-weight:500}
    <tr><td>Page 3 toggles</td><td class="n">78 to 83, 118, 119</td><td>127 on, 0 off</td><td>Green / orange</td></tr>
    <tr><td>Page 4 toggles</td><td class="n">85 to 92</td><td>127 on, 0 off</td><td>Blue / orange</td></tr>
    <tr><td>Page 5 toggles</td><td class="n">3, 9, 14 to 19</td><td>127 on, 0 off</td><td>Yellow / orange</td></tr>
-   <tr><td>Bottom row mutes</td><td class="n">28 to 31</td><td>127 muted, 0 playing</td><td>Dim white / orange</td></tr>
+   <tr><td>Bottom row mutes (every page)</td><td class="n">28 to 31</td><td>127 muted, 0 playing</td><td>Page colour / orange</td></tr>
   </tbody></table></div>
  <p class="mut">Page changes and knob pushes send no MIDI, except the group push (on/off CCs of the group).</p>
 </div>
@@ -287,14 +287,14 @@ h3{font-weight:500}
 <div class="in two">
  <div>
   <h2>Flashing the firmware on an Apple Silicon Mac</h2>
-  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.3.bin</code> from <code>knobix-v1.3.zip</code>. Homebrew is not needed. Flashing resets the setup to Knobix Factory v1.3: keep a backup first.</p>
+  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.4.bin</code> from <code>knobix-v1.4.zip</code>. Homebrew is not needed. Flashing resets the setup to Knobix Factory v1.4: keep a backup first.</p>
   <ol class="flash">
    <li>Install Rosetta once, in Terminal (without it QMK Toolbox fails with “Bad CPU type”):</li>
   </ol>
   <pre><code>softwareupdate --install-rosetta --agree-to-license</code></pre>
   <ol class="flash" start="2">
    <li>Open QMK Toolbox. Leave the MCU menu as it is: it is not used here.</li>
-   <li>Click Open and choose <code>knobix_v1.3.bin</code>.</li>
+   <li>Click Open and choose <code>knobix_v1.4.bin</code>.</li>
    <li>Unplug the keyboard.</li>
    <li>Hold the top-left key and plug the cable back into the Mac. Release after 1 to 2 s.</li>
    <li>Wait for the yellow line “STM32Duino / LeafLabs SmartBoot device connected … (1EAF:0003)”.</li>
@@ -302,7 +302,7 @@ h3{font-weight:500}
    <li>“Download done” followed by <code>LIBUSB_ERROR_IO</code> is normal: the keyboard restarts by itself.</li>
    <li>Check: four red keys on top, twelve dim white keys.</li>
   </ol>
-  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.3.bin</code>.</p>
+  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.4.bin</code>.</p>
  </div>
  <div class="step"><div class="kb" data-k="boot"></div><b>Bootloader</b><span>Hold the top-left key while plugging in. The key lights usually stay dark while the keyboard waits to be flashed.</span></div>
 </div>
@@ -342,14 +342,14 @@ h3{font-weight:500}
    <tr><td>Knobs send nothing</td><td>Select an effect: one FX key must be blue.</td></tr>
    <tr><td>A knob moves several parameters at once</td><td>Group mode is on. Push the group knob to leave it (the group turns off).</td></tr>
    <tr><td>Knob pushes go the wrong way through pages</td><td>In the configurator, swap Previous page and Next page on the two knobs, then Save to Knobix.</td></tr>
-   <tr><td>Configurator shows "No keyboard"</td><td>Plug Knobix into the computer; it reconnects by itself. Use Chrome or Edge, and allow MIDI devices.</td></tr>
+   <tr><td>Configurator shows "No keyboard"</td><td>Plug Knobix into the computer; it reconnects by itself, or click Reconnect. Use Chrome or Edge, and allow MIDI devices.</td></tr>
    <tr><td>Changes are lost after unplugging</td><td>Click Save to Knobix before unplugging.</td></tr>
    <tr><td>A key looks off on the External Device but lit on Knobix (or the reverse)</td><td>Tap it twice to resend its state. Knobix forgets toggle states when unplugged.</td></tr>
    <tr><td>The External Device flips an effect or mute the wrong way</td><td>Pulse mode is a build option: set <code>FX_PULSE_MODE</code> or <code>MUTE_PULSE_MODE</code> to 1 in <code>config.h</code> and rebuild. Knobix then sends 127 followed by 0 on each press.</td></tr>
    <tr><td>Knobix does not appear in MIDI Studio</td><td>Replug the cable. If the LEDs stay dark, the keyboard is in bootloader mode: flash it again.</td></tr>
    <tr><td>Back to a normal keyboard</td><td>The factory firmware cannot be saved. Flash <code>kiiboom_cybrix16_via.bin</code> from the UkeHa/cybrix16-via project the same way.</td></tr>
   </tbody></table></div>
- <p class="mut">Knobix v1.3, GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.3.zip</code>.</p>
+ <p class="mut">Knobix v1.4, GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.4.zip</code>.</p>
 </div>
 </section>
 

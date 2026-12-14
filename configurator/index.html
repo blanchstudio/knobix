@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knobix configurator v1.3</title>
+<title>Knobix configurator v1.4</title>
 <meta name="claude:search" content="Web configurator for Knobix, a 16-key, 3-knob USB MIDI controller. Click a key or knob on a drawn keyboard to set its action (mute or FX), CC numbers and LED colours, manage pages, rename the keyboard, save setups and back them up. Includes a simulated keyboard to try it without hardware. Dark hardware-panel look.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@ code,pre,kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 </head>
 <body>
 <header>
- <div class="logo">Knobix <span>Configurator v1.3</span></div>
+ <div class="logo">Knobix <span>Configurator v1.4</span></div>
  <div class="seg" id="tabs" hidden><button data-act="tab" data-v="edit">Controls</button><button data-act="tab" data-v="backup">Backup &amp; restore</button></div>
  <div class="grow"></div>
  <div class="status" id="status" hidden></div>
@@ -93,19 +93,22 @@ const PNAME = ['Red','Orange','Yellow','Green','Cyan','Blue','Violet','Pink','Di
 const DARK = [0,1,1,1,1,0,0,1,1,0];
 const KN = ['Top-left','Top-right','Big'];
 const PUSH = ['none','prev','next','group'];
-const SIZE = 320, LAYOUT = 2, NAME_OFF = 304, NAME_LEN = 16, SLOTS = 48, OWN_NONE = 127, MAXP = 5;
+const SIZE = 416, LAYOUT = 4, NAME_OFF = 400, NAME_LEN = 16, SLOTS = 64, KPP = 12, OWN_NONE = 127, MAXP = 5;
 const FOLDER = 'saved configuration';
 const HDR = [0xF0,0x7D,0x4B,0x58];
 
 /* ---------- model <-> bytes ---------- */
 function defaults(){
+  /* rows 2-3 differ per page; row 4 = CC 28-31 on every page */
   const pcc=[[20,21,22,23,24,25,26,27],[70,71,72,73,74,75,76,77],[78,79,80,81,82,83,118,119],[85,86,87,88,89,90,91,92],[3,9,14,15,16,17,18,19]];
   const keys=[];
   for(let i=0;i<4;i++)keys.push({fx:true,group:i<3,cc:102+i,knobs:[106+3*i,107+3*i,108+3*i],own:OWN_NONE});
-  for(let i=0;i<4;i++)keys.push({fx:false,group:false,cc:28+i,knobs:[0,0,0],own:OWN_NONE});
-  for(let p=0;p<5;p++)for(let j=0;j<8;j++)keys.push({fx:false,group:false,cc:pcc[p][j],knobs:[0,0,0],own:OWN_NONE});
+  for(let p=0;p<5;p++)for(let j=0;j<KPP;j++)keys.push(toggleKey(j<8?pcc[p][j]:28+j-8));
   return {name:'Knobix',channel:0,pageCount:5,pageColor:[8,6,3,5,2],active:1,muteOff:8,muteOn:1,push:[1,2,3],keys};
 }
+function toggleKey(cc){return {fx:false,group:false,cc,knobs:[OWN_NONE,0,0],own:OWN_NONE};}
+/* Settings layout 4 (firmware 1.4), 416 bytes: header 16, 64 slots x 6 (0-3 top row, then 5 pages x 12 keys of
+   rows 2-4), name 16. A Toggle key's knobs[0] is its own "on" colour and own its "off" colour (OWN_NONE = shared). */
 function encode(m){
   const b=new Uint8Array(SIZE);
   b.set([0x4B,LAYOUT,m.channel,m.pageCount,...m.pageColor,m.active,m.muteOff,m.muteOn,...m.push,0]);
@@ -130,14 +133,14 @@ const S={online:false,choices:null,lastName:'',setupName:'',dir:null,dirFiles:[]
 const $=id=>document.getElementById(id);
 
 /* ---------- simulated keyboard (for trying the configurator without hardware) ----------
-   Speaks the same SysEx protocol as firmware v1.3, keeps a "saved" copy like the EEPROM. */
+   Speaks the same SysEx protocol as firmware v1.4, keeps a "saved" copy like the EEPROM. */
 const SIM={on:false,devs:[],access:null};
 function simDevice(name){
   const live=encode({...defaults(),name});
   const d={name,live,ee:live.slice(),staging:live.slice(),plugged:true,ports:null};
   d.handle=b=>{
     const cmd=b[4],p=b.slice(5,b.length-1),R=(c,arr)=>[...HDR,c,...arr,0xF7];
-    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,3,LAYOUT,SIZE&127,SIZE>>7]);}
+    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,4,LAYOUT,SIZE&127,SIZE>>7]);}
     if(cmd===2){const off=p[0]|(p[1]<<7),len=p[2];if(len>32||off+len>SIZE)return R(0x42,[p[0],p[1],0]);return R(0x42,[p[0],p[1],len,...d.live.slice(off,off+len)]);}
     if(cmd===3){const off=p[0]|(p[1]<<7),len=p[2];let st=1;if(len<=32&&p.length===3+len&&off+len<=SIZE){d.staging.set(p.slice(3),off);st=0;}return R(0x43,[p[0],p[1],st]);}
     if(cmd===4){let ok=true;try{const m=decode(d.staging);ok=m.pageCount>=1&&m.pageCount<=MAXP;}catch(e){ok=false;}if(ok)d.live=d.staging.slice();else d.staging=d.live.slice();return R(0x44,[ok?0:1]);}
@@ -189,14 +192,18 @@ const simDir={name:'saved configuration',kind:'directory',
   async *entries(){for(const n of simFiles.keys())yield [n,{kind:'file'}];},
   async getFileHandle(n,o){if(!simFiles.has(n)&&!(o&&o.create))throw new Error('Not found');return {getFile:async()=>({text:async()=>simFiles.get(n)}),createWritable:async()=>{let t='';return {write:async x=>{t+=x;},close:async()=>{simFiles.set(n,t);}};}};},
   async getDirectoryHandle(){return simDir;},queryPermission:async()=>'granted',requestPermission:async()=>'granted'};
-simFiles.set('Knobix Factory v1.3.json',JSON.stringify({knobix:2,name:'Knobix Factory v1.3',firmware:'1.3',saved:'factory',settings:defaults()},null,1));
+simFiles.set('Knobix Factory v1.4.json',JSON.stringify({knobix:4,name:'Knobix Factory v1.4',firmware:'1.4',saved:'factory',settings:defaults()},null,1));
 
 /* ---------- MIDI link ---------- */
 let waiters=[];
 function onMidi(e,port){
   const d=e.data;
   if(d[0]===0xF0&&d[1]===0x7D&&d[2]===0x4B&&d[3]===0x58){
-    const w=waiters.find(w=>w.cmd===d[4]);
+    /* match the reply to its request (command, and offset/length for reads and writes): a late or doubled
+       reply, e.g. from the old port Chrome keeps after a replug, must not answer another request */
+    const body=d.slice(5,d.length-1);
+    const w=waiters.find(w=>w.cmd===d[4]&&(!w.match||w.match(body)));
+    if(!w&&(d[4]===0x42||d[4]===0x43))return;
     if(w){waiters=waiters.filter(x=>x!==w);w.res({d:d.slice(5,d.length-1),port});}
     return;
   }
@@ -205,7 +212,10 @@ function onMidi(e,port){
 function reqRaw(cmd,payload=[],ms=1000,out=S.out){
   return new Promise((res,rej)=>{
     if(!out)return rej(new Error('No keyboard connected'));
-    const w={cmd:cmd|0x40,res};waiters.push(w);
+    const w={cmd:cmd|0x40,res};
+    if(cmd===2)w.match=b=>b[0]===payload[0]&&b[1]===payload[1]&&b[2]===payload[2];
+    if(cmd===3)w.match=b=>b[0]===payload[0]&&b[1]===payload[1];
+    waiters.push(w);
     try{out.send([...HDR,cmd,...payload,0xF7]);}catch(e){waiters=waiters.filter(x=>x!==w);return rej(new Error('No keyboard connected'));}
     setTimeout(()=>{if(waiters.includes(w)){waiters=waiters.filter(x=>x!==w);rej(new Error('Knobix did not answer'));}},ms);
   });
@@ -251,6 +261,10 @@ async function scan(access){
   return found;
 }
 async function connect(auto){
+  if(S.connecting)return;S.connecting=true;
+  try{await connectOnce(auto);}finally{S.connecting=false;}
+}
+async function connectOnce(auto){
   S.error='';
   if(!navigator.requestMIDIAccess){S.error='This browser has no Web MIDI. Open this file in Chrome or Edge.';return render();}
   S.busy='Connecting…';render();
@@ -260,8 +274,8 @@ async function connect(auto){
     let list=[];
     for(let i=0;i<6;i++){list=await scan(access);if(list.length)break;await sleep(500);}
     const ok=list.filter(x=>!x.old);
-    if(!list.length)throw new Error(live(access.outputs).length?'Knobix did not answer. It may still run an older firmware: flash knobix_v1.3.bin first.':'No MIDI device named “Knobix” found. Plug it in, then try again.');
-    if(!ok.length)throw new Error('This Knobix runs firmware '+list[0].fw+' with another settings layout. Flash knobix_v1.3.bin.');
+    if(!list.length)throw new Error(live(access.outputs).length?'Knobix did not answer. It may still run an older firmware: flash knobix_v1.4.bin first.':'No MIDI device named “Knobix” found. Plug it in, then try again.');
+    if(!ok.length)throw new Error('This Knobix runs firmware '+list[0].fw+' with another settings layout. Flash knobix_v1.4.bin.');
     const again=auto&&ok.find(x=>x.name===S.lastName);
     if(ok.length===1||again){S.busy='';return link(again||ok[0]);}
     S.choices=ok;S.screen='connect';
@@ -289,6 +303,13 @@ function onPorts(){
   if(!S.online&&S.wasLinked&&!S.busy&&live(S.midi.outputs).length){
     clearTimeout(S.autoT);S.autoT=setTimeout(()=>{if(!S.online&&!S.busy&&S.wasLinked)connect(true);},1500);
   }
+}
+/* Reconnect button, shown in the editor while no keyboard is linked */
+async function reconnect(){
+  if(S.connecting||S.busy)return;
+  S.wasLinked=true;
+  await connect(true);
+  if(!S.online&&S.screen!=='connect'){toast(S.error||'Knobix not found. Plug it in, then try again.');S.error='';render();}
 }
 function lost(){
   S.online=false;S.inp=S.out=null;S.fw='';waiters=[];pushing=false;
@@ -318,18 +339,20 @@ async function save(){
 const dirty=()=>!S.saved||encode(S.model).some((v,i)=>v!==S.saved[i]);
 
 /* ---------- helpers on the model ---------- */
-function slotOf(i,page){const r=i>>2,c=i&3;return r===0?c:r===3?4+c:8+page*8+(i-4);}
-function usedSlots(m){const a=[];for(let s=0;s<8+m.pageCount*8;s++)a.push(s);return a;}
-function where(s){return s<4?'Top row, key '+(s+1):s<8?'Bottom row, key '+(s-3):'Page '+(((s-8)>>3)+1)+', key '+(((s-8)&7)+1);}
+function slotOf(i,page){return i<4?i:4+page*KPP+(i-4);}
+function usedSlots(m){const a=[];for(let s=0;s<4+m.pageCount*KPP;s++)a.push(s);return a;}
+function where(s){if(s<4)return 'Top row, key '+(s+1);const j=(s-4)%KPP;return 'Page '+(Math.floor((s-4)/KPP)+1)+', row '+(2+(j>>2))+', key '+((j&3)+1);}
+/* Toggle keys with the same CC on other pages share their on/off state */
+function twins(m,s){const k=m.keys[s];return usedSlots(m).filter(t=>t!==s&&t>=4&&s>=4&&!k.fx&&!m.keys[t].fx&&m.keys[t].cc===k.cc&&Math.floor((t-4)/KPP)!==Math.floor((s-4)/KPP));}
 function fxNumbers(m){const n={};let k=0;usedSlots(m).forEach(s=>{if(m.keys[s].fx)n[s]=++k;});return n;}
 function freeCCs(m,count){const u=new Set();usedSlots(m).forEach(s=>{const k=m.keys[s];u.add(k.cc);if(k.fx)k.knobs.forEach(v=>u.add(v));});const o=[];for(let v=40;v<128&&o.length<count;v++)if(!u.has(v))o.push(v);return o;}
-function whoUses(m,cc,self){const o=[];usedSlots(m).forEach(s=>{const k=m.keys[s];if(k.cc===cc&&s!==self)o.push(where(s));if(k.fx)k.knobs.forEach((v,n)=>{if(v===cc)o.push(where(s)+' (Param '+(n+1)+')');});});return o;}
+function whoUses(m,cc,self){const o=[],tw=twins(m,self);usedSlots(m).forEach(s=>{const k=m.keys[s];if(k.cc===cc&&s!==self&&!tw.includes(s))o.push(where(s));if(k.fx)k.knobs.forEach((v,n)=>{if(v===cc)o.push(where(s)+' (Param '+(n+1)+')');});});return o;}
 function groupLabel(m){const g=m.push.map((v,n)=>v===3?'Param '+(n+1):null).filter(Boolean);return g.length?'Part of the '+g.join(' and ')+' group':'Part of the FX group';}
 function keyColor(m,i,page,view,firstFx){
   const s=slotOf(i,page),k=m.keys[s];
   if(k.fx)return view==='idle'?'#ff2d2d':(s===firstFx?'#2f5bff':'#2bd65a');
-  if(s<8)return PAL[view==='idle'?m.muteOff:m.muteOn];
-  return PAL[view==='idle'?(k.own!==OWN_NONE?k.own:m.pageColor[page]):m.active];
+  if(s<4)return PAL[view==='idle'?m.muteOff:m.muteOn];
+  return PAL[view==='idle'?(k.own!==OWN_NONE?k.own:m.pageColor[page]):(k.knobs[0]!==OWN_NONE?k.knobs[0]:m.active)];
 }
 function edit(fn){fn(S.model);render();preview();}
 /* a CC arrived from Knobix: select the control that sent it */
@@ -340,15 +363,19 @@ function follow(cc){
     const k=m.keys[s];
     if(k.fx){const n=k.knobs.indexOf(cc);if(n>=0){S.sel='n'+n;return render();}}
   }
-  const hit=usedSlots(m).find(s=>m.keys[s].cc===cc);
+  const all=usedSlots(m).filter(s=>m.keys[s].cc===cc);
+  const hit=all.find(s=>s<4||Math.floor((s-4)/KPP)===S.page)??all[0]; /* prefer the page on screen */
   if(hit===undefined)return;
-  if(hit>=8){S.page=(hit-8)>>3;S.sel='k'+(4+((hit-8)&7));}else S.sel='k'+(hit<4?hit:hit+8);
+  if(hit>=4){S.page=Math.floor((hit-4)/KPP);S.sel='k'+(4+(hit-4)%KPP);}else S.sel='k'+hit;
   render();
 }
 
 /* ---------- views ---------- */
-function swatches(cur,act,extra){
-  return '<div class="sw">'+(extra?`<button class="${cur===OWN_NONE?'on':''}" data-act="${act}" data-v="${OWN_NONE}" title="Same as page" aria-label="Same as page" style="background:#0b0c0e">Page</button>`:'')+
+function colourTabs(){
+  return `<div><b>LED colours</b><div class="seg" style="margin-top:8px"><button class="${S.view==='idle'?'on':''}" style="flex:1" data-act="view" data-v="idle">Idle (off)</button><button class="${S.view==='active'?'on':''}" style="flex:1" data-act="view" data-v="active">Active (on)</button></div></div>`;
+}
+function swatches(cur,act,extra,label='Page',title='Same as page'){
+  return '<div class="sw">'+(extra?`<button class="${cur===OWN_NONE?'on':''}" data-act="${act}" data-v="${OWN_NONE}" title="${title}" aria-label="${title}" style="background:#0b0c0e">${label}</button>`:'')+
     PAL.map((c,i)=>`<button class="${cur===i?'on':''}" data-act="${act}" data-v="${i}" title="${PNAME[i]}" aria-label="${PNAME[i]}" style="background:${c}"></button>`).join('')+'</div>';
 }
 function keyboard(m,page,view,interactive){
@@ -371,7 +398,7 @@ function vConnect(){
   return `<div class="hero"><div>
   <h1>Connect your Knobix</h1>
   <p style="margin:0;font-size:17px;max-width:52ch">Change the colour, the action and the CC number of every key and knob, then save them into the keyboard. No reflashing: Knobix keeps your settings when you plug it into your External Device.</p>
-  <ol style="margin:0;padding-left:22px;color:#cfd0d4"><li>Plug Knobix (firmware v1.3) into this computer.</li><li>Click Connect and allow MIDI with system exclusive messages.</li><li>Edit: the keyboard LEDs follow live. Press Save to Knobix, unplug, plug it into your External Device.</li></ol>
+  <ol style="margin:0;padding-left:22px;color:#cfd0d4"><li>Plug Knobix (firmware v1.4) into this computer.</li><li>Click Connect and allow MIDI with system exclusive messages.</li><li>Edit: the keyboard LEDs follow live. Press Save to Knobix, unplug, plug it into your External Device.</li></ol>
   <div class="strip"><button class="btn pri" style="min-height:52px;padding:0 28px;font-size:17px" data-act="connect" ${S.busy?'disabled':''}>${S.busy||'Connect Knobix'}</button><button class="btn" style="min-height:52px" data-act="sim">Try with a simulated keyboard</button></div>
   ${S.error?`<p class="err" style="margin:0">${esc(S.error)}</p>`:''}
   ${S.choices?`<div class="box" style="display:flex;flex-direction:column;gap:8px"><b>Several Knobix are plugged in. Choose one:</b>${S.choices.map((c,i)=>`<button class="btn" style="text-align:left" data-act="pick" data-v="${i}"><b>${esc(c.name)}</b> <span class="small">firmware ${esc(c.fw)}</span></button>`).join('')}</div>`:''}
@@ -381,24 +408,30 @@ function vConnect(){
 function vInspector(){
   const m=S.model;let h='';
   if(S.sel[0]==='k'){
-    const i=+S.sel.slice(1),s=slotOf(i,S.page),k=m.keys[s],fxn=fxNumbers(m),pageKey=s>=8;
-    h+=`<div><div class="small">${esc(where(s))}${pageKey?'':' · same on every page'}</div><h2 style="font-size:26px;margin-top:2px">${k.fx?'FX '+fxn[s]:pageKey?'Toggle '+(i-3):'Mute'}</h2>
+    const i=+S.sel.slice(1),s=slotOf(i,S.page),k=m.keys[s],fxn=fxNumbers(m),pageKey=s>=4;
+    h+=`<div><div class="small">${esc(where(s))}${pageKey?'':' · same on every page'}</div><h2 style="font-size:26px;margin-top:2px">${k.fx?'FX '+fxn[s]:(pageKey?'Toggle '+(i-3):'Toggle')}</h2>
       <div class="mut">${k.fx?'Tap: on and selected. Double tap: off. The knobs control this FX while it is blue.':'Tap: on (127). Tap again: off (0).'}</div></div>
-      <div><b>Action</b><div class="seg" style="margin-top:8px"><button class="${k.fx?'':'on'}" style="flex:1" data-act="type" data-v="mute">Mute / toggle</button><button class="${k.fx?'on':''}" style="flex:1" data-act="type" data-v="fx">FX</button></div></div>
+      <div><b>Action</b><div class="seg" style="margin-top:8px"><button class="${k.fx?'':'on'}" style="flex:1" data-act="type" data-v="mute">Toggle</button><button class="${k.fx?'on':''}" style="flex:1" data-act="type" data-v="fx">FX</button></div></div>
       <label class="field"><span><b>${k.fx?'On/off CC':'CC number'}</b><br><span class="small">Channel ${m.channel+1} · sends 127 on, 0 off</span></span><input type="number" min="0" max="127" value="${k.cc}" data-act="cc"></label>`;
     const d=whoUses(m,k.cc,s);
+    const tw=k.fx?[]:twins(m,s);
+    if(tw.length)h+=`<div class="mut small">Same CC on ${esc(tw.map(t=>'page '+(Math.floor((t-4)/KPP)+1)).join(', '))}: these keys switch on and off together.</div>`;
     if(d.length)h+=`<div class="warn">CC ${k.cc} is also used by ${esc(d.slice(0,3).join(', '))}. Your External Device will see them as one control.</div>`;
     if(k.fx){
       h+=`<div><b>Knobs while this FX is blue</b> <span class="small">values 0 to 127</span>`+k.knobs.map((v,n)=>`<label class="field line"><span>Param ${n+1}</span><input type="number" min="0" max="127" value="${v}" data-act="knob" data-v="${n}"></label>`).join('')+`</div>
         <div><b>Colours</b> <span class="small">fixed for every FX key</span><div class="legend" style="margin-top:8px"><span><i class="sq" style="width:20px;height:20px;background:#ff2d2d"></i>Off</span><span><i class="sq" style="width:20px;height:20px;background:#2f5bff"></i>On, selected</span><span><i class="sq" style="width:20px;height:20px;background:#2bd65a"></i>On</span></div></div>
         <label class="check"><input type="checkbox" data-act="ingroup" ${k.group?'checked':''}><span>${groupLabel(m)}</span></label>`;
     }else if(pageKey){
-      h+=`<div><b>Page colour</b> <span class="small">all mute keys of page ${S.page+1}</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
-        <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>
-        <div><b>When on</b> <span class="small">every page key</span>${swatches(m.active,'activecol')}</div>`;
+      /* the colours shown follow the LED preview: Idle = off colours, Active = on colours */
+      h+=S.view==='idle'
+        ?`<div><b>Page colour</b> <span class="small">all keys of page ${S.page+1} when off</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
+        <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>`
+        :`<div><b>Page colour</b> <span class="small">all keys of every page when on</span>${swatches(m.active,'activecol')}</div>
+        <div><b>This key when on</b> <span class="small">overrides the page colour</span>${swatches(k.knobs[0],'onown',true)}</div>`;
     }else{
-      h+=`<div><b>Playing</b> <span class="small">mute keys of the top and bottom rows</span>${swatches(m.muteOff,'muteoff')}</div>
-        <div><b>Muted</b> <span class="small">mute keys of the top and bottom rows</span>${swatches(m.muteOn,'muteon')}</div>`;
+      h+=S.view==='idle'
+        ?`<div><b>Top row when off</b> <span class="small">every Toggle key of the top row</span>${swatches(m.muteOff,'muteoff')}</div>`
+        :`<div><b>Top row when on</b> <span class="small">every Toggle key of the top row</span>${swatches(m.muteOn,'muteon')}</div>`;
     }
     if(pageKey)h+=`<button class="btn danger" style="align-self:flex-start" data-act="delpage">Delete page ${S.page+1}</button>`;
   }else{
@@ -417,7 +450,7 @@ function vEdit(){
   const m=S.model;
   const chips=Array.from({length:m.pageCount},(_,p)=>`<button class="chip ${p===S.page?'on':''}" data-act="page" data-v="${p}" aria-label="Page ${p+1}"><i class="sq" style="background:${PAL[m.pageColor[p]]};box-shadow:0 0 8px ${PAL[m.pageColor[p]]}"></i>P${p+1}</button>`).join('');
   return `<div class="row"><section class="left">
-   <div class="strip"><span class="mut" style="margin-right:4px">Rows 2–3 page (up to 5)</span>${chips}${m.pageCount<MAXP?'<button class="btn" style="color:#4fd2ff;border-style:dashed" data-act="addpage">+ Add page</button>':''}
+   <div class="strip"><span class="mut" style="margin-right:4px">Rows 2–4 page (up to 5)</span>${chips}${m.pageCount<MAXP?'<button class="btn" style="color:#4fd2ff;border-style:dashed" data-act="addpage">+ Add page</button>':''}
    <div class="grow"></div><div class="seg" aria-label="LED preview"><button class="${S.view==='idle'?'on':''}" data-act="view" data-v="idle">Idle LEDs</button><button class="${S.view==='active'?'on':''}" data-act="view" data-v="active">Active LEDs</button></div></div>
    <div class="card stage">${keyboard(m,S.page,S.view,true)}</div>
    <p class="mut" style="margin:0">Click a key or a knob to edit it, or press it on Knobix. ${S.demo?'Demo mode: no keyboard connected.':!S.online?'No keyboard connected: your edits stay here and are sent to Knobix when you plug it back in.':'Changes show on the keyboard right away; they stay after unplugging only once saved.'}</p>
@@ -442,7 +475,7 @@ function vBackup(){
     <b>Folder: ${fsOn()&&S.dir?esc(S.dir.name):FOLDER}</b>${folder}
     <div class="strip"><button class="btn" data-act="import">Load a file from somewhere else</button></div>
    </div>
-   <div class="card" style="padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;border-color:#5a2a2a"><div style="flex:1 1 300px"><b>Factory settings: Knobix Factory v1.3</b><div class="mut">FX on the top row (CC 102–117), five pages, mutes on CC 28–31. The keyboard keeps its name.</div></div><button class="btn danger" data-act="reset">Reset to factory</button></div>
+   <div class="card" style="padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;border-color:#5a2a2a"><div style="flex:1 1 300px"><b>Factory settings: Knobix Factory v1.4</b><div class="mut">FX on the top row (CC 102–117), five pages, bottom row on CC 28–31 on every page. The keyboard keeps its name.</div></div><button class="btn danger" data-act="reset">Reset to factory</button></div>
   </div>`;
 }
 /* ---------- “saved configuration” folder (File System Access, Chrome and Edge) ---------- */
@@ -470,7 +503,7 @@ async function pickDir(){
 const fileSafe=n=>(n.replace(/[\\/:*?"<>|]/g,'-').trim()||'Knobix setup').slice(0,60);
 async function exportSetup(){
   const name=fileSafe(S.setupName||defaultSetupName()),file=name+'.json';
-  const text=JSON.stringify({knobix:2,name,firmware:'1.3',saved:new Date().toLocaleString('en-CA'),settings:S.model},null,1);
+  const text=JSON.stringify({knobix:4,name,firmware:'1.4',saved:new Date().toLocaleString('en-CA'),settings:S.model},null,1);
   if(fsOn()&&S.dirState==='ok'){
     const write=async()=>{try{const fh=await S.dir.getFileHandle(file,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();await listDir();render();toast('Saved “'+name+'” in '+S.dir.name);}catch(e){toast(e.message);}};
     if(S.dirFiles.includes(file))return ask('Replace “'+name+'”?','A setup with this name is already in the folder.','Replace',write);
@@ -479,10 +512,21 @@ async function exportSetup(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=file;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Downloaded '+file);
 }
+/* v1.3 setups: 4 top, 4 bottom (Playing/Muted colours), 5 pages x 8. The bottom row goes to every page. */
+function convertOld(m,ver){
+  const o=m.keys,keys=o.slice(0,4).map(k=>({...k,knobs:k.fx?k.knobs:[OWN_NONE,0,0]}));
+  for(let p=0;p<MAXP;p++){
+    for(let j=0;j<8;j++){const k={...o[8+p*8+j]};if(!k.fx&&!(ver>=3))k.knobs=[OWN_NONE,0,0];keys.push(k);}
+    for(let j=0;j<4;j++){const k={...o[4+j]};if(!k.fx){k.own=m.muteOff;k.knobs=[m.muteOn,0,0];}keys.push(k);}
+  }
+  m.keys=keys;
+}
 function loadSetup(text,label){
   try{
     const j=JSON.parse(text),m=j&&j.settings;
-    if(!m||!Array.isArray(m.keys)||m.keys.length!==SLOTS)throw 0;
+    if(!m||!Array.isArray(m.keys))throw 0;
+    if(m.keys.length===48)convertOld(m,j.knobix); /* setup saved by v1.3 */
+    if(m.keys.length!==SLOTS)throw 0;
     const b=encode({...m,name:S.model.name});
     if(b.some(x=>x>127)||m.pageCount<1||m.pageCount>MAXP)throw 0;
     ask('Load “'+label+'”?','This replaces the settings in the editor; the keyboard keeps its name. Press Save to Knobix afterwards to keep it on Knobix.','Load',()=>{edit(x=>Object.assign(x,decode(b)));S.page=0;S.screen='edit';render();});
@@ -501,7 +545,7 @@ function draw(){
   if(on){
     $('status').innerHTML=S.online
       ?`<span class="dot" style="background:#2bd65a"></span><span><b style="color:var(--ink)">${esc(S.model.name)}</b> · firmware ${esc(S.fw)}${SIM.on?' (simulated)':''}</span><button class="btn" style="min-height:40px" data-act="rename">Rename</button><button class="btn" style="min-height:40px" data-act="disconnect">Disconnect</button>`
-      :`<span class="dot" style="background:#ff2d2d"></span><span><b style="color:var(--ink)">No keyboard</b></span>`+(S.demo?`<button class="btn" style="min-height:40px" data-act="disconnect">Connect a keyboard</button>`:`<button class="btn" style="min-height:40px;opacity:.45;cursor:default" disabled>Disconnect</button>`);
+      :`<span class="dot" style="background:#ff2d2d"></span><span><b style="color:var(--ink)">No keyboard</b></span>`+(S.demo?`<button class="btn" style="min-height:40px" data-act="disconnect">Connect a keyboard</button>`:(S.busy||S.connecting?`<button class="btn" style="min-height:40px;opacity:.6;cursor:default" disabled>Connecting…</button>`:`<button class="btn pri" style="min-height:40px" data-act="reconnect">Reconnect</button>`)+`<button class="btn" style="min-height:40px" data-act="disconnect">Disconnect</button>`);
     const d=dirty();$('save').disabled=!d||!!S.busy||!S.online;$('save').textContent=S.busy||(!S.online?'Save to Knobix':d?'Save to Knobix •':'Saved');
   }
   $('app').innerHTML=S.screen==='connect'?vConnect():S.screen==='edit'?vEdit():vBackup();
@@ -516,6 +560,7 @@ function act(a,v,el){
   const m=S.model;
   switch(a){
     case 'connect':return connect();
+    case 'reconnect':return reconnect();
     case 'demo':return demo();
     case 'sim':return startSim();
     case 'simunplug':case 'simplug':case 'simsecond':return simAct(a);
@@ -525,23 +570,27 @@ function act(a,v,el){
     case 'sel':S.sel=v;return render();
     case 'page':S.page=+v;return render();
     case 'view':S.view=v;return render();
-    case 'addpage':return edit(x=>{if(x.pageCount>=MAXP)return;const p=x.pageCount;const free=freeCCs(x,8);for(let j=0;j<8;j++)x.keys[8+p*8+j]={fx:false,group:false,cc:free[j]??0,knobs:[0,0,0],own:OWN_NONE};x.pageColor[p]=7;x.pageCount++;S.page=p;});
+    case 'addpage':return edit(x=>{if(x.pageCount>=MAXP)return;const p=x.pageCount;const free=freeCCs(x,8);
+      /* rows 2-3: free CCs; row 4: the same CCs as page 1 */
+      for(let j=0;j<KPP;j++)x.keys[4+p*KPP+j]=toggleKey(j<8?free[j]??0:x.keys[4+j].cc);x.pageColor[p]=7;x.pageCount++;S.page=p;});
     case 'delpage':
       if(m.pageCount<=1)return toast('Keep at least one page');
-      return ask('Delete page '+(S.page+1)+'?','Its 8 keys and their settings go away. Pages after it move up.','Delete',()=>edit(x=>{const p=S.page;
-        for(let q=p;q<MAXP-1;q++){for(let j=0;j<8;j++)x.keys[8+q*8+j]=x.keys[8+(q+1)*8+j];x.pageColor[q]=x.pageColor[q+1];}
-        for(let j=0;j<8;j++)x.keys[8+(MAXP-1)*8+j]={fx:false,group:false,cc:0,knobs:[0,0,0],own:OWN_NONE};
+      return ask('Delete page '+(S.page+1)+'?','Its 12 keys and their settings go away. Pages after it move up.','Delete',()=>edit(x=>{const p=S.page;
+        for(let q=p;q<MAXP-1;q++){for(let j=0;j<KPP;j++)x.keys[4+q*KPP+j]=x.keys[4+(q+1)*KPP+j];x.pageColor[q]=x.pageColor[q+1];}
+        for(let j=0;j<KPP;j++)x.keys[4+(MAXP-1)*KPP+j]=toggleKey(0);
         x.pageCount--;S.page=Math.max(0,Math.min(p,x.pageCount-1));}));
-    case 'type':{const {s}=curKey();return edit(x=>{const k=x.keys[s];if(v==='fx'&&!k.fx){k.fx=true;k.group=false;if(!k.knobs.some(n=>n))k.knobs=freeCCs(x,3);}if(v==='mute'){k.fx=false;k.group=false;}});}
+    case 'type':{const {s}=curKey();return edit(x=>{const k=x.keys[s];if(v==='fx'&&!k.fx){k.fx=true;k.group=false;k.knobs=freeCCs(x,3);}if(v==='mute'&&k.fx){k.fx=false;k.group=false;k.knobs=[OWN_NONE,0,0];}});}
     case 'cc':{const {s}=curKey();return edit(x=>{x.keys[s].cc=clamp(el.value);});}
     case 'knob':{const {s}=curKey();return edit(x=>{x.keys[s].knobs[+v]=clamp(el.value);});}
     case 'ingroup':{const {s}=curKey();return edit(x=>{x.keys[s].group=el.checked;});}
     case 'grp':return edit(x=>{x.keys[+v].group=el.checked;});
-    case 'pagecol':return edit(x=>{x.pageColor[S.page]=+v;});
-    case 'own':{const {s}=curKey();return edit(x=>{x.keys[s].own=+v;});}
-    case 'activecol':return edit(x=>{x.active=+v;});
-    case 'muteoff':return edit(x=>{x.muteOff=+v;});
-    case 'muteon':return edit(x=>{x.muteOn=+v;});
+    case 'pagecol':S.view='idle';return edit(x=>{x.pageColor[S.page]=+v;});
+    case 'own':{S.view='idle';const {s}=curKey();return edit(x=>{x.keys[s].own=+v;});}
+    /* show the LEDs the colour applies to: "on" colours in the Active preview, "off" colours in the Idle one */
+    case 'activecol':S.view='active';return edit(x=>{x.active=+v;});
+    case 'onown':{S.view='active';const {s}=curKey();return edit(x=>{x.keys[s].knobs[0]=+v;});}
+    case 'muteoff':S.view='idle';return edit(x=>{x.muteOff=+v;});
+    case 'muteon':S.view='active';return edit(x=>{x.muteOn=+v;});
     case 'push':{
       const n=+S.sel.slice(1),v2=PUSH.indexOf(el.value),g=m.push.indexOf(3),prev=m.push[n];
       if(v2===prev)return;
@@ -560,7 +609,7 @@ function act(a,v,el){
     case 'nameNo':return $('dlgName').close();
     case 'nameOk':{$('dlgName').close();const n=cleanName($('nameIn').value);return edit(x=>{x.name=n;});}
     case 'import':$('file').value='';return $('file').click();
-    case 'reset':return ask('Reset to Knobix Factory v1.3?','The editor goes back to the factory layout; the keyboard keeps its name. Press Save to Knobix afterwards to keep it on Knobix.','Reset',()=>{edit(x=>Object.assign(x,defaults(),{name:x.name}));S.page=0;S.sel='k4';S.screen='edit';render();});
+    case 'reset':return ask('Reset to Knobix Factory v1.4?','The editor goes back to the factory layout; the keyboard keeps its name. Press Save to Knobix afterwards to keep it on Knobix.','Reset',()=>{edit(x=>Object.assign(x,defaults(),{name:x.name}));S.page=0;S.sel='k4';S.screen='edit';render();});
     case 'dlgNo':return $('dlg').close();
     case 'dlgYes':$('dlg').close();if(dlgYes)dlgYes();return;
   }
