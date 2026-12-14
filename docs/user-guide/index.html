@@ -144,7 +144,7 @@ h3{font-weight:500}
  <ul>
   <li>A knob push set to <b>Next page</b> goes forward; after the last page it goes back to page 1. <b>Previous page</b> goes the other way. Factory: top-right = next, top-left = previous.</li>
   <li>Each page remembers which of its keys are on. Changing page sends no MIDI.</li>
-  <li>A toggle that is on turns to the "Every page key when on" colour (factory: orange), or to its own "This key when on" colour. When off, a key shows the page colour or its own colour.</li>
+  <li>A toggle that is on turns to the page's "on" colour (factory: orange on every page), or to its own "This key when on" colour. When off, a key shows the page colour or its own colour.</li>
   <li>In the configurator, add a page with <b>+</b> in the page bar (up to 5), or delete the page shown.</li>
  </ul>
  <div class="steps">
@@ -161,7 +161,7 @@ h3{font-weight:500}
 <div class="in two">
  <div>
   <h2>Toggle keys and mutes</h2>
-  <p>A Toggle key on rows 2 to 4 is off in its page colour (or its own colour) and on in the "every page key" colour (or its own). A Toggle key on row 1 uses two shared colours, "top row when off" and "when on".</p>
+  <p>A Toggle key on rows 2 to 4 is off in its page colour (or its own colour) and on in the page's "on" colour (or its own). A Toggle key on row 1 uses two shared colours, "top row when off" and "when on".</p>
   <ul>
    <li>Factory: the four bottom keys mute four tracks, CC 28 to 31, on every page.</li>
    <li>Page colour: playing. Tap: orange, sends 127 (muted). Tap again: page colour, sends 0.</li>
@@ -220,7 +220,7 @@ h3{font-weight:500}
  <div class="scroll"><table class="stack">
   <thead><tr><th>Panel</th><th>What you set</th></tr></thead>
   <tbody>
-   <tr><td>Toggle key</td><td>CC. Rows 2–4, with the Idle (off) / Active (on) switch: "This key when off" (page colour or its own) and "This key when on" (its own, or the shared "Every page key when on"). Row 1: "Top row when off" and "when on" colours (shared)</td></tr>
+   <tr><td>Toggle key</td><td>CC. Rows 2–4: in Idle LEDs, the page colour and "This key when off"; in Active LEDs, the page "on" colour and "This key when on". Row 1: "Top row when off" and "when on" colours (shared)</td></tr>
    <tr><td>FX key</td><td>On/off CC, Param 1, 2, 3 CCs, and the "Part of the Param … group" tick. No colours: red, blue, green are fixed</td></tr>
    <tr><td>Knob</td><td>Push: Previous page, Next page, FX group on/off or Nothing. For the group knob: the FX in the group</td></tr>
    <tr><td>Page bar</td><td>Page shown, page colour, add a page (up to 5), delete a page</td></tr>

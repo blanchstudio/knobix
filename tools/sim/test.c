@@ -45,24 +45,27 @@ int main(){
   sx(0x01,0,0); dump("hello after reboot"); uint8_t rd2[3]={0,0,16}; sx(0x02,rd2,3); dump("read after reboot");
   /* v1.4: page key "on" colour of its own (knob[0]), OWN_NONE = the shared active colour */
   press(5); rgb_matrix_indicators_user(); printf("p1k2 on, shared active: %d,%d,%d\n",ledc[5][0],ledc[5][1],ledc[5][2]); assert(ledc[5][0]==160&&ledc[5][1]==56);
-  { int o=16+5*6+2; uint8_t w[4]={o&0x7F,o>>7,1,4}; sx(0x03,w,4); sx(0x04,0,0); assert(out[outn-2]==0); }
+  { int o=20+5*6+2; uint8_t w[4]={o&0x7F,o>>7,1,4}; sx(0x03,w,4); sx(0x04,0,0); assert(out[outn-2]==0); }
   rgb_matrix_indicators_user(); printf("p1k2 on, own active cyan: %d,%d,%d\n",ledc[5][0],ledc[5][1],ledc[5][2]); assert(ledc[5][0]==0&&ledc[5][2]==160);
-  { int o=16+6*6+2; uint8_t w[4]={o&0x7F,o>>7,1,10}; sx(0x03,w,4); sx(0x04,0,0); dump("bad own active colour"); assert(out[outn-2]==1); }
+  { int o=20+6*6+2; uint8_t w[4]={o&0x7F,o>>7,1,10}; sx(0x03,w,4); sx(0x04,0,0); dump("bad own active colour"); assert(out[outn-2]==1); }
   /* v1.4: bottom row belongs to the page; same CC on every page = same toggle state */
   assert(slot_for_key(13)==13); outn=0; push(1); assert(page==1); assert(slot_for_key(13)==4+12+9);
   rgb_matrix_indicators_user(); printf("page 2 bottom key 2 (CC %d, on from page 1): %d,%d,%d\n",cfg.key[4+12+9].cc,ledc[13][0],ledc[13][1],ledc[13][2]); assert(on[4+12+9]&&cfg.key[4+12+9].cc==29);
   outn=0; press(13); dump("page 2: CC 29 off"); assert(!on[13]&&!on[4+12+9]&&out[2]==0);
   outn=0; push(0); assert(page==0);
   /* hello reports 416 bytes, layout 4 */
-  sx(0x01,0,0); dump("hello v1.4"); assert(out[7]==4&&(out[8]|(out[9]<<7))==416);
+  sx(0x01,0,0); dump("hello v1.4"); assert(out[7]==5&&(out[8]|(out[9]<<7))==420);
   /* v1.3 settings (layout 2, 320 bytes): bottom row copied to every page with its Playing/Muted colours */
   { static uint8_t o[320]; memset(o,0,320); o[0]=0x4B;o[1]=2;o[3]=2;o[4]=8;o[5]=6;o[9]=1;o[10]=8;o[11]=1;o[12]=1;o[13]=2;o[14]=3;
     for(int i=0;i<48;i++){o[16+i*6+5]=127;o[16+i*6+1]=i<4?102+i:i<8?28+i-4:50+i;}
     o[16]=1; memcpy(o+304,"Old rig",7);
     memset(ee,0,sizeof ee); memcpy(ee,o,320); ee_valid=true; memset(&cfg,0,sizeof cfg); keyboard_post_init_user();
-    printf("migrated 2->4 layout=%d name=%.16s pc=%d p2 bottom cc=%d own=%d on=%d p1k1 cc=%d on=%d\n",cfg.layout,cfg.name,cfg.page_count,cfg.key[4+12+8].cc,cfg.key[4+12+8].own,cfg.key[4+12+8].knob[0],cfg.key[4].cc,cfg.key[4].knob[0]);
-    assert(cfg.layout==4&&!strcmp(cfg.name,"Old rig")&&cfg.page_count==2&&is_fx(0)&&cfg.key[4+12+8].cc==28&&cfg.key[4+12+8].own==8&&cfg.key[4+12+8].knob[0]==1&&cfg.key[4].cc==58&&cfg.key[4].knob[0]==127&&cfg.key[4+12].cc==66); }
+    printf("migrated 2->5 layout=%d name=%.16s pc=%d p2 bottom cc=%d own=%d on=%d p1k1 cc=%d on=%d\n",cfg.layout,cfg.name,cfg.page_count,cfg.key[4+12+8].cc,cfg.key[4+12+8].own,cfg.key[4+12+8].knob[0],cfg.key[4].cc,cfg.key[4].knob[0]);
+    assert(cfg.layout==5&&cfg.page_on[1]==1&&!strcmp(cfg.name,"Old rig")&&cfg.page_count==2&&is_fx(0)&&cfg.key[4+12+8].cc==28&&cfg.key[4+12+8].own==8&&cfg.key[4+12+8].knob[0]==1&&cfg.key[4].cc==58&&cfg.key[4].knob[0]==127&&cfg.key[4+12].cc==66); }
   { static uint8_t o[320]; memset(o,0,320); o[0]=0x4B;o[1]=1;o[3]=1;o[10]=8;o[11]=1;for(int i=0;i<48;i++)o[16+i*6+5]=127;
-    memset(ee,0,sizeof ee); memcpy(ee,o,320); memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); printf("migrated 1->4 layout=%d name=%.16s\n",cfg.layout,cfg.name); assert(cfg.layout==4&&!strcmp(cfg.name,"Knobix")); }
+    memset(ee,0,sizeof ee); memcpy(ee,o,320); memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); printf("migrated 1->5 layout=%d name=%.16s\n",cfg.layout,cfg.name); assert(cfg.layout==5&&!strcmp(cfg.name,"Knobix")); }
+  /* layout 4 (v1.4 tests, 416 bytes) */
+  { static uint8_t o[416]; memset(o,0,416); o[0]=0x4B;o[1]=4;o[3]=3;o[9]=4;o[10]=8;o[11]=1;o[12]=1;o[13]=2;o[14]=3;for(int i=0;i<64;i++){o[16+i*6+5]=127;o[16+i*6+2]=127;o[16+i*6+1]=i;} memcpy(o+400,"Test rig",8);
+    memset(ee,0,sizeof ee); memcpy(ee,o,416); memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); printf("migrated 4->5 layout=%d name=%.16s pc=%d page_on=%d key30 cc=%d\n",cfg.layout,cfg.name,cfg.page_count,cfg.page_on[2],cfg.key[30].cc); assert(cfg.layout==5&&!strcmp(cfg.name,"Test rig")&&cfg.page_count==3&&cfg.page_on[2]==4&&cfg.key[30].cc==30); }
   printf("ALL OK\n");
 }

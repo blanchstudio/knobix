@@ -14,7 +14,7 @@
  *
  * Reglages en EEPROM, lus et ecrits par SysEx (F0 7D 4B 58 cmd ... F7) :
  *   01 HELLO              -> 41 fw_major fw_minor layout size_lo size_hi
- *   Bloc de reglages : 416 octets (knobix_cfg_t), toutes les valeurs 0..127.
+ *   Bloc de reglages : 420 octets (knobix_cfg_t), toutes les valeurs 0..127.
  *   02 READ off_lo off_hi len          -> 42 off_lo off_hi len data...
  *   03 WRITE off_lo off_hi len data... -> 43 off_lo off_hi status   (tampon de travail)
  *   04 APPLY  (tampon -> reglages actifs, LED a jour)  -> 44 status
@@ -34,7 +34,7 @@
 #define FW_MAJOR 1
 #define FW_MINOR 4
 #define CFG_MAGIC 0x4B
-#define CFG_LAYOUT 4 /* 1 = sans nom (essais v1.3), 2 = v1.3, 3 = essais v1.4 (320 octets) ; convertis au demarrage */
+#define CFG_LAYOUT 5 /* 1 = sans nom (essais v1.3), 2 = v1.3, 3 et 4 = essais v1.4 ; convertis au demarrage */
 #define OLD_SIZE 320  /* taille des layouts 1 a 3 */
 #define NAME_LEN 16
 
@@ -73,8 +73,8 @@ typedef struct __attribute__((packed)) {
 
 typedef struct __attribute__((packed)) {
     uint8_t   magic, layout, channel, page_count;
-    uint8_t   page_color[MAX_PAGES];
-    uint8_t   active_color; /* touches Toggle de page allumees (sauf couleur propre) */
+    uint8_t   page_color[MAX_PAGES]; /* touches Toggle de page eteintes (sauf couleur propre) */
+    uint8_t   page_on[MAX_PAGES];    /* touches Toggle de page allumees (sauf couleur propre) */
     uint8_t   mute_off, mute_on; /* touches Toggle de la rangee 1 */
     uint8_t   push[NUM_KNOBS];
     uint8_t   reserved;
@@ -125,7 +125,7 @@ static void knobix_defaults(knobix_cfg_t *c) {
     c->channel      = 0;
     c->page_count   = MAX_PAGES;
     memcpy(c->page_color, page_color, MAX_PAGES);
-    c->active_color = 1;
+    memset(c->page_on, 1, MAX_PAGES);
     c->mute_off     = 8;
     c->mute_on      = 1;
     c->push[0]      = PUSH_PREV;
@@ -154,9 +154,9 @@ static bool cfg_valid(const knobix_cfg_t *c) {
     if (c->magic != CFG_MAGIC || c->layout != CFG_LAYOUT || c->channel > 15) return false;
     if (c->page_count < 1 || c->page_count > MAX_PAGES) return false;
     for (uint8_t p = 0; p < MAX_PAGES; p++) {
-        if (c->page_color[p] >= NUM_COLORS) return false;
+        if (c->page_color[p] >= NUM_COLORS || c->page_on[p] >= NUM_COLORS) return false;
     }
-    if (c->active_color >= NUM_COLORS || c->mute_off >= NUM_COLORS || c->mute_on >= NUM_COLORS) return false;
+    if (c->mute_off >= NUM_COLORS || c->mute_on >= NUM_COLORS) return false;
     for (uint8_t n = 0; n < NUM_KNOBS; n++) {
         if (c->push[n] > PUSH_GROUP) return false;
     }
@@ -177,18 +177,28 @@ static bool cfg_valid(const knobix_cfg_t *c) {
     return true;
 }
 
-/* Reglages des layouts 1 a 3 (320 octets : 4 haut, 4 bas, 5 pages x 8, nom en 304) -> layout 4.
- * La rangee du bas est recopiee sur chaque page, avec ses couleurs Playing/Muted comme couleurs propres. */
+/* Anciens reglages -> layout 5. Ancien en-tete (16 octets) : magic layout channel page_count page_color[5]
+ * active mute_off mute_on push[3] reserved. Layouts 1-3 (320 octets) : 4 haut, 4 bas, 5 pages x 8, nom en 304 ;
+ * la rangee du bas est recopiee sur chaque page avec ses couleurs Playing/Muted. Layout 4 (416 octets, essais
+ * v1.4) : 4 haut puis 5 pages x 12, nom en 400. La couleur active commune devient celle de chaque page. */
 static void migrate_old(knobix_cfg_t *c, const uint8_t *old) {
     const key_cfg_t *ok     = (const key_cfg_t *)(old + 16);
     uint8_t          layout = old[1];
     memset(c, 0, sizeof(*c));
-    memcpy(c, old, 16);
+    memcpy(c, old, 4 + MAX_PAGES); /* magic, layout, channel, page_count, page_color */
+    memset(c->page_on, old[9], MAX_PAGES);
+    c->mute_off = old[10];
+    c->mute_on  = old[11];
+    memcpy(c->push, old + 12, NUM_KNOBS);
     c->layout = CFG_LAYOUT;
     if (layout == 1) {
         memcpy(c->name, "Knobix", 6);
     } else {
-        memcpy(c->name, old + OLD_SIZE - NAME_LEN, NAME_LEN);
+        memcpy(c->name, old + (layout == 4 ? 400 : OLD_SIZE - NAME_LEN), NAME_LEN);
+    }
+    if (layout == 4) {
+        memcpy(c->key, ok, sizeof(c->key));
+        return;
     }
     for (uint8_t i = 0; i < 4; i++) c->key[i] = ok[i];
     for (uint8_t p = 0; p < MAX_PAGES; p++) {
@@ -527,9 +537,9 @@ static void sysex_cb(MidiDevice *device, uint16_t start, uint8_t length, uint8_t
 void keyboard_post_init_user(void) {
     if (eeconfig_is_user_datablock_valid()) {
         eeconfig_read_user_datablock(&cfg, 0, sizeof(cfg));
-        if (cfg.magic == CFG_MAGIC && cfg.layout >= 1 && cfg.layout <= 3) {
-            static uint8_t old[OLD_SIZE];
-            memcpy(old, &cfg, OLD_SIZE);
+        if (cfg.magic == CFG_MAGIC && cfg.layout >= 1 && cfg.layout <= 4) {
+            static uint8_t old[416];
+            memcpy(old, &cfg, sizeof(old));
             migrate_old(&cfg, old);
         }
     }
@@ -604,7 +614,7 @@ bool rgb_matrix_indicators_user(void) {
             set_key_palette(row, col, on[s] ? cfg.mute_on : cfg.mute_off);
         } else if (on[s]) {
             uint8_t act = cfg.key[s].knob[0];
-            set_key_palette(row, col, act != OWN_NONE ? act : cfg.active_color);
+            set_key_palette(row, col, act != OWN_NONE ? act : cfg.page_on[page]);
         } else {
             uint8_t own = cfg.key[s].own;
             set_key_palette(row, col, own != OWN_NONE ? own : cfg.page_color[page]);

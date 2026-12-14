@@ -1,5 +1,5 @@
 {
- "knobix": 4,
+ "knobix": 5,
  "name": "Knobix Factory v1.4",
  "firmware": "1.4",
  "saved": "factory",
@@ -14,7 +14,13 @@
    5,
    2
   ],
-  "active": 1,
+  "pageOn": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
   "muteOff": 8,
   "muteOn": 1,
   "push": [

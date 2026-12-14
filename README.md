@@ -44,7 +44,7 @@ works with any USB MIDI host). Settings live in the keyboard and are edited from
   different pages switch on and off together.
 - Each knob push: previous page, next page, **FX group on/off** (exactly one knob), or nothing.
   The group turns the ticked FX on/off together; while on, turning that knob moves their Param 1.
-- Colours: page colour, per-key off and on colours (rows 2-4), shared on colour, top-row toggle colours (10-colour palette).
+- Colours: page colour, per-key off and on colours (rows 2-4), page "on" colours, top-row toggle colours (10-colour palette).
 - **Keyboard name** (16 characters) stored in the keyboard, shown by the configurator to tell units apart.
   The USB/MIDI name stays "Knobix".
 - MIDI channel 1. At power-up every FX on/off CC is sent as 0 after 1.5 s.
@@ -93,13 +93,13 @@ If the release for `VERSION` already exists, a push to `prod` only updates the w
 
 ## Settings block and SysEx protocol
 
-Settings: 416 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
-`eeconfig_*_user_datablock` (wear-levelled flash, version tag 0x4B13). Layout 4:
-header 16 bytes (magic 0x4B, layout, channel, page count, 5 page colours, shared "on" colour, top-row toggle
-off/on colours, 3 knob push actions, reserved), 64 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own "off"
+Settings: 420 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
+`eeconfig_*_user_datablock` (wear-levelled flash, version tag 0x4B13). Layout 5:
+header 20 bytes (magic 0x4B, layout, channel, page count, 5 page "off" colours, 5 page "on" colours, top-row
+toggle off/on colours, 3 knob push actions, reserved), 64 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own "off"
 colour or 127; a Toggle key uses the Param 1 byte as its own "on" colour, 127 = shared), name 16 bytes.
 Key slots: 0-3 top row, then 4 + page*12 + key for rows 2-4 (key 0-11, left to right, top to bottom).
-Layouts 1 to 3 (320 bytes, v1.3) are converted at power-up, keeping the settings; the old bottom row is copied
+Layouts 1 to 4 (v1.3 and v1.4 tests) are converted at power-up, keeping the settings; the old bottom row is copied
 to every page. The configurator v1.4 needs firmware 1.4.
 
 SysEx `F0 7D 4B 58 <cmd> ... F7` (7D = non-commercial ID), max 32 data bytes per message:
