@@ -392,10 +392,10 @@ const feats=[
 document.getElementById('feats').innerHTML=feats.map((f,i)=>`<div class="feat${i%2?' flip':''}"><div class="pic">${draw(f.s)}</div><div class="txt"><p class="cap">${f.c}</p><h2>${f.h}</h2><p>${f.p}</p></div></div>`).join('')+'<p class="cap band" style="padding-block:14px 0">Drawings from the user guide, in the real LED colours. To be replaced by photos.</p>';
 
 const files=[
- {n:'knobix_v1.4.bin',d:'Firmware · 44 940 bytes',sha:'ff029a80f54e475e217b0b031706cb00db79665a9bc6f1d9673dc2c2f41cb4e4',b:'Firmware'},
+ {n:'knobix_v1.4.bin',d:'Firmware · 45 240 bytes',sha:'e545e2c7e44e11cabfdb74e1bfc5e362afc200bded00e68f5c511b69fb75e5b4',b:'Firmware'},
  {n:'knobix-configurator-v1.4.html',d:'Configurator for offline use · Chrome, Edge, Brave',b:'Configurator'},
  {n:'Knobix Factory v1.4.json',a:'knobix-factory-v1.4.json',d:'Factory setup, to restore from the configurator',b:'Setup'},
- {n:'knobix-v1.4.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 108 KB',b:'Full release'}];
+ {n:'knobix-v1.4.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 109 KB',b:'Full release'}];
 document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v1.4/${f.a||f.n}">${f.b}</a></div>`).join('');
 const hist=[
  ['v1.4','Own "on" colour for each key of rows 2 and 3, Reconnect button in the configurator'],
@@ -427,6 +427,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fsClose()});
 addEventListener('hashchange',fsClose);
 }
 </script>
-<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">TEST · v1.4 · e23bc72</div>
+<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">TEST · v1.4 · f17d34c</div>
 </body>
 </html>
