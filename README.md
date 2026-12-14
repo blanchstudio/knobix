@@ -63,7 +63,7 @@ Backup & restore: named setups saved as .json in `saved configuration` (Chrome a
 QMK Toolbox + Rosetta 2 (`softwareupdate --install-rosetta --agree-to-license`). Open `knobix_vX.Y.bin`,
 unplug, hold the top-left key while plugging in, wait for "STM32Duino ... (1EAF:0003)", click Flash.
 `LIBUSB_ERROR_IO` after "Download done" is normal. Linux: `dfu-util -d 1EAF:0003 -a 2 -R -D knobix_vX.Y.bin`.
-Flashing resets the stored settings to the factory setup.
+Flashing should keep the stored settings (older layouts are converted); keep a backup in case it starts with the factory setup.
 
 ## Build
 

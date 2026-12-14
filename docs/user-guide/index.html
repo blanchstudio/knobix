@@ -143,16 +143,16 @@ h3{font-weight:500}
  <p>The twelve keys of rows 2, 3 and 4 exist in 1 to 5 pages. Each page has its own colour, and each key on each page has its own action, CC and colours. Row 1 stays the same on every page. Toggle keys with the same CC on different pages switch on and off together.</p>
  <ul>
   <li>A knob push set to <b>Next page</b> goes forward; after the last page it goes back to page 1. <b>Previous page</b> goes the other way. Factory: top-right = next, top-left = previous.</li>
-  <li>Each page remembers which of its keys are on. Changing page sends no MIDI.</li>
+  <li>Each page remembers which of its keys are on (keys sharing a CC share their state). Changing page sends no MIDI.</li>
   <li>A toggle that is on turns to the "on" page colour, shared by every page (factory: orange), or to its own "This key when on" colour. When off, a key shows the page colour or its own colour.</li>
   <li>In the configurator, add a page with <b>+</b> in the page bar (up to 5), or delete the page shown.</li>
  </ul>
  <div class="steps">
-  <div class="step"><div class="kb" data-k="p1"></div><b>Page 1, dim white</b><span>Factory CC 20 to 27. One key on.</span></div>
-  <div class="step"><div class="kb" data-k="p2"></div><b>Page 2, violet</b><span>Factory CC 70 to 77.</span></div>
-  <div class="step"><div class="kb" data-k="p3"></div><b>Page 3, green</b><span>Factory CC 78 to 83, 118, 119.</span></div>
-  <div class="step"><div class="kb" data-k="p4"></div><b>Page 4, blue</b><span>Factory CC 85 to 92.</span></div>
-  <div class="step"><div class="kb" data-k="p5"></div><b>Page 5, yellow</b><span>Factory CC 3, 9, 14 to 19.</span></div>
+  <div class="step"><div class="kb" data-k="p1"></div><b>Page 1, dim white</b><span>Factory CC 20 to 27, bottom row 28 to 31. One key on.</span></div>
+  <div class="step"><div class="kb" data-k="p2"></div><b>Page 2, violet</b><span>Factory CC 70 to 77, bottom row 28 to 31.</span></div>
+  <div class="step"><div class="kb" data-k="p3"></div><b>Page 3, green</b><span>Factory CC 78 to 83, 118, 119, bottom row 28 to 31.</span></div>
+  <div class="step"><div class="kb" data-k="p4"></div><b>Page 4, blue</b><span>Factory CC 85 to 92, bottom row 28 to 31.</span></div>
+  <div class="step"><div class="kb" data-k="p5"></div><b>Page 5, yellow</b><span>Factory CC 3, 9, 14 to 19, bottom row 28 to 31.</span></div>
  </div>
 </div>
 </section>
@@ -209,7 +209,7 @@ h3{font-weight:500}
 <section class="band alt" id="config">
 <div class="in">
  <h2>Set everything with the Knobix configurator</h2>
- <p>Open <code>knobix-configurator-v1.4.html</code> (in the <code>configurator</code> folder of the release) in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
+ <p>Open the configurator online at <a href="https://knobix.io/#configurator">knobix.io</a>, or offline with <code>knobix-configurator-v1.4.html</code> (in the <code>configurator</code> folder of the release), in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
  <ol class="flash">
   <li>Click <b>Connect Knobix</b>, then <b>Allow</b> when Chrome asks to use MIDI devices. If nothing appears, allow it in <code>chrome://settings/content/midiDevices</code> and reload.</li>
   <li>The header shows the keyboard's name and "firmware 1.4". If several Knobix are plugged in, pick one by its name.</li>
@@ -220,11 +220,11 @@ h3{font-weight:500}
  <div class="scroll"><table class="stack">
   <thead><tr><th>Panel</th><th>What you set</th></tr></thead>
   <tbody>
-   <tr><td>Toggle key</td><td>CC. Rows 2–4, with the Idle (off) / Active (on) switch: "This key when off" (page colour or its own) and "This key when on" (its own, or the shared "on" page colour). Row 1: "Top row when off" and "when on" colours (shared)</td></tr>
+   <tr><td>Toggle key</td><td>CC and colours. Rows 2–4: with <b>Idle LEDs</b>, "Page colour" (all keys of the page when off) and "This key when off"; with <b>Active LEDs</b>, "Page colour" (all keys of every page when on) and "This key when on". Row 1: "Top row when off" / "when on" (shared)</td></tr>
    <tr><td>FX key</td><td>On/off CC, Param 1, 2, 3 CCs, and the "Part of the Param … group" tick. No colours: red, blue, green are fixed</td></tr>
    <tr><td>Knob</td><td>Push: Previous page, Next page, FX group on/off or Nothing. For the group knob: the FX in the group</td></tr>
    <tr><td>Page bar</td><td>Page shown, page colour, add a page (up to 5), delete a page</td></tr>
-   <tr><td>Idle LEDs / Active LEDs</td><td>Drawing at rest, or with FX on: the selected FX key blue, every other FX key green</td></tr>
+   <tr><td>Idle LEDs / Active LEDs</td><td>Drawing at rest, or with keys on (the selected FX key blue, every other FX key green). Also chooses which colours a Toggle key's panel shows: off or on</td></tr>
   </tbody></table></div>
  <ul>
   <li><b>Keyboard name:</b> click <b>Rename</b>, type up to 16 characters, then Save to Knobix. The name is stored in the keyboard, so several Knobix can be told apart. The External Device and the computer still list every unit as "Knobix".</li>
@@ -287,7 +287,7 @@ h3{font-weight:500}
 <div class="in two">
  <div>
   <h2>Flashing the firmware on an Apple Silicon Mac</h2>
-  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.4.bin</code> from <code>knobix-v1.4.zip</code>. Homebrew is not needed. Flashing resets the setup to Knobix Factory v1.4: keep a backup first.</p>
+  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.4.bin</code> from <code>knobix-v1.4.zip</code>. Homebrew is not needed. Flashing should keep the setup stored in the keyboard (a v1.3 setup is converted: its bottom row goes to every page). If the keyboard starts with the factory setup instead, load your backup: keep one first.</p>
   <ol class="flash">
    <li>Install Rosetta once, in Terminal (without it QMK Toolbox fails with “Bad CPU type”):</li>
   </ol>
@@ -357,7 +357,7 @@ h3{font-weight:500}
 {
 const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20'};
 const F={
- hero:{t:'BGRR',m:'VVOVVOVV',b:'WOWW'},
+ hero:{t:'BGRR',m:'VVOVVOVV',b:'VOVV'},
  act:{t:'RRRR',m:'WRWWWWRW',b:'WWWW',k:[[5,'FX'],[10,'FX']]},
  fx1:{t:'RRRR',m:'WWWWWWWW',b:'WWWW'},
  fx2:{t:'BRRR',m:'WWWWWWWW',b:'WWWW',k:[[0,'tap']]},
@@ -366,10 +366,10 @@ const F={
  fx5:{t:'RRGR',m:'WWWWWWWW',b:'WWWW',k:[[0,'tap ×2']]},
  enc:{t:'GBRR',m:'WWWWWWWW',b:'WWWW',n:[[0,'turn'],[1,'turn'],[2,'turn']]},
  p1:{t:'RRRR',m:'WOWWWWWW',b:'WWWW'},
- p2:{t:'RRRR',m:'VVVVVVVV',b:'WWWW',n:[[1,'push']]},
- p3:{t:'RRRR',m:'GGGOGGGG',b:'WWWW',n:[[1,'push']]},
- p4:{t:'RRRR',m:'BBBBBBBB',b:'WWWW',n:[[1,'push']]},
- p5:{t:'RRRR',m:'YYYYYYOY',b:'WWWW',n:[[1,'push']]},
+ p2:{t:'RRRR',m:'VVVVVVVV',b:'VVVV',n:[[1,'push']]},
+ p3:{t:'RRRR',m:'GGGOGGGG',b:'GGGG',n:[[1,'push']]},
+ p4:{t:'RRRR',m:'BBBBBBBB',b:'BBBB',n:[[1,'push']]},
+ p5:{t:'RRRR',m:'YYYYYYOY',b:'YYYY',n:[[1,'push']]},
  mute:{t:'RRRR',m:'WWWWWWWW',b:'WOWO',k:[[13,'tap'],[15,'tap']]},
  g0:{t:'RBRR',m:'WWWWWWWW',b:'WWWW'},
  g1:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},
