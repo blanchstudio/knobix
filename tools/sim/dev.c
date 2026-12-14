@@ -7,7 +7,7 @@ MidiDevice midi_device; led_config_t g_led_config;
 uint32_t now=1000; uint32_t timer_read32(void){return now;} uint32_t timer_elapsed32(uint32_t t){return now-t;}
 uint16_t timer_read(void){return now;} uint16_t timer_elapsed(uint16_t t){return (uint16_t)now-t;}
 int usb_device_state_get_configure_state(void){return 3;}
-uint8_t ee[400]; bool ee_valid=false;
+uint8_t ee[600]; bool ee_valid=false;
 bool eeconfig_is_user_datablock_valid(void){return ee_valid;}
 uint32_t eeconfig_read_user_datablock(void*d,uint32_t o,uint32_t l){memcpy(d,ee+o,l);return l;}
 uint32_t eeconfig_update_user_datablock(const void*d,uint32_t o,uint32_t l){memcpy(ee+o,d,l);ee_valid=true;return l;}

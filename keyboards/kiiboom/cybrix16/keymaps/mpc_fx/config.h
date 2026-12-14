@@ -1,13 +1,13 @@
-/* Knobix v1.3 : Cybrix 16 -> controleur MIDI pour MPC Live 2, configurable par le Web
+/* Knobix v1.4 : Cybrix 16 -> controleur MIDI pour MPC Live 2, configurable par le Web
  * Les CC, couleurs, pages, actions des touches et des clics d'encodeur sont dans la
  * memoire du clavier et se reglent avec le configurateur Web (SysEx). Les valeurs
- * d'usine sont dans knobix_defaults() de keymap.c (identiques a la v1.2).
+ * d'usine sont dans knobix_defaults() de keymap.c (v1.4 : rangee du bas par page, CC 28-31 sur toutes les pages).
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 #pragma once
 
 /* Reglages sauvegardes dans l'EEPROM emulee (wear leveling, 1 Ko logique) */
-#define EECONFIG_USER_DATA_SIZE 320
+#define EECONFIG_USER_DATA_SIZE 416
 #define EECONFIG_USER_DATA_VERSION 0x4B13
 
 #define CC_ON 127

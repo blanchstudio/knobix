@@ -2,11 +2,15 @@
 
 ## v1.4
 
-- Each Mute key of rows 2-3 can have its own "on" colour ("This key when on"); "Every page key when on" stays the default.
+- The bottom row now belongs to the pages: rows 2 to 4 hold 12 keys per page. Factory: the bottom row is CC 28-31 on every page.
+- Toggle keys (formerly "Mute / toggle") with the same CC on different pages switch on and off together.
+- Each Toggle key of rows 2-4 can have its own "on" colour ("This key when on"); "Every page key when on" stays the default.
+- Settings block 416 bytes (layout 4). v1.3 settings and setup files are converted: the bottom row is copied to every page
+  with its Playing / Muted colours.
 - Configurator: **Reconnect** button while no keyboard is linked; reconnection no longer stops on "Read refused at 0"
   (each reply is matched to its request); colour edits switch the LED preview to Idle or Active.
-- v1.3 settings are kept when flashing v1.4 (converted at power-up). The configurator still works with firmware 1.3.
-- Factory setup "Knobix Factory v1.4" (same layout as v1.3).
+- The configurator v1.4 needs firmware 1.4.
+- Factory setup "Knobix Factory v1.4" (bottom row CC 28-31 on every page).
 
 ## v1.3
 Released 2026-12-13.

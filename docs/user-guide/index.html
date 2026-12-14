@@ -65,8 +65,8 @@ h3{font-weight:500}
   <p class="mut">Firmware and configurator v1.4. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.4</b>.</p>
   <ul class="zones">
    <li><span class="sw" style="background:var(--R);color:var(--R)"></span><span><b>FX keys.</b> Red off, blue selected, green on. Factory: the top row.</span></li>
-   <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 and 3: 1 to 5 pages.</b> 8 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
-   <li><span class="sw" style="background:var(--W);color:var(--W)"></span><span><b>Mute / toggle keys.</b> Factory: the bottom row mutes 4 tracks, dim white playing, orange muted.</span></li>
+   <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 to 4: 1 to 5 pages.</b> 12 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
+   <li><span class="sw" style="background:var(--W);color:var(--W)"></span><span><b>Toggle keys.</b> Factory: the bottom row mutes 4 tracks (CC 28 to 31) on every page, orange when on.</span></li>
    <li><span class="sw" style="background:#cfd2d6;color:#cfd2d6;border-radius:50%"></span><span><b>Knobs.</b> Turn: Param 1, 2, 3 of the blue FX. Push: previous page, next page, FX group or nothing. Factory: small knobs change page, big knob drives the FX group.</span></li>
   </ul>
  </div>
@@ -75,16 +75,16 @@ h3{font-weight:500}
 </header>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Mute / toggle</a><a href="#group">FX group</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
+ <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Toggle</a><a href="#group">FX group</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
 </nav>
 
 <section class="band" id="actions">
 <div class="in two">
  <div>
-  <h2>Every key is either a Mute / toggle or an FX</h2>
+  <h2>Every key is either a Toggle or an FX</h2>
   <p>In the configurator, click a key and choose its <b>Action</b>. Any key, on any row and any page, can take either action.</p>
   <ul>
-   <li><b>Mute / toggle:</b> each tap flips it. On sends its CC = 127, off sends 0. You choose its CC and its colours.</li>
+   <li><b>Toggle:</b> each tap flips it. On sends its CC = 127, off sends 0. You choose its CC and its colours.</li>
    <li><b>FX:</b> switches an effect on and off with its on/off CC, and gives the knobs three CCs of its own, <b>Param 1, 2 and 3</b>. FX colours are fixed: red, blue, green. They cannot be changed.</li>
    <li>Changing a key's action resets it: off, not selected, knob values back to 64.</li>
   </ul>
@@ -139,8 +139,8 @@ h3{font-weight:500}
 
 <section class="band alt" id="pages">
 <div class="in">
- <h2>Rows 2 and 3 hold up to five pages</h2>
- <p>The eight keys of rows 2 and 3 exist in 1 to 5 pages. Each page has its own colour, and each key on each page has its own action and CC. Rows 1 and 4 stay the same on every page.</p>
+ <h2>Rows 2 to 4 hold up to five pages</h2>
+ <p>The twelve keys of rows 2, 3 and 4 exist in 1 to 5 pages. Each page has its own colour, and each key on each page has its own action, CC and colours. Row 1 stays the same on every page. Toggle keys with the same CC on different pages switch on and off together.</p>
  <ul>
   <li>A knob push set to <b>Next page</b> goes forward; after the last page it goes back to page 1. <b>Previous page</b> goes the other way. Factory: top-right = next, top-left = previous.</li>
   <li>Each page remembers which of its keys are on. Changing page sends no MIDI.</li>
@@ -160,11 +160,11 @@ h3{font-weight:500}
 <section class="band" id="mutes">
 <div class="in two">
  <div>
-  <h2>Mute / toggle keys on rows 1 and 4</h2>
-  <p>Rows 1 and 4 do not change with the page. A Mute / toggle key there uses two shared colours, <b>Playing</b> and <b>Muted</b>.</p>
+  <h2>Toggle keys and mutes</h2>
+  <p>A Toggle key on rows 2 to 4 is off in its page colour (or its own colour) and on in the "every page key" colour (or its own). A Toggle key on row 1 uses two shared colours, "top row when off" and "when on".</p>
   <ul>
-   <li>Factory: the four bottom keys mute four tracks, CC 28 to 31.</li>
-   <li>Dim white: playing. Tap: orange, sends 127 (muted). Tap again: dim white, sends 0.</li>
+   <li>Factory: the four bottom keys mute four tracks, CC 28 to 31, on every page.</li>
+   <li>Page colour: playing. Tap: orange, sends 127 (muted). Tap again: page colour, sends 0.</li>
   </ul>
  </div>
  <div class="step"><div class="kb" data-k="mute"></div><b>Keys 2 and 4 muted</b><span>Factory setup: CC 29 = 127 and CC 31 = 127 were sent.</span></div>
@@ -220,7 +220,7 @@ h3{font-weight:500}
  <div class="scroll"><table class="stack">
   <thead><tr><th>Panel</th><th>What you set</th></tr></thead>
   <tbody>
-   <tr><td>Mute / toggle key</td><td>CC. Rows 2–3, with the Idle (off) / Active (on) switch: "This key when off" (page colour or its own) and "This key when on" (its own, or the shared "Every page key when on"). Rows 1 and 4: Playing and Muted colours (shared)</td></tr>
+   <tr><td>Toggle key</td><td>CC. Rows 2–4, with the Idle (off) / Active (on) switch: "This key when off" (page colour or its own) and "This key when on" (its own, or the shared "Every page key when on"). Row 1: "Top row when off" and "when on" colours (shared)</td></tr>
    <tr><td>FX key</td><td>On/off CC, Param 1, 2, 3 CCs, and the "Part of the Param … group" tick. No colours: red, blue, green are fixed</td></tr>
    <tr><td>Knob</td><td>Push: Previous page, Next page, FX group on/off or Nothing. For the group knob: the FX in the group</td></tr>
    <tr><td>Page bar</td><td>Page shown, page colour, add a page (up to 5), delete a page</td></tr>
@@ -277,7 +277,7 @@ h3{font-weight:500}
    <tr><td>Page 3 toggles</td><td class="n">78 to 83, 118, 119</td><td>127 on, 0 off</td><td>Green / orange</td></tr>
    <tr><td>Page 4 toggles</td><td class="n">85 to 92</td><td>127 on, 0 off</td><td>Blue / orange</td></tr>
    <tr><td>Page 5 toggles</td><td class="n">3, 9, 14 to 19</td><td>127 on, 0 off</td><td>Yellow / orange</td></tr>
-   <tr><td>Bottom row mutes</td><td class="n">28 to 31</td><td>127 muted, 0 playing</td><td>Dim white / orange</td></tr>
+   <tr><td>Bottom row mutes (every page)</td><td class="n">28 to 31</td><td>127 muted, 0 playing</td><td>Page colour / orange</td></tr>
   </tbody></table></div>
  <p class="mut">Page changes and knob pushes send no MIDI, except the group push (on/off CCs of the group).</p>
 </div>

@@ -37,13 +37,14 @@ works with any USB MIDI host). Settings live in the keyboard and are edited from
 
 ## What it does
 
-- Every key has an action: **Mute / toggle** (127 on, 0 off, colours chosen) or **FX**
+- Every key has an action: **Toggle** (127 on, 0 off, colours chosen) or **FX**
   (red off, blue on and selected, green on; tap = on and select, double tap = off).
 - Each FX key has an on/off CC and three CCs, **Param 1, 2, 3**, sent by the three knobs while it is blue.
-- Rows 2-3 hold **1 to 5 pages**; rows 1 and 4 are the same on every page.
+- Rows 2-4 hold **1 to 5 pages** of 12 keys; row 1 is the same on every page. Toggle keys with the same CC on
+  different pages switch on and off together.
 - Each knob push: previous page, next page, **FX group on/off** (exactly one knob), or nothing.
   The group turns the ticked FX on/off together; while on, turning that knob moves their Param 1.
-- Colours: page colour, per-key off and on colours (rows 2-3), shared on colour, mute colours (10-colour palette).
+- Colours: page colour, per-key off and on colours (rows 2-4), shared on colour, top-row toggle colours (10-colour palette).
 - **Keyboard name** (16 characters) stored in the keyboard, shown by the configurator to tell units apart.
   The USB/MIDI name stays "Knobix".
 - MIDI channel 1. At power-up every FX on/off CC is sent as 0 after 1.5 s.
@@ -92,14 +93,14 @@ If the release for `VERSION` already exists, a push to `prod` only updates the w
 
 ## Settings block and SysEx protocol
 
-Settings: 320 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
-`eeconfig_*_user_datablock` (wear-levelled flash, version tag 0x4B13). Layout 2:
-header 16 bytes (magic 0x4B, layout, channel, page count, 5 page colours, active colour, mute off/on,
-3 knob push actions, reserved), 48 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own colour or 127;
-for a Mute key, layout 3 uses the Param 1 byte as its own "on" colour, 127 = shared),
-name 16 bytes. Key slots: 0-3 top row, 4-7 bottom row, 8 + page*8 + key for rows 2-3.
-Layouts 1 (early v1.3 tests without a name) and 2 (v1.3) are converted at power-up, keeping the settings.
-The configurator also works with firmware 1.3 (layout 2), without per-key "on" colours.
+Settings: 416 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
+`eeconfig_*_user_datablock` (wear-levelled flash, version tag 0x4B13). Layout 4:
+header 16 bytes (magic 0x4B, layout, channel, page count, 5 page colours, shared "on" colour, top-row toggle
+off/on colours, 3 knob push actions, reserved), 64 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own "off"
+colour or 127; a Toggle key uses the Param 1 byte as its own "on" colour, 127 = shared), name 16 bytes.
+Key slots: 0-3 top row, then 4 + page*12 + key for rows 2-4 (key 0-11, left to right, top to bottom).
+Layouts 1 to 3 (320 bytes, v1.3) are converted at power-up, keeping the settings; the old bottom row is copied
+to every page. The configurator v1.4 needs firmware 1.4.
 
 SysEx `F0 7D 4B 58 <cmd> ... F7` (7D = non-commercial ID), max 32 data bytes per message:
 

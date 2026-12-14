@@ -5,15 +5,16 @@
  *        appui simple : OFF -> ON + selection ; vert -> selection ; bleu -> rien
  *        double appui (< DOUBLE_TAP_MS) sur un FX deja ON -> OFF
  *        les 3 encodeurs envoient les 3 CC du FX bleu (valeurs absolues 0..127)
- *   Mute : couleur au repos / active reglable (rangees 2-3 : couleur active propre a chaque touche, v1.4)
- * Rangees 2..3 : 1 a 5 pages ; rangees 1 et 4 : identiques sur toutes les pages.
+ *   Toggle (Mute) : 127 / 0 a chaque appui ; couleurs eteinte / allumee reglables par touche (rangees 2-4)
+ *   Toutes les touches Toggle de meme CC partagent leur etat (d'une page a l'autre).
+ * Rangees 2..4 : 1 a 5 pages ; rangee 1 : identique sur toutes les pages.
  * Clic de chaque encodeur : rien, page precedente, page suivante ou groupe FX on/off.
  *   Groupe : les FX coches s'allument / s'eteignent ensemble ; tant que le groupe est
  *   actif, tourner l'encodeur du groupe change ensemble leur 1er parametre.
  *
  * Reglages en EEPROM, lus et ecrits par SysEx (F0 7D 4B 58 cmd ... F7) :
  *   01 HELLO              -> 41 fw_major fw_minor layout size_lo size_hi
- *   Bloc de reglages : 320 octets (knobix_cfg_t), toutes les valeurs 0..127.
+ *   Bloc de reglages : 416 octets (knobix_cfg_t), toutes les valeurs 0..127.
  *   02 READ off_lo off_hi len          -> 42 off_lo off_hi len data...
  *   03 WRITE off_lo off_hi len data... -> 43 off_lo off_hi status   (tampon de travail)
  *   04 APPLY  (tampon -> reglages actifs, LED a jour)  -> 44 status
@@ -33,12 +34,13 @@
 #define FW_MAJOR 1
 #define FW_MINOR 4
 #define CFG_MAGIC 0x4B
-#define CFG_LAYOUT 3 /* 1 = sans nom (premiers essais v1.3), 2 = v1.3 ; convertis au demarrage */
+#define CFG_LAYOUT 4 /* 1 = sans nom (essais v1.3), 2 = v1.3, 3 = essais v1.4 (320 octets) ; convertis au demarrage */
+#define OLD_SIZE 320  /* taille des layouts 1 a 3 */
 #define NAME_LEN 16
 
 #define MAX_PAGES 5
-#define KEYS_PER_PAGE 8
-#define NUM_SLOTS (8 + MAX_PAGES * KEYS_PER_PAGE) /* 4 haut, 4 bas, 5 x 8 pages */
+#define KEYS_PER_PAGE 12 /* rangees 2, 3 et 4 */
+#define NUM_SLOTS (4 + MAX_PAGES * KEYS_PER_PAGE) /* 4 haut, puis 5 pages x 12 */
 #define NUM_KNOBS 3
 #define NO_SEL 0xFF
 #define OWN_NONE 127
@@ -65,15 +67,15 @@ static const uint8_t palette[NUM_COLORS][3] = {
 typedef struct __attribute__((packed)) {
     uint8_t flags; /* F_FX, F_GROUP */
     uint8_t cc;    /* Mute : CC du toggle ; FX : CC ON/OFF */
-    uint8_t knob[NUM_KNOBS]; /* FX : CC des 3 parametres ; Mute (layout 3) : knob[0] = couleur active propre, OWN_NONE = commune */
-    uint8_t own;   /* couleur propre au repos (touches de page en Mute), OWN_NONE = celle de la page */
+    uint8_t knob[NUM_KNOBS]; /* FX : CC des 3 parametres ; Toggle de page : knob[0] = couleur allumee propre, OWN_NONE = commune */
+    uint8_t own;   /* Toggle de page : couleur eteinte propre, OWN_NONE = celle de la page */
 } key_cfg_t;
 
 typedef struct __attribute__((packed)) {
     uint8_t   magic, layout, channel, page_count;
     uint8_t   page_color[MAX_PAGES];
-    uint8_t   active_color; /* touches de page en Mute, actives */
-    uint8_t   mute_off, mute_on; /* touches Mute des rangees 1 et 4 */
+    uint8_t   active_color; /* touches Toggle de page allumees (sauf couleur propre) */
+    uint8_t   mute_off, mute_on; /* touches Toggle de la rangee 1 */
     uint8_t   push[NUM_KNOBS];
     uint8_t   reserved;
     key_cfg_t key[NUM_SLOTS];
@@ -108,12 +110,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 /* ---- Reglages ------------------------------------------------------ */
 static void knobix_defaults(knobix_cfg_t *c) {
+    /* rangees 2-3 propres a chaque page, rangee 4 = CC 28-31 sur toutes les pages */
     static const uint8_t page_cc[MAX_PAGES][KEYS_PER_PAGE] = {
-        {20, 21, 22, 23, 24, 25, 26, 27},
-        {70, 71, 72, 73, 74, 75, 76, 77},
-        {78, 79, 80, 81, 82, 83, 118, 119},
-        {85, 86, 87, 88, 89, 90, 91, 92},
-        {3, 9, 14, 15, 16, 17, 18, 19},
+        {20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31},
+        {70, 71, 72, 73, 74, 75, 76, 77, 28, 29, 30, 31},
+        {78, 79, 80, 81, 82, 83, 118, 119, 28, 29, 30, 31},
+        {85, 86, 87, 88, 89, 90, 91, 92, 28, 29, 30, 31},
+        {3, 9, 14, 15, 16, 17, 18, 19, 28, 29, 30, 31},
     };
     static const uint8_t page_color[MAX_PAGES] = {8, 6, 3, 5, 2};
     memset(c, 0, sizeof(*c));
@@ -139,11 +142,10 @@ static void knobix_defaults(knobix_cfg_t *c) {
         for (uint8_t k = 0; k < NUM_KNOBS; k++) {
             c->key[i].knob[k] = 106 + 3 * i + k;
         }
-        c->key[4 + i].cc = 28 + i;
     }
     for (uint8_t p = 0; p < MAX_PAGES; p++) {
         for (uint8_t j = 0; j < KEYS_PER_PAGE; j++) {
-            c->key[8 + p * KEYS_PER_PAGE + j].cc = page_cc[p][j];
+            c->key[4 + p * KEYS_PER_PAGE + j].cc = page_cc[p][j];
         }
     }
 }
@@ -175,6 +177,40 @@ static bool cfg_valid(const knobix_cfg_t *c) {
     return true;
 }
 
+/* Reglages des layouts 1 a 3 (320 octets : 4 haut, 4 bas, 5 pages x 8, nom en 304) -> layout 4.
+ * La rangee du bas est recopiee sur chaque page, avec ses couleurs Playing/Muted comme couleurs propres. */
+static void migrate_old(knobix_cfg_t *c, const uint8_t *old) {
+    const key_cfg_t *ok     = (const key_cfg_t *)(old + 16);
+    uint8_t          layout = old[1];
+    memset(c, 0, sizeof(*c));
+    memcpy(c, old, 16);
+    c->layout = CFG_LAYOUT;
+    if (layout == 1) {
+        memcpy(c->name, "Knobix", 6);
+    } else {
+        memcpy(c->name, old + OLD_SIZE - NAME_LEN, NAME_LEN);
+    }
+    for (uint8_t i = 0; i < 4; i++) c->key[i] = ok[i];
+    for (uint8_t p = 0; p < MAX_PAGES; p++) {
+        for (uint8_t j = 0; j < 8; j++) {
+            key_cfg_t k = ok[8 + p * 8 + j];
+            if (layout < 3 && !(k.flags & F_FX)) k.knob[0] = OWN_NONE; /* v1.3 : couleur allumee commune */
+            c->key[4 + p * KEYS_PER_PAGE + j] = k;
+        }
+        for (uint8_t j = 0; j < 4; j++) {
+            key_cfg_t k = ok[4 + j];
+            if (!(k.flags & F_FX)) {
+                k.own     = old[10]; /* mute_off */
+                k.knob[0] = old[11]; /* mute_on */
+            }
+            c->key[4 + p * KEYS_PER_PAGE + 8 + j] = k;
+        }
+    }
+    for (uint8_t i = 0; i < 4; i++) {
+        if (!(c->key[i].flags & F_FX)) c->key[i].knob[0] = OWN_NONE;
+    }
+}
+
 /* ---- Etat ---------------------------------------------------------- */
 static bool     on[NUM_SLOTS]; /* FX ON, ou Mute actif */
 static uint8_t  selected = NO_SEL;
@@ -200,14 +236,12 @@ static inline bool in_group(uint8_t slot) {
 
 /* slot existant avec le nombre de pages actuel */
 static inline bool slot_used(uint8_t slot) {
-    return slot < 8 || (slot - 8) / KEYS_PER_PAGE < cfg.page_count;
+    return slot < 4 || (slot - 4) / KEYS_PER_PAGE < cfg.page_count;
 }
 
 static uint8_t slot_for_key(uint8_t i) {
-    uint8_t row = i / 4, col = i % 4;
-    if (row == 0) return col;
-    if (row == 3) return 4 + col;
-    return 8 + page * KEYS_PER_PAGE + (i - 4);
+    if (i < 4) return i;
+    return 4 + page * KEYS_PER_PAGE + (i - 4);
 }
 
 /* ---- MIDI ---------------------------------------------------------- */
@@ -262,6 +296,10 @@ static void fx_pressed(uint8_t slot) {
 
 static void mute_pressed(uint8_t slot) {
     on[slot] = !on[slot];
+    /* les autres touches Toggle du meme CC (autres pages) suivent */
+    for (uint8_t s = 0; s < NUM_SLOTS; s++) {
+        if (s != slot && slot_used(s) && !is_fx(s) && cfg.key[s].cc == cfg.key[slot].cc) on[s] = on[slot];
+    }
     send_state(cfg.key[slot].cc, on[slot], MUTE_PULSE_MODE);
 }
 
@@ -489,18 +527,10 @@ static void sysex_cb(MidiDevice *device, uint16_t start, uint8_t length, uint8_t
 void keyboard_post_init_user(void) {
     if (eeconfig_is_user_datablock_valid()) {
         eeconfig_read_user_datablock(&cfg, 0, sizeof(cfg));
-        if (cfg.magic == CFG_MAGIC && cfg.layout == 1) {
-            /* reglages enregistres avant l'ajout du nom : on les garde */
-            cfg.layout = 2;
-            memset(cfg.name, 0, NAME_LEN);
-            memcpy(cfg.name, "Knobix", 6);
-        }
-        if (cfg.magic == CFG_MAGIC && cfg.layout == 2) {
-            /* reglages v1.3 : les touches Mute gardent la couleur active commune */
-            cfg.layout = CFG_LAYOUT;
-            for (uint8_t i = 0; i < NUM_SLOTS; i++) {
-                if (!(cfg.key[i].flags & F_FX)) cfg.key[i].knob[0] = OWN_NONE;
-            }
+        if (cfg.magic == CFG_MAGIC && cfg.layout >= 1 && cfg.layout <= 3) {
+            static uint8_t old[OLD_SIZE];
+            memcpy(old, &cfg, OLD_SIZE);
+            migrate_old(&cfg, old);
         }
     }
     if (!cfg_valid(&cfg)) {
@@ -570,7 +600,7 @@ bool rgb_matrix_indicators_user(void) {
             } else {
                 set_key_rgb(row, col, COLOR_FX_ON);
             }
-        } else if (s < 8) {
+        } else if (s < 4) {
             set_key_palette(row, col, on[s] ? cfg.mute_on : cfg.mute_off);
         } else if (on[s]) {
             uint8_t act = cfg.key[s].knob[0];
