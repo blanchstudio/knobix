@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: dev
-      url: https://blanchstudio.github.io/knobix/dev/
+      url: https://knobix.io/dev/
     permissions:
       contents: write
     concurrency: pages
@@ -91,7 +91,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: test
-      url: https://blanchstudio.github.io/knobix/test/
+      url: https://knobix.io/test/
     permissions:
       contents: write
     concurrency: pages
@@ -116,7 +116,7 @@ jobs:
           gh release delete test-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create test-latest dist/* --prerelease --target "$GITHUB_SHA" \
             --title "Test build (main) · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}" \
-            --notes "Automatic build of \`main\` (${GITHUB_SHA}). For testing only: not a release. Site: https://blanchstudio.github.io/knobix/test/"
+            --notes "Automatic build of \`main\` (${GITHUB_SHA}). For testing only: not a release. Site: https://knobix.io/test/"
 
   release:
     if: github.event_name == 'push' && (github.ref == 'refs/heads/prod' || startsWith(github.ref, 'refs/tags/v'))
@@ -124,7 +124,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: production
-      url: https://blanchstudio.github.io/knobix/
+      url: https://knobix.io/
     permissions:
       contents: write
     concurrency: pages
@@ -156,7 +156,7 @@ jobs:
           V=${{ needs.build.outputs.version }}
           awk -v h="## v$V" 'index($0,h)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
           { echo; echo "### Files"; echo '```'; cat dist/SHA256SUMS.txt; echo '```';
-            echo "Configurator online: https://blanchstudio.github.io/knobix/#configurator"; } >> notes.md
+            echo "Configurator online: https://knobix.io/#configurator"; } >> notes.md
           gh release create "$TAG" dist/* --title "Knobix v$V" --notes-file notes.md --target "$GITHUB_SHA" --latest
       - run: scripts/build-site.sh _site
       - uses: peaceiris/actions-gh-pages@v4
@@ -164,4 +164,5 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: _site
           keep_files: true
+          cname: knobix.io
           commit_message: 'production site v${{ needs.build.outputs.version }}'

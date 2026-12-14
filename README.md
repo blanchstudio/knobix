@@ -5,9 +5,9 @@ STM32F103) into a class-compliant **USB MIDI controller** for an External Device
 works with any USB MIDI host). Settings live in the keyboard and are edited from the browser over USB MIDI
 (SysEx), with no reflashing.
 
-- **Website**: https://blanchstudio.github.io/knobix/
-- **Configurator** (Chrome / Edge): https://blanchstudio.github.io/knobix/#configurator
-- **User guide**: https://blanchstudio.github.io/knobix/#guide
+- **Website**: https://knobix.io/
+- **Configurator** (Chrome / Edge): https://knobix.io/#configurator
+- **User guide**: https://knobix.io/#guide
 - **Downloads**: [GitHub Releases](https://github.com/blanchstudio/knobix/releases/latest)
 
 > **No warranty.** Knobix is provided "as is", without warranty of any kind (see sections 11 and 12 of the
@@ -52,7 +52,7 @@ works with any USB MIDI host). Settings live in the keyboard and are edited from
 
 ## Configurator
 
-Open it [online](https://blanchstudio.github.io/knobix/#configurator), or offline with
+Open it [online](https://knobix.io/#configurator), or offline with
 `knobix-configurator-vX.Y.html` from a release, in Chrome or Edge (macOS, Windows, Linux, ChromeOS, Android). Not Safari, not iPhone/iPad. Edits show live on the keyboard LEDs; **Save to Knobix** writes them
 to its memory. Unplugged keyboard: "No keyboard" (red dot), edits kept and sent on replug.
 Backup & restore: named setups saved as .json in `saved configuration` (Chrome asks for the folder once).
@@ -80,9 +80,9 @@ Builds are reproducible: the same commit gives the same binary, byte for byte
 
 | Environment | Trigger | Site | Firmware |
 | --- | --- | --- | --- |
-| dev | push to `dev` | https://blanchstudio.github.io/knobix/dev/ | workflow artifact |
-| test | push to `main` (merge of `dev`) | https://blanchstudio.github.io/knobix/test/ | pre-release `test-latest` |
-| production | push to `prod` (fast-forward from `main`) | https://blanchstudio.github.io/knobix/ | GitHub Release `vX.Y` (tag created by CI) |
+| dev | push to `dev` | https://knobix.io/dev/ | workflow artifact |
+| test | push to `main` (merge of `dev`) | https://knobix.io/test/ | pre-release `test-latest` |
+| production | push to `prod` (fast-forward from `main`) | https://knobix.io/ | GitHub Release `vX.Y` (tag created by CI) |
 
 Day-to-day work goes to `dev`. When a version is ready to try, `dev` is merged into `main` with a pull request.
 To publish, bump `VERSION` (it must match `FW_MAJOR.FW_MINOR` in `keymap.c`), add a `## vX.Y` section to
