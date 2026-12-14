@@ -197,7 +197,11 @@ let waiters=[];
 function onMidi(e,port){
   const d=e.data;
   if(d[0]===0xF0&&d[1]===0x7D&&d[2]===0x4B&&d[3]===0x58){
-    const w=waiters.find(w=>w.cmd===d[4]);
+    /* match the reply to its request (command, and offset/length for reads and writes): a late or doubled
+       reply, e.g. from the old port Chrome keeps after a replug, must not answer another request */
+    const body=d.slice(5,d.length-1);
+    const w=waiters.find(w=>w.cmd===d[4]&&(!w.match||w.match(body)));
+    if(!w&&(d[4]===0x42||d[4]===0x43))return;
     if(w){waiters=waiters.filter(x=>x!==w);w.res({d:d.slice(5,d.length-1),port});}
     return;
   }
@@ -206,7 +210,10 @@ function onMidi(e,port){
 function reqRaw(cmd,payload=[],ms=1000,out=S.out){
   return new Promise((res,rej)=>{
     if(!out)return rej(new Error('No keyboard connected'));
-    const w={cmd:cmd|0x40,res};waiters.push(w);
+    const w={cmd:cmd|0x40,res};
+    if(cmd===2)w.match=b=>b[0]===payload[0]&&b[1]===payload[1]&&b[2]===payload[2];
+    if(cmd===3)w.match=b=>b[0]===payload[0]&&b[1]===payload[1];
+    waiters.push(w);
     try{out.send([...HDR,cmd,...payload,0xF7]);}catch(e){waiters=waiters.filter(x=>x!==w);return rej(new Error('No keyboard connected'));}
     setTimeout(()=>{if(waiters.includes(w)){waiters=waiters.filter(x=>x!==w);rej(new Error('Knobix did not answer'));}},ms);
   });
@@ -252,6 +259,10 @@ async function scan(access){
   return found;
 }
 async function connect(auto){
+  if(S.connecting)return;S.connecting=true;
+  try{await connectOnce(auto);}finally{S.connecting=false;}
+}
+async function connectOnce(auto){
   S.error='';
   if(!navigator.requestMIDIAccess){S.error='This browser has no Web MIDI. Open this file in Chrome or Edge.';return render();}
   S.busy='Connecting…';render();
