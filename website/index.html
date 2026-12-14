@@ -397,7 +397,8 @@ const files=[
  {n:'knobix-v{{VERSION}}.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · {{ZIP_KB}} KB',b:'Full release'}];
 document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v{{VERSION}}/${f.a||f.n}">${f.b}</a></div>`).join('');
 const hist=[
- ['v1.4','Own "on" colour for each key of rows 2 and 3, Reconnect button in the configurator'],
+ ['v1.4.1','Same firmware, user guide and website brought up to date with v1.4'],
+ ['v1.4','Pages on rows 2 to 4 (12 keys), everything called Toggle, own "on" colour per key, Reconnect button'],
  ['v1.3','Settings stored in the keyboard, web configurator, any key Mute or FX, 1 to 5 pages, keyboard name'],
  ['v1.2','Big knob push = FX group on/off, turning it moves the group together'],
  ['v1.1','5 pages on rows 2 and 3, knob push to change page, all on channel 1'],

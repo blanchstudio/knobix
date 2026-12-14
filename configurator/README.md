@@ -1,15 +1,15 @@
 # Knobix v1.4: firmware + web configurator
 
 Firmware v1.4 keeps its settings (actions, CC numbers, colours, pages, knob pushes, FX group)
-in the keyboard's memory. `knobix-configurator-v1.4.html` edits them over USB MIDI (SysEx), in Chrome or Edge.
+in the keyboard's memory. `knobix-configurator-v1.4.1.html` edits them over USB MIDI (SysEx), in Chrome or Edge.
 
 ## 1. Flash firmware v1.4 (once)
-Same steps as before with QMK Toolbox: open `firmware/knobix_v1.4.bin`, unplug, hold the top-left key
+Same steps as before with QMK Toolbox: open `firmware/knobix_v1.4.1.bin (firmware 1.4)`, unplug, hold the top-left key
 while plugging in, click Flash. After flashing, Knobix starts with the factory layout of v1.2.
 
 ## 2. Open the configurator
 1. Plug Knobix into the computer (not the MPC).
-2. Double-click `knobix-configurator-v1.4.html`: it opens in your browser. Use Chrome or Edge
+2. Double-click `knobix-configurator-v1.4.1.html`: it opens in your browser. Use Chrome or Edge
    (on a Mac, right-click > Open With > Google Chrome if Safari opens it).
 3. Click **Connect Knobix**, then **Allow** when Chrome asks to use MIDI devices.
 4. If Chrome shows no prompt or refuses: open `chrome://settings/content/midiDevices`

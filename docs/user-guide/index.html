@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knobix user guide v1.4</title>
+<title>Knobix user guide v1.4.1</title>
 <meta name="claude:search" content="User guide for Knobix, a 16-key, 3-knob macropad reflashed as a USB MIDI controller for an External Device. Each feature (key actions, FX keys, knobs, pages, mutes, FX group, the web configurator, saved setups, flashing, MIDI check) is explained with drawn keyboard views showing the real LED colours, plus full CC tables. Dark hardware-manual look, like a product quick-start guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ h3{font-weight:500}
  <div>
   <h1>Knobix user guide</h1>
   <p class="lead">Knobix is a KiiBOOM Cybrix 16 (16 keys, 3 knobs) running custom QMK firmware. Plugged into an External Device over USB (built for an MPC Live 2), it becomes a MIDI controller. Every key, knob and colour is set with the Knobix configurator in Chrome, and kept in the keyboard.</p>
-  <p class="mut">Firmware and configurator v1.4. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.4</b>.</p>
+  <p class="mut">Firmware 1.4, configurator v1.4.1. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.4</b>.</p>
   <ul class="zones">
    <li><span class="sw" style="background:var(--R);color:var(--R)"></span><span><b>FX keys.</b> Red off, blue selected, green on. Factory: the top row.</span></li>
    <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 to 4: 1 to 5 pages.</b> 12 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
@@ -209,7 +209,7 @@ h3{font-weight:500}
 <section class="band alt" id="config">
 <div class="in">
  <h2>Set everything with the Knobix configurator</h2>
- <p>Open the configurator online at <a href="https://knobix.io/#configurator">knobix.io</a>, or offline with <code>knobix-configurator-v1.4.html</code> (in the <code>configurator</code> folder of the release), in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
+ <p>Open the configurator online at <a href="https://knobix.io/#configurator">knobix.io</a>, or offline with <code>knobix-configurator-v1.4.1.html</code> (in the <code>configurator</code> folder of the release), in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
  <ol class="flash">
   <li>Click <b>Connect Knobix</b>, then <b>Allow</b> when Chrome asks to use MIDI devices. If nothing appears, allow it in <code>chrome://settings/content/midiDevices</code> and reload.</li>
   <li>The header shows the keyboard's name and "firmware 1.4". If several Knobix are plugged in, pick one by its name.</li>
@@ -287,14 +287,14 @@ h3{font-weight:500}
 <div class="in two">
  <div>
   <h2>Flashing the firmware on an Apple Silicon Mac</h2>
-  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.4.bin</code> from <code>knobix-v1.4.zip</code>. Homebrew is not needed. Flashing should keep the setup stored in the keyboard (a v1.3 setup is converted: its bottom row goes to every page). If the keyboard starts with the factory setup instead, load your backup: keep one first.</p>
+  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.4.1.bin</code> from <code>knobix-v1.4.1.zip</code>. Homebrew is not needed. Flashing should keep the setup stored in the keyboard (a v1.3 setup is converted: its bottom row goes to every page). If the keyboard starts with the factory setup instead, load your backup: keep one first.</p>
   <ol class="flash">
    <li>Install Rosetta once, in Terminal (without it QMK Toolbox fails with “Bad CPU type”):</li>
   </ol>
   <pre><code>softwareupdate --install-rosetta --agree-to-license</code></pre>
   <ol class="flash" start="2">
    <li>Open QMK Toolbox. Leave the MCU menu as it is: it is not used here.</li>
-   <li>Click Open and choose <code>knobix_v1.4.bin</code>.</li>
+   <li>Click Open and choose <code>knobix_v1.4.1.bin</code>.</li>
    <li>Unplug the keyboard.</li>
    <li>Hold the top-left key and plug the cable back into the Mac. Release after 1 to 2 s.</li>
    <li>Wait for the yellow line “STM32Duino / LeafLabs SmartBoot device connected … (1EAF:0003)”.</li>
@@ -302,7 +302,7 @@ h3{font-weight:500}
    <li>“Download done” followed by <code>LIBUSB_ERROR_IO</code> is normal: the keyboard restarts by itself.</li>
    <li>Check: four red keys on top, twelve dim white keys.</li>
   </ol>
-  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.4.bin</code>.</p>
+  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.4.1.bin</code>.</p>
  </div>
  <div class="step"><div class="kb" data-k="boot"></div><b>Bootloader</b><span>Hold the top-left key while plugging in. The key lights usually stay dark while the keyboard waits to be flashed.</span></div>
 </div>
@@ -349,7 +349,7 @@ h3{font-weight:500}
    <tr><td>Knobix does not appear in MIDI Studio</td><td>Replug the cable. If the LEDs stay dark, the keyboard is in bootloader mode: flash it again.</td></tr>
    <tr><td>Back to a normal keyboard</td><td>The factory firmware cannot be saved. Flash <code>kiiboom_cybrix16_via.bin</code> from the UkeHa/cybrix16-via project the same way.</td></tr>
   </tbody></table></div>
- <p class="mut">Knobix v1.4, GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.4.zip</code>.</p>
+ <p class="mut">Knobix v1.4.1 (firmware 1.4), GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.4.1.zip</code>.</p>
 </div>
 </section>
 

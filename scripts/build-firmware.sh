@@ -8,10 +8,11 @@ QMK="${1:?qmk_firmware dir}"; OUT="${2:?output dir}"
 QMK_COMMIT="$(cat "$ROOT/scripts/QMK_COMMIT")"
 VERSION="$(cat "$ROOT/VERSION")"
 
-# The version in VERSION must match the one the firmware reports (FW_MAJOR.FW_MINOR in keymap.c).
+# The major.minor of VERSION must match the one the firmware reports (FW_MAJOR.FW_MINOR in keymap.c);
+# a patch release (1.4.1) ships the same firmware with fixed docs or site.
 KM="$ROOT/keyboards/kiiboom/cybrix16/keymaps/mpc_fx/keymap.c"
 FW="$(sed -n 's/^#define FW_MAJOR \([0-9]*\).*/\1/p' "$KM").$(sed -n 's/^#define FW_MINOR \([0-9]*\).*/\1/p' "$KM")"
-if [ "$FW" != "$VERSION" ]; then
+if [ "$FW" != "$(echo "$VERSION" | cut -d. -f1,2)" ]; then
   echo "::error::VERSION says $VERSION but keymap.c says $FW (FW_MAJOR.FW_MINOR)"; exit 1
 fi
 

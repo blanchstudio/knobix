@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 V="$(cat "$ROOT/VERSION")"; BIN="${1:?firmware dir}/knobix_v$V.bin"; OUT="${2:?output dir}"
 [ -f "$BIN" ] || { echo "::error::$BIN not found"; exit 1; }
-FACTORY="$ROOT/configurator/saved configuration/Knobix Factory v$V.json"
+FACTORY="$ROOT/configurator/saved configuration/Knobix Factory v$(echo "$V" | cut -d. -f1,2).json"
 [ -f "$FACTORY" ] || { echo "::error::missing $FACTORY"; exit 1; }
 
 rm -rf "$OUT"; mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"; T="$(mktemp -d)"; P="$T/knobix-v$V"

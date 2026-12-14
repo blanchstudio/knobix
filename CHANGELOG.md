@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.1
+
+- Same firmware as v1.4 (`knobix_v1.4.1.bin` reports firmware 1.4; settings are kept).
+- User guide brought up to date with v1.4: pages on rows 2 to 4, bottom row CC 28-31 on every page in the drawings,
+  Toggle naming, Idle / Active LEDs, Reconnect, online configurator link.
+- Website and README text fixes.
+
 ## v1.4
 
 - The bottom row now belongs to the pages: rows 2 to 4 hold 12 keys per page. Factory: the bottom row is CC 28-31 on every page.
