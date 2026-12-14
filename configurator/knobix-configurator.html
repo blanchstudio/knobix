@@ -301,6 +301,13 @@ function onPorts(){
     clearTimeout(S.autoT);S.autoT=setTimeout(()=>{if(!S.online&&!S.busy&&S.wasLinked)connect(true);},1500);
   }
 }
+/* Reconnect button, shown in the editor while no keyboard is linked */
+async function reconnect(){
+  if(S.connecting||S.busy)return;
+  S.wasLinked=true;
+  await connect(true);
+  if(!S.online&&S.screen!=='connect'){toast(S.error||'Knobix not found. Plug it in, then try again.');S.error='';render();}
+}
 function lost(){
   S.online=false;S.inp=S.out=null;S.fw='';waiters=[];pushing=false;
   toast('Knobix was unplugged. Plug it back in: it reconnects by itself.');render();
@@ -512,7 +519,7 @@ function draw(){
   if(on){
     $('status').innerHTML=S.online
       ?`<span class="dot" style="background:#2bd65a"></span><span><b style="color:var(--ink)">${esc(S.model.name)}</b> · firmware ${esc(S.fw)}${SIM.on?' (simulated)':''}</span><button class="btn" style="min-height:40px" data-act="rename">Rename</button><button class="btn" style="min-height:40px" data-act="disconnect">Disconnect</button>`
-      :`<span class="dot" style="background:#ff2d2d"></span><span><b style="color:var(--ink)">No keyboard</b></span>`+(S.demo?`<button class="btn" style="min-height:40px" data-act="disconnect">Connect a keyboard</button>`:`<button class="btn" style="min-height:40px;opacity:.45;cursor:default" disabled>Disconnect</button>`);
+      :`<span class="dot" style="background:#ff2d2d"></span><span><b style="color:var(--ink)">No keyboard</b></span>`+(S.demo?`<button class="btn" style="min-height:40px" data-act="disconnect">Connect a keyboard</button>`:(S.busy||S.connecting?`<button class="btn" style="min-height:40px;opacity:.6;cursor:default" disabled>Connecting…</button>`:`<button class="btn pri" style="min-height:40px" data-act="reconnect">Reconnect</button>`)+`<button class="btn" style="min-height:40px" data-act="disconnect">Disconnect</button>`);
     const d=dirty();$('save').disabled=!d||!!S.busy||!S.online;$('save').textContent=S.busy||(!S.online?'Save to Knobix':d?'Save to Knobix •':'Saved');
   }
   $('app').innerHTML=S.screen==='connect'?vConnect():S.screen==='edit'?vEdit():vBackup();
@@ -527,6 +534,7 @@ function act(a,v,el){
   const m=S.model;
   switch(a){
     case 'connect':return connect();
+    case 'reconnect':return reconnect();
     case 'demo':return demo();
     case 'sim':return startSim();
     case 'simunplug':case 'simplug':case 'simsecond':return simAct(a);
@@ -548,11 +556,12 @@ function act(a,v,el){
     case 'knob':{const {s}=curKey();return edit(x=>{x.keys[s].knobs[+v]=clamp(el.value);});}
     case 'ingroup':{const {s}=curKey();return edit(x=>{x.keys[s].group=el.checked;});}
     case 'grp':return edit(x=>{x.keys[+v].group=el.checked;});
-    case 'pagecol':return edit(x=>{x.pageColor[S.page]=+v;});
-    case 'own':{const {s}=curKey();return edit(x=>{x.keys[s].own=+v;});}
-    case 'activecol':return edit(x=>{x.active=+v;});
-    case 'muteoff':return edit(x=>{x.muteOff=+v;});
-    case 'muteon':return edit(x=>{x.muteOn=+v;});
+    case 'pagecol':S.view='idle';return edit(x=>{x.pageColor[S.page]=+v;});
+    case 'own':{S.view='idle';const {s}=curKey();return edit(x=>{x.keys[s].own=+v;});}
+    /* show the LEDs the colour applies to: "on" colours in the Active preview, "off" colours in the Idle one */
+    case 'activecol':S.view='active';return edit(x=>{x.active=+v;});
+    case 'muteoff':S.view='idle';return edit(x=>{x.muteOff=+v;});
+    case 'muteon':S.view='active';return edit(x=>{x.muteOn=+v;});
     case 'push':{
       const n=+S.sel.slice(1),v2=PUSH.indexOf(el.value),g=m.push.indexOf(3),prev=m.push[n];
       if(v2===prev)return;
