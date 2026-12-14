@@ -386,8 +386,8 @@ document.getElementById('specs').innerHTML=specs.map(([n,l])=>`<li><b>${n}</b><s
 
 const feats=[
  {s:{t:'RBGR',m:'WWWWWWWW',b:'WWWW',n:[[0,'P1'],[1,'P2'],[2,'P3']]},c:'FX keys',h:'Three knobs on every effect',p:'Tap an FX key to switch it on and select it, double tap to switch it off. While it is blue, the three knobs send its Param 1, 2 and 3. Red off, blue selected, green on.'},
- {s:{t:'RRRR',m:'VVOVVVOV',b:'WWWW',n:[[1,'next']]},c:'Pages',h:'Forty keys in eight',p:'The middle rows hold 1 to 5 pages, each in its own colour. Push a knob to flip pages; the top and bottom rows stay put.'},
- {s:{t:'RRRR',m:'WWWWWWWW',b:'WOWO',k:[[13,'tap'],[15,'tap']]},c:'Mutes',h:'Mute, toggle, see it lit',p:'One tap sends 127, the next sends 0, and the LED shows the state in the colours you choose.'},
+ {s:{t:'RRRR',m:'VVOVVVOV',b:'VVVV',n:[[1,'next']]},c:'Pages',h:'Sixty keys in twelve',p:'Rows 2 to 4 hold 1 to 5 pages, each in its own colour. Push a knob to flip pages; the top row stays put.'},
+ {s:{t:'RRRR',m:'WWWWWWWW',b:'WOWO',k:[[13,'tap'],[15,'tap']]},c:'Toggles',h:'Mute, toggle, see it lit',p:'One tap sends 127, the next sends 0, and the LED shows the state in the colours you choose, per page or per key.'},
  {s:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},c:'FX group',h:'Several effects, one knob',p:'Push the group knob to switch the ticked FX on or off together, and turn it to move their Param 1 at once.'}];
 document.getElementById('feats').innerHTML=feats.map((f,i)=>`<div class="feat${i%2?' flip':''}"><div class="pic">${draw(f.s)}</div><div class="txt"><p class="cap">${f.c}</p><h2>${f.h}</h2><p>${f.p}</p></div></div>`).join('')+'<p class="cap band" style="padding-block:14px 0">Drawings from the user guide, in the real LED colours. To be replaced by photos.</p>';
 
@@ -427,6 +427,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fsClose()});
 addEventListener('hashchange',fsClose);
 }
 </script>
-<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.4 · 7c17fc8</div>
+<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.4 · 7c7715b</div>
 </body>
 </html>
