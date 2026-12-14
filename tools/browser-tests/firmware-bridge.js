@@ -26,7 +26,16 @@ const readline = require('readline');
       const out = { name: 'Knobix', state: 'connected', open: async () => {}, send(arr) {
         if (out.state !== 'connected') return;
         const hex = arr.map(b => b.toString(16).padStart(2, '0')).join(' ');
-        window.__toDev(hex).then(msgs => msgs.forEach(m => inp.onmidimessage && inp.onmidimessage({ data: new Uint8Array(m) })));
+        window.__toDev(hex).then(msgs => msgs.forEach(m => {
+          const give = () => { for (let k = 0; k < (window.__dup || 1); k++) inp.onmidimessage && inp.onmidimessage({ data: new Uint8Array(m) }); };
+          // __slowName: a name reply (16 bytes) that comes too late lands just before the reply to the first settings read
+          if (window.__slowName && m[4] === 0x42 && m[7] === 16) { window.__late = m; return; }
+          if (window.__slowName && window.__late && m[4] === 0x42 && m[5] === 0 && m[6] === 0 && m[7] === 32) {
+            const late = window.__late; window.__late = null; window.__slowName = false;
+            inp.onmidimessage && inp.onmidimessage({ data: new Uint8Array(late) });
+          }
+          give();
+        }));
       } };
       ins.set('i' + g, inp); outs.set('o' + g, out); return { inp, out };
     }
@@ -57,7 +66,8 @@ const readline = require('readline');
   await page.screenshot({ path: 'offline.png' });
   // edit while offline, then replug -> auto reconnect keeps edits
   await page.click('[data-v=k6]'); await page.click('[data-act=type][data-v=fx]');
-  await page.evaluate(() => window.__replug()); await page.waitForTimeout(3500);
+  // after a replug Chrome can deliver each reply twice (old and new port): the configurator must cope
+  await page.evaluate(() => { window.__dup = 2; window.__slowName = true; return window.__replug(); }); await page.waitForTimeout(3500);
   console.log('back:', await page.textContent('#status'), '|', await page.textContent('#save'));
   console.log('dev led k6 (should be red fx):', (await cmd('L')).split(' ')[7]);
   // backup folder
