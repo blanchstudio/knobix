@@ -46,7 +46,7 @@ const readline = require('readline');
     window.__second = () => mk();
     navigator.requestMIDIAccess = async () => access;
     // in-memory folder
-    const files = new Map([['Knobix Factory v1.3.json', '{"knobix":2,"name":"x","settings":null}']]);
+    const files = new Map([['Knobix Factory v1.4.json', '{"knobix":2,"name":"x","settings":null}']]);
     const dir = { name: 'saved configuration', kind: 'directory',
       async *entries() { for (const n of files.keys()) yield [n, { kind: 'file' }]; },
       async getFileHandle(n, o) { if (!files.has(n) && !(o && o.create)) throw new Error('nf'); return { getFile: async () => ({ text: async () => files.get(n) }), createWritable: async () => { let t = ''; return { write: async x => { t += x; }, close: async () => { files.set(n, t); } }; } }; },

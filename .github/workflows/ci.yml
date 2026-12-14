@@ -76,7 +76,11 @@ jobs:
     concurrency: pages
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/build-site.sh _site "DEV · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}"
+      - uses: actions/download-artifact@v4
+        with:
+          name: knobix-v${{ needs.build.outputs.version }}-${{ needs.build.outputs.short }}
+          path: dist
+      - run: scripts/build-site.sh _site "DEV · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}" dist
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -101,7 +105,7 @@ jobs:
         with:
           name: knobix-v${{ needs.build.outputs.version }}-${{ needs.build.outputs.short }}
           path: dist
-      - run: scripts/build-site.sh _site "TEST · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}"
+      - run: scripts/build-site.sh _site "TEST · v${{ needs.build.outputs.version }} · ${{ needs.build.outputs.short }}" dist
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -158,7 +162,7 @@ jobs:
           { echo; echo "### Files"; echo '```'; cat dist/SHA256SUMS.txt; echo '```';
             echo "Configurator online: https://knobix.io/#configurator"; } >> notes.md
           gh release create "$TAG" dist/* --title "Knobix v$V" --notes-file notes.md --target "$GITHUB_SHA" --latest
-      - run: scripts/build-site.sh _site
+      - run: scripts/build-site.sh _site "" dist
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

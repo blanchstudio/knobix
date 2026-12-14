@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.4
+
+- Each Mute key of rows 2-3 can have its own "on" colour ("This key when on"); "Every page key when on" stays the default.
+- Configurator: **Reconnect** button while no keyboard is linked; reconnection no longer stops on "Read refused at 0"
+  (each reply is matched to its request); colour edits switch the LED preview to Idle or Active.
+- v1.3 settings are kept when flashing v1.4 (converted at power-up). The configurator still works with firmware 1.3.
+- Factory setup "Knobix Factory v1.4" (same layout as v1.3).
+
 ## v1.3
 Released 2026-12-13.
 

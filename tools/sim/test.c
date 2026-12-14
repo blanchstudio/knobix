@@ -43,6 +43,13 @@ int main(){
   /* reboot reads eeprom */
   memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); assert(cfg.page_count==3 && is_fx(8));
   sx(0x01,0,0); dump("hello after reboot"); uint8_t rd2[3]={0,0,16}; sx(0x02,rd2,3); dump("read after reboot");
-  ee[1]=1; memset(ee+304,0xFF,16); memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); printf("migrated layout=%d name=%.16s pc=%d\n",cfg.layout,cfg.name,cfg.page_count); assert(cfg.layout==2&&cfg.page_count==3);
+  /* v1.4: page key "on" colour of its own (knob[0]), OWN_NONE = the shared active colour */
+  press(5); rgb_matrix_indicators_user(); printf("p1k2 on, shared active: %d,%d,%d\n",ledc[5][0],ledc[5][1],ledc[5][2]); assert(ledc[5][0]==160&&ledc[5][1]==56);
+  { uint8_t w[4]={(16+9*6+2)&0x7F,(16+9*6+2)>>7,1,4}; sx(0x03,w,4); sx(0x04,0,0); assert(out[outn-2]==0); }
+  rgb_matrix_indicators_user(); printf("p1k2 on, own active cyan: %d,%d,%d\n",ledc[5][0],ledc[5][1],ledc[5][2]); assert(ledc[5][0]==0&&ledc[5][2]==160);
+  { uint8_t w[4]={(16+10*6+2)&0x7F,(16+10*6+2)>>7,1,10}; sx(0x03,w,4); sx(0x04,0,0); dump("bad own active colour"); assert(out[outn-2]==1); }
+  /* v1.3 settings (layout 2, knob[0] of mute keys = 0) keep the shared active colour */
+  sx(0x05,0,0); ee[1]=2; ee[16+9*6+2]=0; memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); printf("migrated 2->3 layout=%d k9 on=%d pc=%d\n",cfg.layout,cfg.key[9].knob[0],cfg.page_count); assert(cfg.layout==3&&cfg.key[9].knob[0]==OWN_NONE&&cfg.key[8].knob[0]==40&&cfg.page_count==3);
+  ee[1]=1; memset(ee+304,0xFF,16); memset(&cfg,0,sizeof cfg); keyboard_post_init_user(); printf("migrated layout=%d name=%.16s pc=%d\n",cfg.layout,cfg.name,cfg.page_count); assert(cfg.layout==3&&cfg.page_count==3);
   printf("ALL OK\n");
 }

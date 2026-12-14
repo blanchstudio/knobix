@@ -1,15 +1,15 @@
-# Knobix v1.3: firmware + web configurator
+# Knobix v1.4: firmware + web configurator
 
-Firmware v1.3 keeps its settings (actions, CC numbers, colours, pages, knob pushes, FX group)
-in the keyboard's memory. `knobix-configurator-v1.3.html` edits them over USB MIDI (SysEx), in Chrome or Edge.
+Firmware v1.4 keeps its settings (actions, CC numbers, colours, pages, knob pushes, FX group)
+in the keyboard's memory. `knobix-configurator-v1.4.html` edits them over USB MIDI (SysEx), in Chrome or Edge.
 
-## 1. Flash firmware v1.3 (once)
-Same steps as before with QMK Toolbox: open `firmware/knobix_v1.3.bin`, unplug, hold the top-left key
+## 1. Flash firmware v1.4 (once)
+Same steps as before with QMK Toolbox: open `firmware/knobix_v1.4.bin`, unplug, hold the top-left key
 while plugging in, click Flash. After flashing, Knobix starts with the factory layout of v1.2.
 
 ## 2. Open the configurator
 1. Plug Knobix into the computer (not the MPC).
-2. Double-click `knobix-configurator-v1.3.html`: it opens in your browser. Use Chrome or Edge
+2. Double-click `knobix-configurator-v1.4.html`: it opens in your browser. Use Chrome or Edge
    (on a Mac, right-click > Open With > Google Chrome if Safari opens it).
 3. Click **Connect Knobix**, then **Allow** when Chrome asks to use MIDI devices.
 4. If Chrome shows no prompt or refuses: open `chrome://settings/content/midiDevices`
@@ -17,7 +17,7 @@ while plugging in, click Flash. After flashing, Knobix starts with the factory l
 
 ## 3. Saved setups
 Setups are kept as .json files in the `saved configuration` folder next to the configurator.
-`Knobix Factory v1.3.json` is the factory setup. The first time, in Backup & restore, click
+`Knobix Factory v1.4.json` is the factory setup. The first time, in Backup & restore, click
 **Choose the folder** and pick `saved configuration` (or the `configurator` folder itself):
 Chrome remembers it. Name a setup, click **Save in "saved configuration"**; click **Load** to bring one back.
 
@@ -27,7 +27,7 @@ so several Knobix can be told apart (a list appears when more than one is plugge
 The MPC and the Mac still list every unit as "Knobix" (USB name).
 
 ## 5. Test checklist
-- Header shows "Knobix · firmware 1.3".
+- Header shows "Knobix · firmware 1.4".
 - Click a key: change its CC, its colours or switch it to FX. The real keyboard LEDs change at once.
 - Press a key or turn a knob on Knobix: the configurator selects that control.
 - Add a page (up to 5) / delete one; push the small knobs on Knobix to check paging.

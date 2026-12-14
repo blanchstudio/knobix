@@ -43,11 +43,11 @@ works with any USB MIDI host). Settings live in the keyboard and are edited from
 - Rows 2-3 hold **1 to 5 pages**; rows 1 and 4 are the same on every page.
 - Each knob push: previous page, next page, **FX group on/off** (exactly one knob), or nothing.
   The group turns the ticked FX on/off together; while on, turning that knob moves their Param 1.
-- Colours: page colour, per-key colour, active colour, mute colours (10-colour palette).
+- Colours: page colour, per-key off and on colours (rows 2-3), shared on colour, mute colours (10-colour palette).
 - **Keyboard name** (16 characters) stored in the keyboard, shown by the configurator to tell units apart.
   The USB/MIDI name stays "Knobix".
 - MIDI channel 1. At power-up every FX on/off CC is sent as 0 after 1.5 s.
-- Factory setup = **Knobix Factory v1.3** (same layout as v1.2: FX on the top row CC 102-117,
+- Factory setup = **Knobix Factory v1.4** (same layout as v1.2: FX on the top row CC 102-117,
   pages CC 20-27 / 70-77 / 78-83,118,119 / 85-92 / 3,9,14-19, mutes CC 28-31, group on the big knob).
 
 ## Configurator
@@ -59,9 +59,9 @@ Backup & restore: named setups saved as .json in `saved configuration` (Chrome a
 
 ## Flash (Apple Silicon Mac)
 
-QMK Toolbox + Rosetta 2 (`softwareupdate --install-rosetta --agree-to-license`). Open `knobix_v1.3.bin`,
+QMK Toolbox + Rosetta 2 (`softwareupdate --install-rosetta --agree-to-license`). Open `knobix_vX.Y.bin`,
 unplug, hold the top-left key while plugging in, wait for "STM32Duino ... (1EAF:0003)", click Flash.
-`LIBUSB_ERROR_IO` after "Download done" is normal. Linux: `dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.3.bin`.
+`LIBUSB_ERROR_IO` after "Download done" is normal. Linux: `dfu-util -d 1EAF:0003 -a 2 -R -D knobix_vX.Y.bin`.
 Flashing resets the stored settings to the factory setup.
 
 ## Build
@@ -95,9 +95,11 @@ If the release for `VERSION` already exists, a push to `prod` only updates the w
 Settings: 320 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
 `eeconfig_*_user_datablock` (wear-levelled flash, version tag 0x4B13). Layout 2:
 header 16 bytes (magic 0x4B, layout, channel, page count, 5 page colours, active colour, mute off/on,
-3 knob push actions, reserved), 48 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own colour or 127),
+3 knob push actions, reserved), 48 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own colour or 127;
+for a Mute key, layout 3 uses the Param 1 byte as its own "on" colour, 127 = shared),
 name 16 bytes. Key slots: 0-3 top row, 4-7 bottom row, 8 + page*8 + key for rows 2-3.
-Layout 1 (early v1.3 tests without a name) is converted at power-up.
+Layouts 1 (early v1.3 tests without a name) and 2 (v1.3) are converted at power-up, keeping the settings.
+The configurator also works with firmware 1.3 (layout 2), without per-key "on" colours.
 
 SysEx `F0 7D 4B 58 <cmd> ... F7` (7D = non-commercial ID), max 32 data bytes per message:
 

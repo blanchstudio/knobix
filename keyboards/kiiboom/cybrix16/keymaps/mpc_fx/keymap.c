@@ -1,11 +1,11 @@
-/* Knobix v1.3 : Cybrix 16 -> controleur MIDI pour MPC Live 2, configurable par le Web
+/* Knobix v1.4 : Cybrix 16 -> controleur MIDI pour MPC Live 2, configurable par le Web
  *
  * Toutes les touches ont une action reglable : Mute (toggle 127/0) ou FX.
  *   FX : rouge = OFF, bleu = ON + selectionne, vert = ON non selectionne (couleurs fixes)
  *        appui simple : OFF -> ON + selection ; vert -> selection ; bleu -> rien
  *        double appui (< DOUBLE_TAP_MS) sur un FX deja ON -> OFF
  *        les 3 encodeurs envoient les 3 CC du FX bleu (valeurs absolues 0..127)
- *   Mute : couleur au repos / active reglable
+ *   Mute : couleur au repos / active reglable (rangees 2-3 : couleur active propre a chaque touche, v1.4)
  * Rangees 2..3 : 1 a 5 pages ; rangees 1 et 4 : identiques sur toutes les pages.
  * Clic de chaque encodeur : rien, page precedente, page suivante ou groupe FX on/off.
  *   Groupe : les FX coches s'allument / s'eteignent ensemble ; tant que le groupe est
@@ -31,9 +31,9 @@
 #include "eeconfig.h"
 
 #define FW_MAJOR 1
-#define FW_MINOR 3
+#define FW_MINOR 4
 #define CFG_MAGIC 0x4B
-#define CFG_LAYOUT 2 /* 1 = sans nom (premiers essais v1.3), converti au demarrage */
+#define CFG_LAYOUT 3 /* 1 = sans nom (premiers essais v1.3), 2 = v1.3 ; convertis au demarrage */
 #define NAME_LEN 16
 
 #define MAX_PAGES 5
@@ -65,7 +65,7 @@ static const uint8_t palette[NUM_COLORS][3] = {
 typedef struct __attribute__((packed)) {
     uint8_t flags; /* F_FX, F_GROUP */
     uint8_t cc;    /* Mute : CC du toggle ; FX : CC ON/OFF */
-    uint8_t knob[NUM_KNOBS];
+    uint8_t knob[NUM_KNOBS]; /* FX : CC des 3 parametres ; Mute (layout 3) : knob[0] = couleur active propre, OWN_NONE = commune */
     uint8_t own;   /* couleur propre au repos (touches de page en Mute), OWN_NONE = celle de la page */
 } key_cfg_t;
 
@@ -130,7 +130,8 @@ static void knobix_defaults(knobix_cfg_t *c) {
     c->push[2]      = PUSH_GROUP;
     memcpy(c->name, "Knobix", 6);
     for (uint8_t i = 0; i < NUM_SLOTS; i++) {
-        c->key[i].own = OWN_NONE;
+        c->key[i].own     = OWN_NONE;
+        c->key[i].knob[0] = OWN_NONE; /* couleur active commune (remplace pour les FX ci-dessous) */
     }
     for (uint8_t i = 0; i < 4; i++) {
         c->key[i].flags = F_FX | (i < 3 ? F_GROUP : 0);
@@ -164,6 +165,7 @@ static bool cfg_valid(const knobix_cfg_t *c) {
         for (uint8_t n = 0; n < NUM_KNOBS; n++) {
             if (k->knob[n] > 127) return false;
         }
+        if (!(k->flags & F_FX) && k->knob[0] >= NUM_COLORS && k->knob[0] != OWN_NONE) return false;
     }
     if (c->name[0] < 32 || c->name[0] > 126) return false;
     for (uint8_t i = 1; i < NAME_LEN; i++) {
@@ -489,9 +491,16 @@ void keyboard_post_init_user(void) {
         eeconfig_read_user_datablock(&cfg, 0, sizeof(cfg));
         if (cfg.magic == CFG_MAGIC && cfg.layout == 1) {
             /* reglages enregistres avant l'ajout du nom : on les garde */
-            cfg.layout = CFG_LAYOUT;
+            cfg.layout = 2;
             memset(cfg.name, 0, NAME_LEN);
             memcpy(cfg.name, "Knobix", 6);
+        }
+        if (cfg.magic == CFG_MAGIC && cfg.layout == 2) {
+            /* reglages v1.3 : les touches Mute gardent la couleur active commune */
+            cfg.layout = CFG_LAYOUT;
+            for (uint8_t i = 0; i < NUM_SLOTS; i++) {
+                if (!(cfg.key[i].flags & F_FX)) cfg.key[i].knob[0] = OWN_NONE;
+            }
         }
     }
     if (!cfg_valid(&cfg)) {
@@ -564,7 +573,8 @@ bool rgb_matrix_indicators_user(void) {
         } else if (s < 8) {
             set_key_palette(row, col, on[s] ? cfg.mute_on : cfg.mute_off);
         } else if (on[s]) {
-            set_key_palette(row, col, cfg.active_color);
+            uint8_t act = cfg.key[s].knob[0];
+            set_key_palette(row, col, act != OWN_NONE ? act : cfg.active_color);
         } else {
             uint8_t own = cfg.key[s].own;
             set_key_palette(row, col, own != OWN_NONE ? own : cfg.page_color[page]);

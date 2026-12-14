@@ -170,7 +170,7 @@ body.g footer{display:none}body.g{overflow:hidden}
     <p class="tag">Open-source MIDI firmware for the Cybrix 16 macropad</p>
     <p class="sub">Flash it once. Set every key, knob and colour from your browser.</p>
     </div>
-    <div class="row"><a class="btn" href="#releases">Download v1.3</a><a class="btn dark" href="#source">View the source</a></div>
+    <div class="row"><a class="btn" href="#releases">Download v{{VERSION}}</a><a class="btn dark" href="#source">View the source</a></div>
    </div>
    <div class="dev" id="heroKb" role="img" aria-label="Knobix keyboard with lit keys"></div>
    <div class="ro" aria-label="What the keyboard is sending">
@@ -252,7 +252,7 @@ body.g footer{display:none}body.g{overflow:hidden}
 <!-- ================= DOWNLOADS ================= -->
 <section class="view" id="v-releases">
  <div class="band"><div class="in">
-  <p class="cap">Release v1.3 · 13 Dec 2026 · <a href="https://github.com/blanchstudio/knobix/releases" target="_blank" rel="noopener">All releases on GitHub</a></p>
+  <p class="cap">Release v{{VERSION}} · {{DATE}} · <a href="https://github.com/blanchstudio/knobix/releases" target="_blank" rel="noopener">All releases on GitHub</a></p>
   <h1>Downloads</h1>
   <p>Free. Flashing replaces the keyboard's original firmware, which can't be backed up first, and resets Knobix to its factory setup.</p>
   <div class="files" id="files"></div>
@@ -261,11 +261,11 @@ body.g footer{display:none}body.g{overflow:hidden}
     <h2>Flash it</h2>
     <ol class="flash">
      <li>Install QMK Toolbox. On an Apple Silicon Mac, install Rosetta 2 first:<pre>softwareupdate --install-rosetta --agree-to-license</pre></li>
-     <li>Open <code>knobix_v1.3.bin</code> in QMK Toolbox.</li>
+     <li>Open <code>knobix_v{{VERSION}}.bin</code> in QMK Toolbox.</li>
      <li>Unplug the keyboard, hold the top-left key and plug it back in.</li>
      <li>Wait for <code>STM32Duino … (1EAF:0003)</code>, then click Flash. <code>LIBUSB_ERROR_IO</code> after “Download done” is normal.</li>
     </ol>
-    <p>On Linux:</p><pre>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.3.bin</pre>
+    <p>On Linux:</p><pre>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v{{VERSION}}.bin</pre>
    </div>
    <div>
     <h2>Version history</h2>
@@ -391,12 +391,13 @@ const feats=[
 document.getElementById('feats').innerHTML=feats.map((f,i)=>`<div class="feat${i%2?' flip':''}"><div class="pic">${draw(f.s)}</div><div class="txt"><p class="cap">${f.c}</p><h2>${f.h}</h2><p>${f.p}</p></div></div>`).join('')+'<p class="cap band" style="padding-block:14px 0">Drawings from the user guide, in the real LED colours. To be replaced by photos.</p>';
 
 const files=[
- {n:'knobix_v1.3.bin',d:'Firmware · 44 868 bytes',sha:'2cfa3ccc0dab4315a0a56257bd73086d9aa21b664474700bfbc73e17d3f5bd41',b:'Firmware'},
- {n:'knobix-configurator-v1.3.html',d:'Configurator for offline use · Chrome, Edge, Brave',b:'Configurator'},
- {n:'Knobix Factory v1.3.json',a:'knobix-factory-v1.3.json',d:'Factory setup, to restore from the configurator',b:'Setup'},
- {n:'knobix-v1.3.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 102 KB',b:'Full release'}];
-document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v1.3/${f.a||f.n}">${f.b}</a></div>`).join('');
+ {n:'knobix_v{{VERSION}}.bin',d:'Firmware · {{BIN_SIZE}} bytes',sha:'{{BIN_SHA}}',b:'Firmware'},
+ {n:'knobix-configurator-v{{VERSION}}.html',d:'Configurator for offline use · Chrome, Edge, Brave',b:'Configurator'},
+ {n:'Knobix Factory v{{VERSION}}.json',a:'knobix-factory-v{{VERSION}}.json',d:'Factory setup, to restore from the configurator',b:'Setup'},
+ {n:'knobix-v{{VERSION}}.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · {{ZIP_KB}} KB',b:'Full release'}];
+document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v{{VERSION}}/${f.a||f.n}">${f.b}</a></div>`).join('');
 const hist=[
+ ['v1.4','Own "on" colour for each key of rows 2 and 3, Reconnect button in the configurator'],
  ['v1.3','Settings stored in the keyboard, web configurator, any key Mute or FX, 1 to 5 pages, keyboard name'],
  ['v1.2','Big knob push = FX group on/off, turning it moves the group together'],
  ['v1.1','5 pages on rows 2 and 3, knob push to change page, all on channel 1'],
