@@ -88,6 +88,7 @@ Day-to-day work goes to `dev`. When a version is ready to try, `dev` is merged i
 To publish, bump `VERSION` (it must match `FW_MAJOR.FW_MINOR` in `keymap.c`), add a `## vX.Y` section to
 `CHANGELOG.md`, merge into `main`, then push `main` to `prod`. The production job waits for the owner's approval
 in GitHub Actions, then tags `vX.Y`, publishes the Release and updates the site. Pushing a tag `vX.Y` by hand does the same.
+If the release for `VERSION` already exists, a push to `prod` only updates the website.
 
 ## Settings block and SysEx protocol
 
