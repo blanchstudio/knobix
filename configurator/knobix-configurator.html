@@ -423,14 +423,12 @@ function vInspector(){
         <label class="check"><input type="checkbox" data-act="ingroup" ${k.group?'checked':''}><span>${groupLabel(m)}</span></label>`;
     }else if(pageKey){
       /* the colours shown follow the LED preview: Idle = off colours, Active = on colours */
-      h+=colourTabs();
       h+=S.view==='idle'
         ?`<div><b>Page colour</b> <span class="small">all keys of page ${S.page+1} when off</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
         <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>`
-        :`<div><b>Every page key when on</b> <span class="small">all pages, unless a key has its own</span>${swatches(m.active,'activecol')}</div>
-        <div><b>This key when on</b> <span class="small">overrides the colour of every page key</span>${swatches(k.knobs[0],'onown',true,'All','Same as every page key')}</div>`;
+        :`<div><b>Page colour</b> <span class="small">all keys of every page when on</span>${swatches(m.active,'activecol')}</div>
+        <div><b>This key when on</b> <span class="small">overrides the page colour</span>${swatches(k.knobs[0],'onown',true)}</div>`;
     }else{
-      h+=colourTabs();
       h+=S.view==='idle'
         ?`<div><b>Top row when off</b> <span class="small">every Toggle key of the top row</span>${swatches(m.muteOff,'muteoff')}</div>`
         :`<div><b>Top row when on</b> <span class="small">every Toggle key of the top row</span>${swatches(m.muteOn,'muteon')}</div>`;
