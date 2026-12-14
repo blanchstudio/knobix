@@ -380,7 +380,7 @@ function hero(i){
 let hi=0;hero(0);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{hi=(hi+1)%heroStates.length;hero(hi)},2200);
 
-const specs=[['16','RGB keys, any colour'],['3','push knobs'],['5','pages of 12 keys'],['3','parameters per FX key'],['10','LED colours'],['0','drivers: USB MIDI class compliant']];
+const specs=[['16','RGB keys, any colour'],['3','push knobs'],['5','pages of 8 keys'],['3','parameters per FX key'],['10','LED colours'],['0','drivers: USB MIDI class compliant']];
 document.getElementById('specs').innerHTML=specs.map(([n,l])=>`<li><b>${n}</b><span>${l}</span></li>`).join('');
 
 const feats=[

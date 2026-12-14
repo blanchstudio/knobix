@@ -7,7 +7,7 @@
 #pragma once
 
 /* Reglages sauvegardes dans l'EEPROM emulee (wear leveling, 1 Ko logique) */
-#define EECONFIG_USER_DATA_SIZE 420
+#define EECONFIG_USER_DATA_SIZE 416
 #define EECONFIG_USER_DATA_VERSION 0x4B13
 
 #define CC_ON 127
