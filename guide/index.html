@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knobix user guide v1.4.1</title>
+<title>Knobix user guide v1.5</title>
 <meta name="claude:search" content="User guide for Knobix, a 16-key, 3-knob macropad reflashed as a USB MIDI controller for an External Device. Each feature (key actions, FX keys, knobs, pages, mutes, FX group, the web configurator, saved setups, flashing, MIDI check) is explained with drawn keyboard views showing the real LED colours, plus full CC tables. Dark hardware-manual look, like a product quick-start guide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -62,12 +62,13 @@ h3{font-weight:500}
  <div>
   <h1>Knobix user guide</h1>
   <p class="lead">Knobix is a KiiBOOM Cybrix 16 (16 keys, 3 knobs) running custom QMK firmware. Plugged into an External Device over USB (built for an MPC Live 2), it becomes a MIDI controller. Every key, knob and colour is set with the Knobix configurator in Chrome, and kept in the keyboard.</p>
-  <p class="mut">Firmware 1.4, configurator v1.4.1. Everything is sent on MIDI channel 1 as Control Change (CC) messages. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.4</b>.</p>
+  <p class="mut">Firmware and configurator v1.5. Toggles, FX and knobs send Control Change (CC) messages on MIDI channel 1; sequences send notes on the channel you choose. The drawings follow the real Cybrix 16 layout; key colours are the real LED colours. Unless noted, they show the factory setup, <b>Knobix Factory v1.5</b>.</p>
   <ul class="zones">
    <li><span class="sw" style="background:var(--R);color:var(--R)"></span><span><b>FX keys.</b> Red off, blue selected, green on. Factory: the top row.</span></li>
    <li><span class="sw" style="background:var(--V);color:var(--V)"></span><span><b>Rows 2 to 4: 1 to 5 pages.</b> 12 keys per page, each page has its own colour. Factory: 5 pages of toggles.</span></li>
    <li><span class="sw" style="background:var(--W);color:var(--W)"></span><span><b>Toggle keys.</b> Factory: the bottom row mutes 4 tracks (CC 28 to 31) on every page, orange when on.</span></li>
    <li><span class="sw" style="background:#cfd2d6;color:#cfd2d6;border-radius:50%"></span><span><b>Knobs.</b> Turn: Param 1, 2, 3 of the blue FX. Push: previous page, next page, FX group or nothing. Factory: small knobs change page, big knob drives the FX group.</span></li>
+   <li><span class="sw" style="background:#fff;color:#fff"></span><span><b>Sequences.</b> A key can start one, and a page can be given to one: 16 keys to draw it, play it and record it.</span></li>
   </ul>
  </div>
  <div class="kb big" data-k="hero"></div>
@@ -75,17 +76,18 @@ h3{font-weight:500}
 </header>
 
 <nav class="scroll" aria-label="Sections">
- <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Toggle</a><a href="#group">FX group</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
+ <a href="#actions">Key actions</a><a href="#fx">FX keys</a><a href="#knobs">Knobs</a><a href="#pages">Pages</a><a href="#mutes">Toggle</a><a href="#group">FX group</a><a href="#seqkey">Sequencer key</a><a href="#steps">Steps</a><a href="#pads">Pads and recording</a><a href="#editor">Sequence editor</a><a href="#startup">Power-up</a><a href="#config">Configurator</a><a href="#backup">Saved setups</a><a href="#ext">External Device setup</a><a href="#cc">Factory CCs</a><a href="#flash">Flashing</a><a href="#check">MIDI check</a><a href="#help">Troubleshooting</a>
 </nav>
 
 <section class="band" id="actions">
 <div class="in two">
  <div>
-  <h2>Every key is either a Toggle or an FX</h2>
-  <p>In the configurator, click a key and choose its <b>Action</b>. Any key, on any row and any page, can take either action.</p>
+  <h2>Every key is a Toggle, an FX or a Sequencer key</h2>
+  <p>In the configurator, click a key and choose its action. Any key, on any row and any page, can take any of them.</p>
   <ul>
    <li><b>Toggle:</b> each tap flips it. On sends its CC = 127, off sends 0. You choose its CC and its colours.</li>
    <li><b>FX:</b> switches an effect on and off with its on/off CC, and gives the knobs three CCs of its own, <b>Param 1, 2 and 3</b>. FX colours are fixed: red, blue, green. They cannot be changed.</li>
+   <li><b>Sequencer:</b> starts and stops a sequence kept in the keyboard. See <a href="#seqkey">Sequencer key</a>.</li>
    <li>Changing a key's action resets it: off, not selected, knob values back to 64.</li>
   </ul>
  </div>
@@ -109,7 +111,14 @@ h3{font-weight:500}
   <div class="step"><div class="kb" data-k="fx4"></div><b>Tap a green key</b><span>FX 1 becomes selected again (blue). No MIDI is sent: the effect was already on.</span></div>
   <div class="step"><div class="kb" data-k="fx5"></div><b>Double tap to turn off</b><span>Two quick taps (within 0.3 s) on an effect that was on turn it off (red, CC = 0). If it was the blue one, nothing is selected any more.</span></div>
  </div>
- <p class="mut">Tapping the blue key once does nothing. A double tap on a red key only turns it on: the second tap is ignored.</p>
+ <h3>Hold mode</h3>
+ <p>Each FX key has a <b>Mode</b> in the configurator: <b>On/Off</b>, described above, or <b>Hold</b>.</p>
+ <ul>
+  <li><b>Press the key:</b> the effect turns on at once, green, until you release it.</li>
+  <li><b>After you release it,</b> the key is blue and the effect is off. The knobs still set its parameters, so you can prepare it for the next time.</li>
+  <li>After 30 s without use, blue goes back to red.</li>
+ </ul>
+ <p class="mut">In On/Off mode, tapping the blue key once does nothing. A double tap on a red key only turns it on: the second tap is ignored.</p>
 </div>
 </section>
 
@@ -191,6 +200,86 @@ h3{font-weight:500}
 </div>
 </section>
 
+<section class="band" id="seqkey">
+<div class="in">
+ <h2>A Sequencer key plays a sequence in time with your gear</h2>
+ <p>Knobix keeps up to 16 sequences. Give one to a key, choose its MIDI channel, and the key starts it on the MIDI clock of the External Device (4/4).</p>
+ <div class="steps">
+  <div class="step"><div class="kb" data-k="sq1"></div><b>Tap</b><span>The key blinks red until the next bar. Without a MIDI clock it keeps waiting.</span></div>
+  <div class="step"><div class="kb" data-k="sq2"></div><b>Next bar</b><span>The sequence starts and loops. The key blinks in its own colour.</span></div>
+  <div class="step"><div class="kb" data-k="sq3"></div><b>Tap again</b><span>It stops at the end of the bar. Stop on the External Device ends every sequence.</span></div>
+ </div>
+ <ul>
+  <li><b>Launch</b> settings: start at the next bar, the next beat or now; loop or play once; stop at the end of the bar or now.</li>
+  <li><b>Follow master:</b> the sequence starts by itself each time the device that sends the clock starts, without a tap. A tap still stops it; it comes back at the next start.</li>
+  <li>A tap while the key is waiting cancels the start.</li>
+  <li>A sequence can also send a Bank Select and Program Change when it is started. Some devices do not pass Program Change on to other gear.</li>
+ </ul>
+</div>
+</section>
+
+<section class="band alt" id="steps">
+<div class="in">
+ <h2>A Sequencer page gives 16 keys to one sequence</h2>
+ <p>In the configurator, choose a page, set its <b>Type</b> to Sequencer, then pick its sequence, root, octave, scale, MIDI channel and launch settings. All 16 keys, top row included, belong to the sequence: there is no FX and no Toggle on that page. It opens in <b>Steps</b>: key 1, top left, is step 1.</p>
+ <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+  <div class="step"><div class="kb" data-k="st1"></div><b>Tap a key</b><span>Adds a step, and plays it.</span></div>
+  <div class="step"><div class="kb" data-k="st5"></div><b>Tap a step again</b><span>Mutes it: the key turns grey and the step keeps its notes and settings. Tap once more to bring it back.</span></div>
+  <div class="step"><div class="kb" data-k="st6"></div><b>Hold a step, click a small knob</b><span>Deletes it. Click again before you release the key to get it back.</span></div>
+  <div class="step"><div class="kb" data-k="st2"></div><b>Hold a step and turn</b><span>Left knob: note. Right knob: velocity. Big knob: octave. Big knob pressed and turned: chance. Hold several steps to change them together.</span></div>
+  <div class="step"><div class="kb" data-k="st3"></div><b>Hold the big knob, tap any key</b><span>Starts or stops the sequence. The white key is the step being played.</span></div>
+  <div class="step"><div class="kb" data-k="st4"></div><b>Double click the big knob</b><span>Saves in the keyboard: all keys blink 3 times. Without it, unplugging brings back the last saved version.</span></div>
+ </div>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Knob</th><th>Steps, no key held</th><th>Steps, key held</th><th>Pads</th></tr></thead>
+  <tbody>
+   <tr><td>Top-left small knob</td><td>Bar shown</td><td>Note, in the scale</td><td>Octave</td></tr>
+   <tr><td>Top-right small knob</td><td>Number of bars (1 to 8)</td><td>Velocity (4 levels)</td><td>Velocity (4 levels)</td></tr>
+   <tr><td>Big knob</td><td>Steps per bar (1 to 16)</td><td>Octave</td><td>Root note</td></tr>
+   <tr><td>Big knob, pressed and turned</td><td>Octave of the whole sequence</td><td>Chance</td><td>Octave of the whole sequence</td></tr>
+   <tr><td>Big knob, one click</td><td>Go to Pads</td><td></td><td>Go to Steps</td></tr>
+   <tr><td>Big knob, double click</td><td>Save</td><td></td><td>Save</td></tr>
+   <tr><td>Big knob, held 1 second</td><td>Record</td><td></td><td>Start or end the recording</td></tr>
+   <tr><td>Small knobs, click</td><td>What you set for them: previous and next page in the factory setup</td><td>Delete the steps held; click again before you release them to get them back</td><td>Same as in Steps, no key held</td></tr>
+  </tbody></table></div>
+ <p class="mut">Red flashes on all keys mean that the sequence memory is full. Steps hidden by a shorter length come back when you make it longer again.</p>
+</div>
+</section>
+
+<section class="band" id="pads">
+<div class="in">
+ <h2>Play the keys as pads, and record them</h2>
+ <p>On a Sequencer page, click the big knob once. The keys now play the notes of the scale, with or without a clock.</p>
+ <div class="steps">
+  <div class="step"><div class="kb" data-k="pd1"></div><b>Pads</b><span>The lowest note is at the bottom left; notes rise to the right, then up. The bright keys are the root. Several keys make a chord.</span></div>
+  <div class="step"><div class="kb" data-k="pd2"></div><b>Hold the big knob for 1 second</b><span>The root keys turn red: Knobix records. The sequence starts with the clock if it was stopped.</span></div>
+  <div class="step"><div class="kb" data-k="pd3"></div><b>Play</b><span>Each note goes to the nearest 16th and is added to what is already there. On a muted step, it replaces what was muted.</span></div>
+  <div class="step"><div class="kb" data-k="pd4"></div><b>Hold again to end</b><span>The sequence goes on. Click once to correct it in Steps, double click to save it.</span></div>
+ </div>
+ <ul>
+  <li>Turning the big knob changes the root note of the pads and of the whole sequence together.</li>
+  <li>Pressing and turning it moves everything by an octave, also while the sequence plays. The first click of the knob does nothing, so that a push never does it by accident.</li>
+  <li>The velocity recorded is the one set with the top-right knob: the keys do not feel how hard you play.</li>
+  <li>The length of the notes is not recorded: the sequence has one Gate setting, in the editor.</li>
+ </ul>
+</div>
+</section>
+
+<section class="band alt" id="editor">
+<div class="in">
+ <h2>Edit the same sequence in your browser</h2>
+ <p>The <b>Sequences</b> tab of the configurator shows the sequences kept in Knobix. The editor and the keyboard work on the same sequence: what you change on one shows on the other at once.</p>
+ <ul>
+  <li><b>Grid:</b> click to add notes, drag to paint. <b>Chords</b> allows several notes per step. The lanes below set velocity, slide, octave, chance, condition (1:2 plays every other loop) and mute.</li>
+  <li><b>Bars:</b> 1 to 8, each with its own root, scale and octave. BPM, swing and gate belong to the sequence.</li>
+  <li><b>Play</b> lets you hear it on the computer. With <b>Clock to Knobix</b> on, it also sends Start, the MIDI clock and Stop to the keyboard: start the sequence on Knobix first, it waits for the clock, then click Play. With Follow master, Play is enough.</li>
+  <li><b>On keys and pages:</b> put the sequence on a key, on a page, or on both. They then share one playback.</li>
+  <li><b>Library:</b> a folder of .json sequences on your computer. Send one to Knobix, or replace one that is there.</li>
+  <li>Undo with Ctrl or Cmd + Z. Click <b>Save</b> to keep everything in Knobix.</li>
+ </ul>
+</div>
+</section>
+
 <section class="band" id="startup">
 <div class="in two">
  <div>
@@ -198,7 +287,7 @@ h3{font-weight:500}
   <p>About 1.5 s after the External Device recognises Knobix, the keyboard sends the on/off CC of every FX key = 0 (factory: CC 102 to 105), so the effects match the red keys.</p>
   <ul>
    <li>Your setup (actions, CCs, colours, pages, pushes, name) is kept in the keyboard.</li>
-   <li>The live state is not: all toggles off, page 1, knob values back to 64, group mode off.</li>
+   <li>The live state is not: all toggles off, page 1, knob values back to 64, group mode off, no sequence playing.</li>
    <li>Toggles send nothing at start. If a track was left muted on the External Device, tap its key twice.</li>
   </ul>
  </div>
@@ -209,40 +298,41 @@ h3{font-weight:500}
 <section class="band alt" id="config">
 <div class="in">
  <h2>Set everything with the Knobix configurator</h2>
- <p>Open the configurator online at <a href="https://knobix.io/#configurator">knobix.io</a>, or offline with <code>knobix-configurator-v1.4.1.html</code> (in the <code>configurator</code> folder of the release), in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
+ <p>Open the configurator online at <a href="https://knobix.io/#configurator">knobix.io</a>, or offline with <code>knobix-configurator-v1.5.html</code> (in the <code>configurator</code> folder of the release), in <b>Chrome or Edge</b>, on macOS, Windows, Linux, ChromeOS or Android. Safari and iPhone / iPad do not support it. Plug Knobix into the computer, not the External Device, while you configure it.</p>
  <ol class="flash">
-  <li>Click <b>Connect Knobix</b>, then <b>Allow</b> when Chrome asks to use MIDI devices. If nothing appears, allow it in <code>chrome://settings/content/midiDevices</code> and reload.</li>
-  <li>The header shows the keyboard's name and "firmware 1.4". If several Knobix are plugged in, pick one by its name.</li>
+  <li>Click <b>Connect</b>, then <b>Allow</b> when Chrome asks to use MIDI devices. If nothing appears, allow it in <code>chrome://settings/content/midiDevices</code> and reload.</li>
+  <li>The header shows the keyboard's name and firmware. If several Knobix are plugged in, pick one by its name.</li>
   <li>Click a key or knob on the drawing, or press or turn it on Knobix: its panel opens.</li>
   <li>Change what you need. Every edit shows at once on the real keyboard LEDs.</li>
-  <li>Click <b>Save to Knobix</b>. The keyboard keeps one setup: saving replaces the previous one. Unplugging without saving brings back the last saved setup.</li>
+  <li>Click <b>Save</b>, top right. The keyboard keeps one setup: saving replaces the previous one. Unplugging without saving brings back the last saved setup.</li>
  </ol>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Panel</th><th>What you set</th></tr></thead>
   <tbody>
-   <tr><td>Toggle key</td><td>CC and colours. Rows 2–4: with <b>Idle LEDs</b>, "Page colour" (all keys of the page when off) and "This key when off"; with <b>Active LEDs</b>, "Page colour" (all keys of every page when on) and "This key when on". Row 1: "Top row when off" / "when on" (shared)</td></tr>
-   <tr><td>FX key</td><td>On/off CC, Param 1, 2, 3 CCs, and the "Part of the Param … group" tick. No colours: red, blue, green are fixed</td></tr>
-   <tr><td>Knob</td><td>Push: Previous page, Next page, FX group on/off or Nothing. For the group knob: the FX in the group</td></tr>
-   <tr><td>Page bar</td><td>Page shown, page colour, add a page (up to 5), delete a page</td></tr>
-   <tr><td>Idle LEDs / Active LEDs</td><td>Drawing at rest, or with keys on (the selected FX key blue, every other FX key green). Also chooses which colours a Toggle key's panel shows: off or on</td></tr>
+   <tr><td>Toggle key</td><td>CC and colours when off and on: the page colours, or a colour of its own</td></tr>
+   <tr><td>FX key</td><td>On/off CC, Mode (On/Off or Hold), Param 1, 2, 3 CCs, and "In FX group". No colours: red, blue, green are fixed</td></tr>
+   <tr><td>Sequencer key</td><td>Sequence, MIDI channel, launch settings, colour</td></tr>
+   <tr><td>Knob</td><td>Push: Previous page, Next page, FX group or Nothing. For the group knob: the FX in the group</td></tr>
+   <tr><td>Page</td><td>Type (Controls or Sequencer) and colour. Add a page with + in the page bar (up to 5)</td></tr>
+   <tr><td>Sequencer page</td><td>Sequence, root, octave, scale, MIDI channel, launch settings. The drawing follows what Knobix shows, Steps or Pads</td></tr>
   </tbody></table></div>
  <ul>
-  <li><b>Keyboard name:</b> click <b>Rename</b>, type up to 16 characters, then Save to Knobix. The name is stored in the keyboard, so several Knobix can be told apart. The External Device and the computer still list every unit as "Knobix".</li>
+  <li><b>Keyboard name:</b> open the keyboard menu in the header, click <b>Rename…</b>, type up to 16 characters, then Save. The name is stored in the keyboard, so several Knobix can be told apart. The External Device and the computer still list every unit as "Knobix".</li>
   <li><b>Unplugged:</b> the header shows <b>No keyboard</b> with a red dot. Your edits stay on screen and are sent when you plug Knobix back in; it reconnects by itself, or click <b>Reconnect</b>.</li>
-  <li><b>No keyboard at hand:</b> "Try with a simulated keyboard" runs the configurator without hardware.</li>
+  <li><b>No keyboard at hand:</b> <b>Try without a keyboard</b> runs the configurator without hardware.</li>
  </ul>
 </div>
 </section>
 
 <section class="band" id="backup">
 <div class="in">
- <h2>Keep named setups in "saved configuration"</h2>
- <p>Setups are kept on your computer as .json files in the <code>saved configuration</code> folder next to the configurator. <code>Knobix Factory v1.4.json</code> is already there.</p>
+ <h2>Keep named setups on your computer</h2>
+ <p>A setup file holds everything: keys, pages, colours and sequences. The <b>Setups</b> panel is on the left of Controls.</p>
  <ol class="flash">
-  <li>In <b>Backup &amp; restore</b>, the first time, click <b>Choose the folder</b> and pick <code>saved configuration</code>. Chrome remembers it.</li>
-  <li>Type a name under "Setup name (also the file name)", then click <b>Save the current setup on this computer</b>. The same name replaces the older file.</li>
-  <li>Saved setups are listed: click <b>Load</b> to bring one back, then <b>Save to Knobix</b> to write it to the keyboard.</li>
-  <li><b>Load a file from somewhere else</b> opens any .json setup. <b>Reset to factory</b> brings back Knobix Factory v1.4.</li>
+  <li>Click <b>Open…</b> once and pick a folder, for example <code>saved configuration</code> next to the configurator. Chrome remembers it. Without a folder, setups go to your downloads.</li>
+  <li>Type a name, then click <b>Save setup</b> (or <b>Download setup</b>).</li>
+  <li>Click <b>Load</b> next to a setup to bring it back, then <b>Save</b> to write it to the keyboard.</li>
+  <li><b>Open file…</b> loads any setup file, also those made with v1.3 and v1.4. <b>Factory reset</b> brings back Knobix Factory v1.5.</li>
  </ol>
 </div>
 </section>
@@ -253,6 +343,7 @@ h3{font-weight:500}
  <ol class="flash">
   <li>Plug Knobix into a USB host port of the External Device (MPC Live 2: a USB-A port). It appears as a MIDI input named <b>Knobix</b>. On the MPC, set its port to Control in Menu &gt; MIDI / Sync.</li>
   <li>Use MIDI Learn on the parameter you want to control, then move the matching Knobix control. Learn each FX on/off key, each knob for each FX (make the FX blue first), each toggle (choose the page first) and each mute.</li>
+  <li><b>For sequences,</b> let the device send its MIDI clock to the Knobix port, and route the MIDI channel of the sequence to the instrument it should play. On the MPC: set the Knobix port to Track as well, and use a MIDI track whose input is Knobix on that channel. Keep channel 1 for the controls, and do not leave a track input on all channels: it would receive the FX messages too.</li>
   <li>Keep the learn type on absolute CC: Knobix sends absolute values 0 to 127.</li>
  </ol>
  <p class="note">Tip: knobs only send while an FX is blue, so turn the right effect on before learning its knobs.</p>
@@ -262,7 +353,7 @@ h3{font-weight:500}
 <section class="band" id="cc">
 <div class="in">
  <h2>Factory CCs, channel 1</h2>
- <p>Knobix Factory v1.4. Your own setup may differ: the configurator shows each control's CC.</p>
+ <p>Knobix Factory v1.5. Your own setup may differ: the configurator shows each control's CC.</p>
  <div class="scroll"><table class="stack">
   <thead><tr><th>Control</th><th>CC</th><th>Values</th><th>Light</th></tr></thead>
   <tbody>
@@ -287,14 +378,15 @@ h3{font-weight:500}
 <div class="in two">
  <div>
   <h2>Flashing the firmware on an Apple Silicon Mac</h2>
-  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.4.1.bin</code> from <code>knobix-v1.4.1.zip</code>. Homebrew is not needed. Flashing should keep the setup stored in the keyboard (a v1.3 setup is converted: its bottom row goes to every page). If the keyboard starts with the factory setup instead, load your backup: keep one first.</p>
+  <p>You need <a href="https://github.com/qmk/qmk_toolbox/releases">QMK Toolbox</a>, Rosetta 2 and <code>firmware/knobix_v1.5.bin</code> from <code>knobix-v1.5.zip</code>. Homebrew is not needed.</p>
+  <p class="note"><b>Updating from v1.4.1 or older? Save your setup first.</b> This update resets the keyboard to the factory setup, and the v1.5 configurator cannot read a keyboard that still runs v1.4. Download the <a href="https://github.com/blanchstudio/knobix/releases/download/v1.4.1/knobix-configurator-v1.4.1.html">v1.4.1 configurator</a>, open it in Chrome or Edge, connect Knobix, and save the setup in Backup &amp; restore. After flashing, load that file in the v1.5 configurator with <b>Open file…</b>, then click Save.</p>
   <ol class="flash">
    <li>Install Rosetta once, in Terminal (without it QMK Toolbox fails with “Bad CPU type”):</li>
   </ol>
   <pre><code>softwareupdate --install-rosetta --agree-to-license</code></pre>
   <ol class="flash" start="2">
    <li>Open QMK Toolbox. Leave the MCU menu as it is: it is not used here.</li>
-   <li>Click Open and choose <code>knobix_v1.4.1.bin</code>.</li>
+   <li>Click Open and choose <code>knobix_v1.5.bin</code>.</li>
    <li>Unplug the keyboard.</li>
    <li>Hold the top-left key and plug the cable back into the Mac. Release after 1 to 2 s.</li>
    <li>Wait for the yellow line “STM32Duino / LeafLabs SmartBoot device connected … (1EAF:0003)”.</li>
@@ -302,7 +394,7 @@ h3{font-weight:500}
    <li>“Download done” followed by <code>LIBUSB_ERROR_IO</code> is normal: the keyboard restarts by itself.</li>
    <li>Check: four red keys on top, twelve dim white keys.</li>
   </ol>
-  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.4.1.bin</code>.</p>
+  <p class="mut">If it fails, start again at step 4: the bootloader is never erased. Windows works the same way without Rosetta. On Linux: <code>dfu-util -d 1EAF:0003 -a 2 -R -D knobix_v1.5.bin</code>.</p>
  </div>
  <div class="step"><div class="kb" data-k="boot"></div><b>Bootloader</b><span>Hold the top-left key while plugging in. The key lights usually stay dark while the keyboard waits to be flashed.</span></div>
 </div>
@@ -341,21 +433,24 @@ h3{font-weight:500}
   <tbody>
    <tr><td>Knobs send nothing</td><td>Select an effect: one FX key must be blue.</td></tr>
    <tr><td>A knob moves several parameters at once</td><td>Group mode is on. Push the group knob to leave it (the group turns off).</td></tr>
-   <tr><td>Knob pushes go the wrong way through pages</td><td>In the configurator, swap Previous page and Next page on the two knobs, then Save to Knobix.</td></tr>
+   <tr><td>Knob pushes go the wrong way through pages</td><td>In the configurator, swap Previous page and Next page on the two knobs, then Save.</td></tr>
    <tr><td>Configurator shows "No keyboard"</td><td>Plug Knobix into the computer; it reconnects by itself, or click Reconnect. Use Chrome or Edge, and allow MIDI devices.</td></tr>
-   <tr><td>Changes are lost after unplugging</td><td>Click Save to Knobix before unplugging.</td></tr>
+   <tr><td>Changes are lost after unplugging</td><td>Click Save in the configurator, or double click the big knob on a Sequencer page, before unplugging.</td></tr>
    <tr><td>A key looks off on the External Device but lit on Knobix (or the reverse)</td><td>Tap it twice to resend its state. Knobix forgets toggle states when unplugged.</td></tr>
    <tr><td>The External Device flips an effect or mute the wrong way</td><td>Pulse mode is a build option: set <code>FX_PULSE_MODE</code> or <code>MUTE_PULSE_MODE</code> to 1 in <code>config.h</code> and rebuild. Knobix then sends 127 followed by 0 on each press.</td></tr>
+   <tr><td>A Sequencer key keeps blinking red</td><td>It waits for the MIDI clock: let the External Device send its clock to Knobix, then press Play there.</td></tr>
+   <tr><td>A sequence plays but nothing is heard</td><td>Check that the MIDI channel of the key or page is the one your instrument listens to.</td></tr>
+   <tr><td>The configurator says that Knobix has another settings layout</td><td>The keyboard runs an older firmware. Save its setup with the v1.4.1 configurator, then flash v1.5 (see <a href="#flash">Flashing</a>).</td></tr>
    <tr><td>Knobix does not appear in MIDI Studio</td><td>Replug the cable. If the LEDs stay dark, the keyboard is in bootloader mode: flash it again.</td></tr>
    <tr><td>Back to a normal keyboard</td><td>The factory firmware cannot be saved. Flash <code>kiiboom_cybrix16_via.bin</code> from the UkeHa/cybrix16-via project the same way.</td></tr>
   </tbody></table></div>
- <p class="mut">Knobix v1.4.1 (firmware 1.4), GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.4.1.zip</code>.</p>
+ <p class="mut">Knobix v1.5, GPL-2.0-or-later, built on QMK. Firmware, sources and configurator in <code>knobix-v1.5.zip</code>.</p>
 </div>
 </section>
 
 <script>
 {
-const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20'};
+const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20',S:'#f4f5f7',D:'#3a1a63',M:'#6a6c72'};
 const F={
  hero:{t:'BGRR',m:'VVOVVOVV',b:'VOVV'},
  act:{t:'RRRR',m:'WRWWWWRW',b:'WWWW',k:[[5,'FX'],[10,'FX']]},
@@ -375,6 +470,19 @@ const F={
  g1:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},
  g2:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'turn']]},
  g3:{t:'RRRR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},
+ sq1:{t:'RRRR',m:'WWWWWWWW',b:'RWWW',k:[[12,'tap']]},
+ sq2:{t:'RRRR',m:'WWWWWWWW',b:'VWWW'},
+ sq3:{t:'RRRR',m:'WWWWWWWW',b:'VWWW',k:[[12,'tap']]},
+ st1:{t:'VKKK',m:'VKKKVKKK',b:'VKVK',k:[[14,'tap']]},
+ st2:{t:'VKKK',m:'VKKKVKKK',b:'VKVK',k:[[4,'hold']],n:[[0,'note'],[1,'vel'],[2,'octave']]},
+ st5:{t:'VKKK',m:'VKKKVKKK',b:'VKMK',k:[[14,'tap']]},
+ st6:{t:'VKKK',m:'VKKKVKKK',b:'VKKK',k:[[14,'hold']],n:[[0,'click']]},
+ st3:{t:'VKKK',m:'VKSKVKKK',b:'VKVK',k:[[15,'tap']],n:[[2,'hold']]},
+ st4:{t:'SSSS',m:'SSSSSSSS',b:'SSSS',n:[[2,'click ×2']]},
+ pd1:{t:'DDVD',m:'DDDDDDDV',b:'VDDD',n:[[2,'click']]},
+ pd2:{t:'DDRD',m:'DDDDDDDR',b:'RDDD',n:[[2,'hold 1 s']]},
+ pd3:{t:'DDRD',m:'DDDDDDDR',b:'RDSD',k:[[14,'play']]},
+ pd4:{t:'DDVD',m:'DDDDDDDV',b:'VDDD',n:[[2,'hold 1 s']]},
  start:{t:'RRRR',m:'WWWWWWWW',b:'WWWW'},
  boot:{t:'KKKK',m:'KKKKKKKK',b:'KKKK',k:[[0,'hold']],off:1}
 };
