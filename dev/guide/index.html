@@ -115,8 +115,8 @@ h3{font-weight:500}
  <h3>Hold mode</h3>
  <p>Each FX key has a <b>Mode</b> in the configurator: <b>On/Off</b>, described above, or <b>Hold</b>.</p>
  <ul>
-  <li><b>Hold the key</b> (longer than 0.2 s): the effect is on, green, until you release it.</li>
-  <li><b>Tap it quickly:</b> the key turns blue but the effect stays off. The knobs now set its parameters, so you can prepare the effect before using it.</li>
+  <li><b>Press the key:</b> the effect turns on at once, green, until you release it.</li>
+  <li><b>After you release it,</b> the key is blue and the effect is off. The knobs still set its parameters, so you can prepare it for the next time.</li>
   <li>After 30 s without use, blue goes back to red.</li>
  </ul>
  <p class="mut">In On/Off mode, tapping the blue key once does nothing. A double tap on a red key only turns it on: the second tap is ignored.</p>
@@ -212,6 +212,7 @@ h3{font-weight:500}
  </div>
  <ul>
   <li><b>Launch</b> settings: start at the next bar, the next beat or now; loop or play once; stop at the end of the bar or now.</li>
+  <li><b>Follow master:</b> the sequence starts by itself each time the device that sends the clock starts, without a tap. A tap still stops it; it comes back at the next start.</li>
   <li>A tap while the key is waiting cancels the start.</li>
   <li>A sequence can also send a Bank Select and Program Change when it is started. Some devices do not pass Program Change on to other gear.</li>
  </ul>
@@ -221,9 +222,11 @@ h3{font-weight:500}
 <section class="band alt" id="steps">
 <div class="in">
  <h2>A Sequencer page gives 16 keys to one sequence</h2>
- <p>In the configurator, choose a page, set its <b>Type</b> to Sequencer, then pick its sequence, root, octave, scale and MIDI channel. All 16 keys, top row included, belong to the sequence: there is no FX and no Toggle on that page. It opens in <b>Steps</b>: key 1, top left, is step 1.</p>
- <div class="steps">
-  <div class="step"><div class="kb" data-k="st1"></div><b>Tap a key</b><span>Adds a step, and plays it. Tap again to remove it.</span></div>
+ <p>In the configurator, choose a page, set its <b>Type</b> to Sequencer, then pick its sequence, root, octave, scale, MIDI channel and launch settings. All 16 keys, top row included, belong to the sequence: there is no FX and no Toggle on that page. It opens in <b>Steps</b>: key 1, top left, is step 1.</p>
+ <div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+  <div class="step"><div class="kb" data-k="st1"></div><b>Tap a key</b><span>Adds a step, and plays it.</span></div>
+  <div class="step"><div class="kb" data-k="st5"></div><b>Tap a step again</b><span>Mutes it: the key turns grey and the step keeps its notes and settings. Tap once more to bring it back.</span></div>
+  <div class="step"><div class="kb" data-k="st6"></div><b>Hold a step, click a small knob</b><span>Deletes it. Click again before you release the key to get it back.</span></div>
   <div class="step"><div class="kb" data-k="st2"></div><b>Hold a step and turn</b><span>Left knob: note. Right knob: velocity. Big knob: octave. Big knob pressed and turned: chance. Hold several steps to change them together.</span></div>
   <div class="step"><div class="kb" data-k="st3"></div><b>Hold the big knob, tap any key</b><span>Starts or stops the sequence. The white key is the step being played.</span></div>
   <div class="step"><div class="kb" data-k="st4"></div><b>Double click the big knob</b><span>Saves in the keyboard: all keys blink 3 times. Without it, unplugging brings back the last saved version.</span></div>
@@ -233,11 +236,12 @@ h3{font-weight:500}
   <tbody>
    <tr><td>Top-left small knob</td><td>Bar shown</td><td>Note, in the scale</td><td>Octave</td></tr>
    <tr><td>Top-right small knob</td><td>Number of bars (1 to 8)</td><td>Velocity (4 levels)</td><td>Velocity (4 levels)</td></tr>
-   <tr><td>Big knob</td><td>Steps per bar (1 to 16)</td><td>Octave; pressed: chance</td><td>Root note</td></tr>
+   <tr><td>Big knob</td><td>Steps per bar (1 to 16)</td><td>Octave</td><td>Root note</td></tr>
+   <tr><td>Big knob, pressed and turned</td><td>Octave of the whole sequence</td><td>Chance</td><td>Octave of the whole sequence</td></tr>
    <tr><td>Big knob, one click</td><td>Go to Pads</td><td></td><td>Go to Steps</td></tr>
    <tr><td>Big knob, double click</td><td>Save</td><td></td><td>Save</td></tr>
    <tr><td>Big knob, held 1 second</td><td>Record</td><td></td><td>Start or end the recording</td></tr>
-   <tr><td>Small knobs, click</td><td colspan="3">What you set for them: previous and next page in the factory setup</td></tr>
+   <tr><td>Small knobs, click</td><td>What you set for them: previous and next page in the factory setup</td><td>Delete the steps held; click again before you release them to get them back</td><td>Same as in Steps, no key held</td></tr>
   </tbody></table></div>
  <p class="mut">Red flashes on all keys mean that the sequence memory is full. Steps hidden by a shorter length come back when you make it longer again.</p>
 </div>
@@ -250,11 +254,12 @@ h3{font-weight:500}
  <div class="steps">
   <div class="step"><div class="kb" data-k="pd1"></div><b>Pads</b><span>The lowest note is at the bottom left; notes rise to the right, then up. The bright keys are the root. Several keys make a chord.</span></div>
   <div class="step"><div class="kb" data-k="pd2"></div><b>Hold the big knob for 1 second</b><span>The root keys turn red: Knobix records. The sequence starts with the clock if it was stopped.</span></div>
-  <div class="step"><div class="kb" data-k="pd3"></div><b>Play</b><span>Each note goes to the nearest 16th and is added to what is already there.</span></div>
+  <div class="step"><div class="kb" data-k="pd3"></div><b>Play</b><span>Each note goes to the nearest 16th and is added to what is already there. On a muted step, it replaces what was muted.</span></div>
   <div class="step"><div class="kb" data-k="pd4"></div><b>Hold again to end</b><span>The sequence goes on. Click once to correct it in Steps, double click to save it.</span></div>
  </div>
  <ul>
   <li>Turning the big knob changes the root note of the pads and of the whole sequence together.</li>
+  <li>Pressing and turning it moves everything by an octave, also while the sequence plays. The first click of the knob does nothing, so that a push never does it by accident.</li>
   <li>The velocity recorded is the one set with the top-right knob: the keys do not feel how hard you play.</li>
   <li>The length of the notes is not recorded: the sequence has one Gate setting, in the editor.</li>
  </ul>
@@ -266,9 +271,9 @@ h3{font-weight:500}
  <h2>Edit the same sequence in your browser</h2>
  <p>The <b>Sequences</b> tab of the configurator shows the sequences kept in Knobix. The editor and the keyboard work on the same sequence: what you change on one shows on the other at once.</p>
  <ul>
-  <li><b>Grid:</b> click to add notes, drag to paint. <b>Chords</b> allows several notes per step. The lanes below set velocity, slide, octave, chance and condition (1:2 plays every other loop).</li>
+  <li><b>Grid:</b> click to add notes, drag to paint. <b>Chords</b> allows several notes per step. The lanes below set velocity, slide, octave, chance, condition (1:2 plays every other loop) and mute.</li>
   <li><b>Bars:</b> 1 to 8, each with its own root, scale and octave. BPM, swing and gate belong to the sequence.</li>
-  <li><b>Play</b> lets you hear it on the computer. With <b>Clock to Knobix</b> on, it also sends Start, the MIDI clock and Stop to the keyboard: start the sequence on Knobix first, it waits for the clock, then click Play.</li>
+  <li><b>Play</b> lets you hear it on the computer. With <b>Clock to Knobix</b> on, it also sends Start, the MIDI clock and Stop to the keyboard: start the sequence on Knobix first, it waits for the clock, then click Play. With Follow master, Play is enough.</li>
   <li><b>On keys and pages:</b> put the sequence on a key, on a page, or on both. They then share one playback.</li>
   <li><b>Library:</b> a folder of .json sequences on your computer. Send one to Knobix, or replace one that is there.</li>
   <li>Undo with Ctrl or Cmd + Z. Click <b>Save</b> to keep everything in Knobix.</li>
@@ -446,7 +451,7 @@ h3{font-weight:500}
 
 <script>
 {
-const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20',S:'#f4f5f7',D:'#3a1a63'};
+const C={R:'#ff2d2d',B:'#2f5bff',G:'#2bd65a',W:'#8e9096',O:'#ff6a10',V:'#9a3cff',Y:'#ffd21f',K:'#1c1d20',S:'#f4f5f7',D:'#3a1a63',M:'#6a6c72'};
 const F={
  hero:{t:'BGRR',m:'VVOVVOVV',b:'VOVV'},
  act:{t:'RRRR',m:'WRWWWWRW',b:'WWWW',k:[[5,'FX'],[10,'FX']]},
@@ -471,6 +476,8 @@ const F={
  sq3:{t:'RRRR',m:'WWWWWWWW',b:'VWWW',k:[[12,'tap']]},
  st1:{t:'VKKK',m:'VKKKVKKK',b:'VKVK',k:[[14,'tap']]},
  st2:{t:'VKKK',m:'VKKKVKKK',b:'VKVK',k:[[4,'hold']],n:[[0,'note'],[1,'vel'],[2,'octave']]},
+ st5:{t:'VKKK',m:'VKKKVKKK',b:'VKMK',k:[[14,'tap']]},
+ st6:{t:'VKKK',m:'VKKKVKKK',b:'VKKK',k:[[14,'hold']],n:[[0,'click']]},
  st3:{t:'VKKK',m:'VKSKVKKK',b:'VKVK',k:[[15,'tap']],n:[[2,'hold']]},
  st4:{t:'SSSS',m:'SSSSSSSS',b:'SSSS',n:[[2,'click ×2']]},
  pd1:{t:'DDVD',m:'DDDDDDDV',b:'VDDD',n:[[2,'click']]},

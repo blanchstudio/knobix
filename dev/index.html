@@ -386,19 +386,19 @@ const specs=[['16','RGB keys, any colour'],['3','push knobs'],['16','sequences i
 document.getElementById('specs').innerHTML=specs.map(([n,l])=>`<li><b>${n}</b><span>${l}</span></li>`).join('');
 
 const feats=[
- {s:{t:'RBGR',m:'WWWWWWWW',b:'WWWW',n:[[0,'P1'],[1,'P2'],[2,'P3']]},c:'FX keys',h:'Three knobs on every effect',p:'Tap an FX key to switch it on and select it, double tap to switch it off. While it is blue, the three knobs send its Param 1, 2 and 3. Red off, blue selected, green on.'},
+ {s:{t:'RBGR',m:'WWWWWWWW',b:'WWWW',n:[[0,'P1'],[1,'P2'],[2,'P3']]},c:'FX keys',h:'Three knobs on every effect',p:'Tap an FX key to switch it on and select it, double tap to switch it off. While it is blue, the three knobs send its Param 1, 2 and 3. Red off, blue selected, green on. In Hold mode, an effect lasts as long as you press.'},
  {s:{t:'RRRR',m:'VVOVVVOV',b:'VVVV',n:[[1,'next']]},c:'Pages',h:'Sixty keys in twelve',p:'Rows 2 to 4 hold 1 to 5 pages, each in its own colour. Push a knob to flip pages; the top row stays put.'},
  {s:{t:'RRRR',m:'WWWWWWWW',b:'WOWO',k:[[13,'tap'],[15,'tap']]},c:'Toggles',h:'Mute, toggle, see it lit',p:'One tap sends 127, the next sends 0, and the LED shows the state in the colours you choose, per page or per key.'},
- {s:{t:'VKKK',m:'VKVKVKKK',b:'VKKV',k:[[8,'hold']],n:[[0,'note'],[1,'vel'],[2,'oct']]},c:'Step sequencer',h:'Sixteen keys, sixteen steps',p:'Give a page to a sequence and draw it on the keys. Hold a step and turn a knob to change its note, velocity or octave, and hear it at once. It runs on the MIDI clock of your gear.'},
- {s:{t:'KKVK',m:'KKKKKKKV',b:'VKKK',k:[[12,'root']],n:[[2,'hold = rec']]},c:'Pads and recording',h:'Play it in, then fix it',p:'Click the big knob and the keys play the notes of your scale. Hold it for a second to record on the 16th grid. The editor in your browser shows the same sequence, live.'},
+ {s:{t:'VKKK',m:'VKVKVKKK',b:'VKKV',k:[[8,'hold']],n:[[0,'note'],[1,'vel'],[2,'oct']]},c:'Step sequencer',h:'Sixteen keys, sixteen steps',p:'Give a page to a sequence and draw it on the keys. Hold a step and turn a knob to change its note, velocity or octave, and hear it at once. Tap a step to mute it: its notes stay. It runs on the MIDI clock of your gear and can start with it.'},
+ {s:{t:'KKVK',m:'KKKKKKKV',b:'VKKK',k:[[12,'root']],n:[[2,'hold = rec']]},c:'Pads and recording',h:'Play it in, then fix it',p:'Click the big knob and the keys play the notes of your scale. Hold it for a second to record on the 16th grid. Push and turn the big knob to move the whole sequence by an octave while it plays. The editor in your browser shows the same sequence, live.'},
  {s:{t:'GBGR',m:'WWWWWWWW',b:'WWWW',n:[[2,'push']]},c:'FX group',h:'Several effects, one knob',p:'Push the group knob to switch the ticked FX on or off together, and turn it to move their Param 1 at once.'}];
 document.getElementById('feats').innerHTML=feats.map((f,i)=>`<div class="feat${i%2?' flip':''}"><div class="pic">${draw(f.s)}</div><div class="txt"><p class="cap">${f.c}</p><h2>${f.h}</h2><p>${f.p}</p></div></div>`).join('')+'<p class="cap band" style="padding-block:14px 0">Drawings from the user guide, in the real LED colours. To be replaced by photos.</p>';
 
 const files=[
- {n:'knobix_v1.5.bin',d:'Firmware · 37 636 bytes',sha:'f63605033792caced4c02d97766cdfdd7428a07737ff39b06a7a6f84c08c7ab4',b:'Firmware'},
+ {n:'knobix_v1.5.bin',d:'Firmware · 38 356 bytes',sha:'e30ab5306313333f8143226c52c240afa98e45c16d5abc09ae9380769a50cd5f',b:'Firmware'},
  {n:'knobix-configurator-v1.5.html',d:'Configurator for offline use · Chrome, Edge, Brave',b:'Configurator'},
  {n:'Knobix Factory v1.5.json',a:'knobix-factory-v1.5.json',d:'Factory setup, to restore from the configurator',b:'Setup'},
- {n:'knobix-v1.5.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 189 KB',b:'Full release'}];
+ {n:'knobix-v1.5.zip',d:'Everything: firmware, QMK sources, configurator, guide, test tools · 193 KB',b:'Full release'}];
 document.getElementById('files').innerHTML=files.map((f,i)=>`<div class="file"><span class="n">${f.n.split('.').pop().toUpperCase()}</span><div><b>${f.n}</b><span class="cap" style="display:block">${f.d}</span>${f.sha?`<span class="sha">SHA-256 ${f.sha}</span>`:''}</div><a class="btn${i===3?'':' dark'}" href="https://github.com/blanchstudio/knobix/releases/download/v1.5/${f.a||f.n}">${f.b}</a></div>`).join('');
 const hist=[
  ['v1.5','Step sequencer in the keyboard: Sequencer keys and pages, pads, recording, MIDI clock. FX Hold mode, new configurator'],
@@ -432,6 +432,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')fsClose()});
 addEventListener('hashchange',fsClose);
 }
 </script>
-<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.5 · d5f7e96</div>
+<div style="position:fixed;right:10px;bottom:10px;z-index:99999;font:600 11px/1 ui-monospace,monospace;letter-spacing:.06em;background:#ffd21f;color:#000;padding:6px 9px;border-radius:6px;pointer-events:none">DEV · v1.5 · 9409237</div>
 </body>
 </html>
