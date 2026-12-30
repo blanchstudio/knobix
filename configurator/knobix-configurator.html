@@ -3,87 +3,177 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knobix configurator v1.4</title>
-<meta name="claude:search" content="Web configurator for Knobix, a 16-key, 3-knob USB MIDI controller. Click a key or knob on a drawn keyboard to set its action (mute or FX), CC numbers and LED colours, manage pages, rename the keyboard, save setups and back them up. Includes a simulated keyboard to try it without hardware. Dark hardware-panel look.">
+<title>Knobix configurator v1.5</title>
+<meta name="claude:search" content="Web configurator for Knobix, a 16-key, 3-knob USB MIDI controller: keys (Toggle, FX, Sequencer), pages, LED colours, a step sequencer, a sequence library and saved setups. Includes a simulated keyboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#111214;--pan:#1a1c20;--line:#2c2f35;--ink:#eceae6;--mut:#a5a7ad;--acc:#4fd2ff}
+:root{color-scheme:dark;--bg:#0a0a0b;--pan:#131417;--raise:#1b1c20;--line:#26282d;--line2:#1d1f23;--ink:#eeede9;--mut:#9b9da4;--dim:#6d7078;--acc:#4fd2ff;--acci:#06141a;--red:#ff6b6b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:300;letter-spacing:-.01em;margin:0;line-height:1.1}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2{font-weight:300;letter-spacing:-.01em;margin:0;line-height:1.1}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input[type=number]{width:84px;min-height:44px;padding:0 10px;font-size:16px;background:#0b0c0e;border:1px solid #3a3d42;border-radius:8px}
-input[type=text]{min-height:44px;padding:0 12px;font-size:16px;background:#0b0c0e;border:1px solid #3a3d42;border-radius:8px;width:100%}
-select{min-height:44px;padding:0 10px;font-size:16px;background:#0b0c0e;border:1px solid #3a3d42;border-radius:8px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);background:#16181b}
-.logo{font:400 22px/1 "Inter Tight",Inter,sans-serif;letter-spacing:.04em}.logo span{color:var(--mut);font-weight:500}
-.seg{display:flex;gap:4px;background:#0b0c0e;border:1px solid var(--line);border-radius:10px;padding:3px}
-.seg button{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--mut)}
-.seg button.on{background:#2c2f35;color:var(--ink)}
-.grow{flex:1 1 0}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #3a3d42;background:transparent}
-.pri{border:0;background:var(--acc);color:#06141a;font-weight:600}
-.pri:disabled{background:#2c2f35;color:#8a8c92;cursor:default}
-.danger{color:#ff8a8a;border-color:#5a2a2a}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
-main{max-width:1320px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 48px}
-.row{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
-.left{flex:999 1 600px;display:flex;flex-direction:column;gap:16px}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:18px}
-aside.card{flex:1 1 340px;padding:22px;display:flex;flex-direction:column;gap:18px}
-.strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.chip{min-height:44px;min-width:56px;padding:0 12px;display:flex;align-items:center;gap:8px;border-radius:10px;background:transparent;border:1px solid #3a3d42}
-.chip.on{background:#23262b;border:2px solid var(--acc)}
-.sq{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
-.stage{padding:clamp(16px,3vw,36px);display:flex;justify-content:center;overflow-x:auto}
-.kb{position:relative;flex:none;width:565px;height:379px;border-radius:30px;background:linear-gradient(#1d1e21,#121315);border:1.5px solid #3b3e44;box-shadow:0 14px 40px rgba(0,0,0,.6)}
-.grid{position:absolute;left:25px;top:30px;width:330px;height:330px;padding:4px;background:#050506;border-radius:5px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-.key{border:0;border-radius:7px;padding:0 0 7px;display:flex;align-items:flex-end;justify-content:center;font:600 12px/1.2 "Inter Tight",Inter,system-ui,sans-serif}
-.knob{position:absolute;border-radius:50%;background:radial-gradient(circle at 40% 35%,#26282c,#0f1012);border:2px dashed #3a3d42;color:var(--mut);font-size:11px}
-.bar{position:absolute;left:431px;top:117px;width:68px;height:9px;border-radius:5px;background:#e9ebee;box-shadow:0 0 12px rgba(255,255,255,.5)}
-.mut{color:var(--mut);font-size:14px}.small{font-size:13px;color:var(--mut)}
-.field{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.line{padding:4px 0;border-bottom:1px solid var(--line)}
-.sw{display:flex;flex-wrap:wrap;gap:6px}
-.sw button{width:44px;height:44px;border-radius:10px;border:1px solid #3a3d42;font-size:11px}
-.sw button.on{border:3px solid var(--acc)}
-.warn{background:#2a1d10;border:1px solid #6b3d12;color:#ffc08a;border-radius:10px;padding:10px 12px;font-size:14px}
-.note{background:#0b0c0e;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:#cfd0d4}
-.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
-.check input{width:22px;height:22px}
-.hero{display:flex;flex-wrap:wrap;gap:48px;align-items:center;padding-top:24px}
-.hero>div{flex:1 1 380px;display:flex;flex-direction:column;gap:18px}
-.hero h1{font-size:clamp(34px,4.5vw,50px)}
-.box{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--pan);font-size:14px;color:var(--mut);max-width:560px}
-.box b{color:var(--ink)}
-.err{color:#ff8a8a}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#111214;border-radius:12px;padding:12px 18px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
-dialog{background:var(--pan);color:var(--ink);border:1px solid #3a3d42;border-radius:18px;padding:24px;width:460px;max-width:calc(100% - 32px)}
-dialog::backdrop{background:rgba(5,6,8,.72)}
-dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}.legend span{display:flex;align-items:center;gap:8px}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.mono,.lbl,code{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.lbl{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.small{font-size:13px;color:var(--mut)}.mut{color:var(--mut)}.err{color:var(--red)}
+.led{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;background:#3a3c42}
+.led.on{box-shadow:0 0 6px currentColor}
+/* controls */
+input[type=number],input[type=text],input[type=search],select{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+input[type=number]{width:76px;text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:500}
+input[type=text],input[type=search]{width:100%}
+select{padding-right:28px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%239b9da4' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+input[type=range]{accent-color:var(--acc)}
+.btn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:#3a3c42;background:#16171a}
+.btn.pri{border:0;background:var(--acc);color:var(--acci);font-weight:600}.btn.pri:hover{background:#7fe0ff}
+.btn.pri:disabled{background:var(--raise);color:var(--dim);cursor:default}
+.btn.quiet{border-color:transparent;color:var(--mut)}.btn.quiet:hover{color:var(--ink);background:transparent}
+.btn.danger{color:var(--red)}
+.btn.ic{width:36px;padding:0}.btn.lg{min-height:44px;padding:0 24px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg,.mi svg{flex:none}
+.seg{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.seg button{flex:1;min-height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--mut);white-space:nowrap}
+.seg button.on{background:var(--raise);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.seg button:disabled{opacity:.4;cursor:default}
+.switch{display:inline-flex;align-items:center;cursor:pointer;position:relative}.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch span{width:40px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .12s}
+.switch span::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:left .12s}
+.switch input:checked+span{background:var(--acc)}.switch input:checked+span::after{left:20px;background:var(--acci)}
+.switch input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.linkbtn{background:none;border:0;padding:0 2px;color:var(--acc);text-decoration:underline;cursor:pointer}
+/* header */
+#hdr{display:flex;align-items:center;gap:20px;height:64px;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.wm{font:300 26px/1 "Inter Tight",sans-serif;letter-spacing:-.01em}
+nav.tabs{display:flex;gap:6px}
+nav.tabs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 8px;border:0;background:none;color:var(--mut)}
+nav.tabs button.on{color:var(--ink)}nav.tabs button.on .led{background:var(--acc);color:var(--acc);box-shadow:0 0 6px var(--acc)}
+.grow{flex:1}
+.dev{display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--pan)}
+.dev .fw{font:500 12px "IBM Plex Mono",monospace;color:var(--mut)}
+#save{min-height:40px;padding:0 18px}
+#save .n{font:500 12px "IBM Plex Mono",monospace;background:rgba(6,20,26,.18);border-radius:999px;padding:2px 7px}
+/* popovers */
+.pw{position:relative;display:inline-flex}
+.pop{position:fixed;z-index:50;min-width:180px;max-height:min(380px,calc(100vh - 16px));overflow-y:auto;padding:6px;border-radius:12px;background:var(--raise);border:1px solid #33353b;box-shadow:0 18px 50px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.pop.left{right:auto;left:0}
+.pop .hd{padding:8px 12px 6px;display:flex;flex-direction:column;gap:3px}
+.pop hr{border:0;height:1px;background:var(--line);margin:4px 0}
+.mi{display:flex;align-items:center;gap:10px;text-align:left;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:transparent;white-space:nowrap}
+.mi:hover,.mi.on{background:#24262b}.mi.danger{color:var(--red)}
+.pal{display:grid;grid-template-columns:repeat(5,36px);gap:6px;padding:6px}
+.pal button{width:36px;height:36px;border-radius:8px;border:1px solid #33353b;padding:0}
+.pal button.on{box-shadow:0 0 0 2px var(--raise),0 0 0 4px var(--acc)}
+.pal .pg{grid-column:1/-1;width:auto;height:32px;background:var(--bg);font-size:13px}
+.dd .ddv{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:left}.colbtn:disabled{opacity:.4;cursor:default}.li .dd{width:52px!important;justify-content:center}.li .dd svg{display:none}.li .dd .ddv{text-align:center}
+.colbtn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:150px;min-height:36px;padding:0 10px 0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+/* layout */
+#app{min-height:calc(100vh - 64px)}
+.shell{display:flex;min-height:calc(100vh - 64px)}
+.stage{flex:1;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:6px;padding:12px 24px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--mut)}
+.chip.on{background:var(--raise);border-color:#3a3c42;color:var(--ink)}
+.chip.add{border:1px dashed var(--line);padding:0 10px}
+.center{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px;background:radial-gradient(ellipse at 50% 45%,#16171a,var(--bg) 70%);overflow-x:auto}
+.banner{margin:12px 24px 0;padding:10px 14px;border-radius:10px;border:1px solid var(--acc);background:#0f1c21;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+aside.insp{width:380px;flex:none;border-left:1px solid var(--line);background:var(--pan)}
+.ihead{padding:20px 20px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.ihead .t{display:flex;align-items:center;gap:12px}.ihead .t>div{display:flex;flex-direction:column;gap:4px;flex:1}
+.ihead h2{font-size:28px}
+.sec{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;flex-direction:column}
+.sec>.sh{display:flex;justify-content:space-between;align-items:center;min-height:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid var(--line2)}
+.row:last-child{border-bottom:0}
+.row>span:first-child{flex:1}
+.note{font-size:13px;color:#ffc08a;padding:6px 0}
+.ctl{display:flex;gap:6px;align-items:center}
+.lgrid{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:8px 10px;padding:6px 0}
+/* keyboard drawing */
+.kb{position:relative;flex:none;width:600px;height:400px;border-radius:32px;background:linear-gradient(#1a1b1e,#101113);border:1px solid #2e3035;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.kb .grid{position:absolute;left:28px;top:32px;width:340px;height:340px;padding:5px;background:#050506;border-radius:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.key{border:0;border-radius:8px;padding:0 4px 8px;display:flex;align-items:flex-end;justify-content:center;font:600 11px/1.2 "Inter Tight",sans-serif;text-align:center;overflow:hidden}
+.knob{position:absolute;border-radius:50%;border:1px solid #34363c;background:radial-gradient(circle at 50% 40%,#2a2c31,#141518);color:var(--mut);font:500 10px "IBM Plex Mono",monospace}
+.kb .wbar{position:absolute;left:452px;top:128px;width:74px;height:8px;border-radius:4px;background:#e9ebee;box-shadow:0 0 12px rgba(255,255,255,.4)}
 @media (prefers-reduced-motion:no-preference){.key,.chip{transition:background .12s}}
-code,pre,kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+/* sequences */
+aside.sql{width:280px;flex:none;border-right:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;padding:16px 12px;overflow-y:auto;max-height:calc(100vh - 64px);position:sticky;top:64px;z-index:6}
+.lsep{height:1px;background:var(--line);margin:14px -12px}
+.sqrow{display:flex;align-items:center;gap:2px}.sqrow .sqitem{flex:1}.sqrow .rm{opacity:0;width:32px;min-height:32px}.sqrow:hover .rm,.sqrow .rm:focus-visible{opacity:1}
+.center{container-type:inline-size}@container (max-width:640px){.kb{zoom:.82}}
+.sqitem{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:52px;padding:0 12px;border-radius:10px;border:0;background:transparent}
+.sqitem.on{background:#1e2024;box-shadow:inset 0 0 0 1px #34363c}
+.sqitem>span:not(.led){flex:1;display:flex;flex-direction:column;gap:2px}.sqitem>span:last-child{flex:none}
+.gauge{height:4px;border-radius:2px;background:var(--line);overflow:hidden}.gauge i{display:block;height:100%;background:var(--acc)}
+.sqmain{flex:1;display:flex;flex-direction:column;gap:16px;padding:18px 24px;overflow-x:auto}
+.tb{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vsep{width:1px;height:24px;background:var(--line)}
+.play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;justify-content:center}
+.play.on{background:var(--acc)}
+.bover{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.bthumb{position:relative;width:118px;height:56px;display:flex;flex-direction:column;gap:4px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);text-align:left}
+.bthumb.on{border-color:var(--acc);background:#11181b}.bthumb.pl::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;background:#ff2d2d}
+.bthumb.add{width:48px;border-style:dashed;align-items:center;justify-content:center;color:var(--mut)}
+.bh{font:500 10px "IBM Plex Mono",monospace;color:var(--mut);display:flex;gap:6px}.bthumb.on .bh{color:var(--ink)}
+.bcols{display:flex;align-items:flex-end;gap:1px;flex:1}.bcols i{flex:1;background:var(--mut);border-radius:1px;min-height:2px}.bthumb.on .bcols i{background:var(--acc)}.bcols i.r{background:var(--line);height:2px}
+.chordbtn{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;display:inline-flex;align-items:center;gap:8px;color:var(--mut)}
+.chordbtn.on{border-color:var(--acc);background:#11262e;color:var(--acc)}.chordbtn.on .led{background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.gridcard{padding:16px;border-radius:12px;background:#0e0f11;border:1px solid var(--line2)}
+.sgrid{display:grid;grid-template-columns:56px repeat(16,minmax(24px,1fr));gap:3px;min-width:560px;touch-action:none;user-select:none}
+.sgrid .hd{font:500 10px "IBM Plex Mono",monospace;text-align:center;color:var(--mut)}.sgrid .hd.out{opacity:.35}
+.sgrid .rl{font:500 10px "IBM Plex Mono",monospace;color:var(--mut);display:flex;align-items:center;white-space:nowrap;letter-spacing:.04em}
+.sgrid .rl.root{color:var(--ink)}
+.cell{height:28px;border-radius:4px;border:0;background:#1d1f23;padding:0;font:500 10px "IBM Plex Mono",monospace;color:var(--ink)}
+.cell.q2{background:#17181b}.cell.rootrow{background:#22252a}.cell.q2.rootrow{background:#1c1e22}
+.cell.n,.cell.n.q2.rootrow{background:var(--acc)}.cell.n.acc{background:#9be9ff;box-shadow:inset 0 0 0 2px #fff}
+.cell.ln{height:26px;background:#141518;color:#55585e}.cell.ln.on{background:#2a2c31;color:var(--ink)}
+.cell.vl{display:flex;align-items:flex-end;justify-content:center;padding:0 0 1px;background:#141518;height:30px}.cell.vl i{display:block;width:60%;border-radius:2px 2px 0 0;background:#6d7078}.cell.vl i.a{background:var(--acc)}
+.cell.out{opacity:.28}.cell.ph{box-shadow:inset 0 0 0 1px #9b9da4}
+.lanesep{grid-column:1/-1;height:8px}
+.keychip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:999px;background:var(--raise);border:1px solid var(--line);font-size:14px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--mut)}
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(5,5,6,.72);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);z-index:41;background:var(--pan);border-left:1px solid var(--line);box-shadow:-30px 0 80px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:14px;padding:20px 24px;overflow-y:auto}
+.modal{position:fixed;left:50%;top:90px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));max-height:calc(100vh - 120px);overflow-y:auto;z-index:41;background:var(--pan);border:1px solid var(--line);border-radius:16px;box-shadow:0 40px 100px rgba(0,0,0,.6);padding:24px;display:flex;flex-direction:column;gap:16px}
+.ohead{display:flex;align-items:center;justify-content:space-between}.ohead h2{font-size:28px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}
+.li>span:not(.led){flex:1;display:flex;flex-direction:column;gap:3px}
+.li .libsel{width:52px;padding:0 6px;background-image:none;text-align:center}.li .btn.ic{width:32px;min-height:32px}
+.libgroup{margin-top:8px}
+.tag{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.08em;color:var(--acc);border:1px solid var(--acc);border-radius:4px;padding:1px 5px}
+.srch{position:relative}.srch svg{position:absolute;left:12px;top:10px;color:var(--mut)}.srch input{padding-left:36px}
+/* connect */
+.hero{min-height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px 16px;background:radial-gradient(ellipse at 50% 40%,#15171a,var(--bg) 65%);text-align:center}
+.hero .big{font:200 clamp(72px,12vw,120px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em}
+.picks{width:min(380px,100%);display:flex;flex-direction:column;gap:8px}
+.pickb{display:flex;align-items:center;gap:12px;text-align:left;min-height:56px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:transparent}
+.pickb:hover{border-color:var(--acc);background:#11181b}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);display:none}
+#toast .linkbtn{color:#0a6d8f}
+dialog{background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:24px;width:440px;max-width:calc(100% - 32px)}
+dialog h2{font-size:24px;margin-bottom:8px}
+dialog::backdrop{background:rgba(5,6,8,.72)}
+dialog .acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+@media (max-width:1100px){.shell{flex-wrap:wrap}aside.insp{width:100%;border-left:0;border-top:1px solid var(--line)}aside.sql{width:100%;border-right:0}}
 </style>
 </head>
 <body>
-<header>
- <div class="logo">Knobix <span>Configurator v1.4</span></div>
- <div class="seg" id="tabs" hidden><button data-act="tab" data-v="edit">Controls</button><button data-act="tab" data-v="backup">Backup &amp; restore</button></div>
- <div class="grow"></div>
- <div class="status" id="status" hidden></div>
- <button class="btn pri" id="save" data-act="save" hidden disabled>Save to Knobix</button>
-</header>
+<header id="hdr"></header>
 <main id="app"></main>
+<div id="ovl"></div>
 <div id="toast" role="status"></div>
 <div id="sim"></div>
 <dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgX" class="mut"></p><div class="acts"><button class="btn" data-act="dlgNo">Cancel</button><button class="btn pri" data-act="dlgYes" id="dlgOk">OK</button></div></dialog>
-<dialog id="dlgName"><h2>Rename this keyboard</h2><p class="mut">Up to 16 letters, digits or spaces. The name is stored in the keyboard when you press Save to Knobix, so you can tell several Knobix apart. Your External Device still lists it as “Knobix”.</p><input type="text" id="nameIn" maxlength="16" autocomplete="off"><div class="acts"><button class="btn" data-act="nameNo">Cancel</button><button class="btn pri" data-act="nameOk">Rename</button></div></dialog>
+<dialog id="dlgName"><h2>Rename</h2><p class="small">Up to 16 characters. Your External Device still sees “Knobix”.</p><input type="text" id="nameIn" maxlength="16" autocomplete="off"><div class="acts"><button class="btn" data-act="nameNo">Cancel</button><button class="btn pri" data-act="nameOk">Rename</button></div></dialog>
 <input type="file" id="file" accept=".json,.knobix,application/json" hidden>
+<input type="file" id="seqfile" accept=".json,application/json" multiple hidden>
 
 <script>
 {
@@ -93,8 +183,8 @@ const PNAME = ['Red','Orange','Yellow','Green','Cyan','Blue','Violet','Pink','Di
 const DARK = [0,1,1,1,1,0,0,1,1,0];
 const KN = ['Top-left','Top-right','Big'];
 const PUSH = ['none','prev','next','group'];
-const SIZE = 416, LAYOUT = 4, NAME_OFF = 400, NAME_LEN = 16, SLOTS = 64, KPP = 12, OWN_NONE = 127, MAXP = 5;
-const FOLDER = 'saved configuration';
+const SIZE = 2000, LAYOUT = 6, NAME_OFF = 400, NAME_LEN = 16, SLOTS = 64, KPP = 12, OWN_NONE = 127, MAXP = 5;
+const FOLDER = 'saved configuration', SEQ_DIR = 'Séquences';
 const HDR = [0xF0,0x7D,0x4B,0x58];
 
 /* ---------- model <-> bytes ---------- */
@@ -104,23 +194,154 @@ function defaults(){
   const keys=[];
   for(let i=0;i<4;i++)keys.push({fx:true,group:i<3,cc:102+i,knobs:[106+3*i,107+3*i,108+3*i],own:OWN_NONE});
   for(let p=0;p<5;p++)for(let j=0;j<KPP;j++)keys.push(toggleKey(j<8?pcc[p][j]:28+j-8));
-  return {name:'Knobix',channel:0,pageCount:5,pageColor:[8,6,3,5,2],active:1,muteOff:8,muteOn:1,push:[1,2,3],keys};
+  return {name:'Knobix',channel:0,pageCount:5,pageColor:[8,6,3,5,2],active:1,muteOff:8,muteOn:1,push:[1,2,3],keys,seqs:[]};
 }
-function toggleKey(cc){return {fx:false,group:false,cc,knobs:[OWN_NONE,0,0],own:OWN_NONE};}
-/* Settings layout 4 (firmware 1.4), 416 bytes: header 16, 64 slots x 6 (0-3 top row, then 5 pages x 12 keys of
-   rows 2-4), name 16. A Toggle key's knobs[0] is its own "on" colour and own its "off" colour (OWN_NONE = shared). */
+function toggleKey(cc){return {fx:false,seq:false,page:false,group:false,cc,knobs:[OWN_NONE,0,0],own:OWN_NONE};}
+/* sequences (firmware 1.5): a pool of 1584 bytes after the 416 bytes of v1.4 settings */
+const POOL_OFF = 416, POOL = SIZE - 416, NSEQ = 16, SEQ_NAME = 12, SEQ_HEAD = 25, SEQ_COLOR = 4, MAX_BARS = 8, NO_SEQ = 127;
+const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const noteName = n => NOTE_NAMES[n%12]+(Math.floor(n/12)-1); /* 24 = C1, as in the sequencer */
+/* scales of the step sequencer: its file names (French) are kept in the .json files */
+const SCALE_KEYS = ['Mineur','Majeur','Dorien','Phrygien','Penta mineure','Chromatique'];
+const SCALE_EN = ['Minor','Major','Dorian','Phrygian','Minor pentatonic','Chromatic'];
+const SCALE_IV = [[0,2,3,5,7,8,10],[0,2,4,5,7,9,11],[0,2,3,5,7,9,10],[0,1,3,5,7,8,10],[0,3,5,7,10],[0,1,2,3,4,5,6,7,8,9,10,11]];
+const PROBS = [100,75,50,25], SWINGS = [50,55,60,65,70,75], GATES = [10,25,50,75,100];
+const VELS = [40,64,88,124]; /* the 4 velocity levels of a step; the step sequencer's accent = level 4, no accent = level 3 */
+/* step conditions: 0 = always, else (A-1) | (B-1) << 3: the step plays on pass A of every B passes of the sequence */
+const CONDS = [0,8,9,16,17,18,24,25,26,27];
+const condAB=c=>c?[(c&7)+1,(c>>3)+1]:null;
+const condText=c=>c?condAB(c).join(':'):'';
+const condOf=t=>{const r=/^\s*([1-8])\s*:\s*([2-8])\s*$/.exec(String(t??''));if(!r||+r[1]>+r[2])return 0;return (+r[1]-1)|((+r[2]-1)<<3);};
+const LAUNCH_START = ['Next bar','Next beat','Now'];
+const launchOf=k=>{const l=k.knobs[1];return l>15||(l&3)>2?0:l;};
+
+/* ---------- sequences ----------
+   A sequence, as in the step sequencer: {name, pc/msb/lsb ('' or 0-127: optional Program Change and bank, sent when the key is tapped),
+   channel 1-16 (live test and the channel a key gets when you put the sequence on it), chord, bpm (preview only), swing, gate,
+   len (steps per bar 1-16), bars:[{root 0-11, scale 0-5, oct 0-5, steps:[16 x {degs:[rows], vel 0-3, sl, oc -1|0|1, pr, cond}]}]}.
+   Rows: the scale from the bottom, then its octave. Note = 12 x (oct + 1) + root + row + 12 x oc. */
+const emptyStep=()=>({degs:[],vel:2,sl:false,oc:0,pr:100,cond:0});
+const newBar=(b)=>({root:b?b.root:0,scale:b?b.scale:0,oct:b?b.oct:2,steps:Array.from({length:16},emptyStep)});
+const newSeq=name=>({name,pc:'',msb:'',lsb:'',channel:1,chord:false,bpm:120,swing:50,gate:50,len:16,bars:[newBar()]});
+const rowsOf=b=>SCALE_IV[b.scale].concat([12]);
+/* a step holds 13 rows: chords recorded on the pads can go past the octave. The grid shows these rows only when they are used */
+const allRows=b=>Array.from({length:13},(_,d)=>{const iv=SCALE_IV[b.scale];return iv[d%iv.length]+12*Math.floor(d/iv.length);});
+const gridRows=b=>allRows(b).slice(0,Math.max(rowsOf(b).length,...b.steps.map(st=>Math.max(-1,...st.degs)+1)));
+/* another scale: the same degrees if both scales have as many notes, else within the octave */
+function setScale(b,sc){const wide=SCALE_IV[b.scale].length===SCALE_IV[sc].length;b.scale=sc;const max=wide?12:rowsOf(b).length-1;b.steps.forEach(st=>{st.degs=[...new Set(st.degs.map(d=>Math.min(d,max)))];});}
+const noteOfDeg=(b,d,oc)=>{return Math.max(0,Math.min(127,12*(b.oct+1)+b.root+allRows(b)[Math.min(d,12)]+12*oc));};
+const notesOf=(b,st)=>[...new Set(st.degs.map(d=>noteOfDeg(b,d,st.oc)))].sort((x,y)=>x-y);
+const chordLabel=ns=>{if(ns.length<2)return '';const iv=ns.slice(1).map(n=>n-ns[0]).join(',');return {'4,7':'','3,7':'m','3,6':'dim','4,8':'aug','4,7,10':'7','4,7,11':'maj7','3,7,10':'m7','3,6,10':'m7b5'}[iv]??'+'+(ns.length-1);};
+const shortName=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'').trim().slice(0,SEQ_NAME);
+/* JX-08 presets in files of the step sequencer (same rule as there): A/B -> CC 32 = 0, C/D -> CC 32 = 1;
+   PC = (0 for A/C, 64 for B/D) + (x-1) x 8 + (y-1). Turned into a plain Program Change on import. */
+const parsePreset=t=>{const r=/^([A-D])([1-8])([1-8])$/.exec(String(t||'').trim().toUpperCase());return r?{bank:r[1],x:+r[2],y:+r[3]}:null;};
+function presetProgram(t){const p=parsePreset(t);if(!p)return null;return {bankMsb:0,bankLsb:p.bank==='C'||p.bank==='D'?1:0,pc:(p.bank==='B'||p.bank==='D'?64:0)+(p.x-1)*8+(p.y-1)};}
+const n127=v=>String(v??'').trim()===''?null:Math.max(0,Math.min(127,Math.round(+v)||0));
+/* program change of a sequence: null, or {bankMsb, bankLsb (null = not sent), pc} */
+function progOf(q){const pc=n127(q.pc);return pc===null?null:{bankMsb:n127(q.msb),bankLsb:n127(q.lsb),pc};}
+function progText(q){
+  const p=progOf(q);if(!p)return 'No Program Change';
+  return 'PC '+p.pc+(p.bankMsb!=null?' · MSB '+p.bankMsb:'')+(p.bankLsb!=null?' · LSB '+p.bankLsb:'');
+}
+/* steps take a 4th byte only when a step of the sequence has a condition */
+const hasCond=q=>q.bars.some(b=>b.steps.slice(0,q.len).some(st=>st.cond&&st.degs.length));
+const seqSize=q=>SEQ_HEAD+q.bars.length*2+q.bars.length*q.len*(hasCond(q)?4:3);
+const poolUsed=m=>(m.seqs||[]).reduce((t,q)=>t+seqSize(q),0);
+function seqRecord(q){
+  const size=seqSize(q),b=new Uint8Array(size),p=progOf(q),cond=hasCond(q),w=cond?4:3;
+  b[0]=size&127;b[1]=size>>7;
+  b.set(shortName(q.name).split('').map(c=>c.charCodeAt(0)),2);
+  b[14]=(p?1:0)|(p&&p.bankMsb!=null?2:0)|(p&&p.bankLsb!=null?4:0)|(q.chord?8:0)|(cond?32:0);
+  b[15]=p&&p.bankMsb!=null?p.bankMsb:0;b[16]=p&&p.bankLsb!=null?p.bankLsb:0;b[17]=p?p.pc:0;
+  b.set([q.len,q.bars.length,q.swing,q.gate,(q.bpm>>7)&127,q.bpm&127,q.channel],18);
+  q.bars.forEach((bar,i)=>b.set([bar.root,bar.scale|(bar.oct<<3)],SEQ_HEAD+i*2));
+  let o=SEQ_HEAD+q.bars.length*2;
+  q.bars.forEach(bar=>{for(let i=0;i<q.len;i++){const st=bar.steps[i];let mask=0;st.degs.forEach(d=>mask|=1<<d);
+    /* velocity: bit 0 = accent, bit 6 = low (levels 1-2) */
+    b.set([mask&127,mask>>7,(st.vel&1)|(st.sl?2:0)|(st.oc>0?4:st.oc<0?8:0)|(Math.max(0,PROBS.indexOf(st.pr))<<4)|(st.vel<2?64:0)],o);
+    if(cond)b[o+3]=st.degs.length?st.cond:0;o+=w;}});
+  return b;
+}
+function seqFromRecord(r){
+  const f=r[14],len=r[18],nb=r[19],bars=[],w=f&32?4:3;
+  for(let i=0;i<nb;i++){const bar={root:r[SEQ_HEAD+i*2],scale:r[SEQ_HEAD+i*2+1]&7,oct:r[SEQ_HEAD+i*2+1]>>3,steps:[]};
+    for(let s=0;s<16;s++){if(s>=len){bar.steps.push(emptyStep());continue;}
+      const o=SEQ_HEAD+nb*2+(i*len+s)*w,mask=r[o]|(r[o+1]<<7),degs=[],x=r[o+2];for(let d=0;d<13;d++)if(mask&(1<<d))degs.push(d);
+      bar.steps.push({degs,vel:(x&64?0:2)+(x&1),sl:!!(x&2),oc:x&4?1:x&8?-1:0,pr:PROBS[(x>>4)&3],cond:w===4?r[o+3]:0});}
+    bars.push(bar);}
+  return {name:nameOf(r.slice(2,2+SEQ_NAME))||'Sequence',channel:r[24]||1,chord:!!(f&8),
+    pc:f&1?String(r[17]):'',msb:f&1&&f&2?String(r[15]):'',lsb:f&1&&f&4?String(r[16]):'',
+    bpm:(r[22]<<7|r[23])||120,swing:r[20],gate:r[21],len,bars};
+}
+/* a sequence from the step sequencer's .json ("jx08-sequence" v1, "midi-sequence" v2 and v3), checked; throws a message */
+function parseSeqJSON(text){
+  let o;try{o=typeof text==='string'?JSON.parse(text):text;}catch(e){throw new Error('This file is not JSON');}
+  if(!o||!['jx08-sequence','midi-sequence'].includes(o.format)||!(Array.isArray(o.bars)&&o.bars.length)&&!Array.isArray(o.steps))throw new Error('This file is not a sequence from the step sequencer');
+  return normSeq(o,true);
+}
+/* o: a file of the step sequencer (file true) or a sequence of a setup file. Older setups (v1.5 test builds) had synth/preset. */
+function normSeq(o,file){
+  const num=(v,lo,hi,d)=>{if(v===null||v===undefined||v==='')return d;v=Number(v);return Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d;};
+  const gen=v=>{const x=num(v,0,127,null);return x===null?'':String(x);};
+  const q={name:String(o.name||'Sequence').slice(0,80),channel:num(o.channel,1,16,1),chord:!!o.chord,pc:'',msb:'',lsb:'',
+    bpm:num(o.bpm,40,240,120),swing:num(o.swing,50,75,50),gate:num(o.gate,1,100,50),len:num(o.length??o.len,1,16,16)};
+  const pr=o.program&&typeof o.program==='object'?o.program:null;
+  let p=null;
+  if(file&&pr&&pr.pc!=null&&Number.isFinite(+pr.pc))p={pc:pr.pc,msb:pr.bankMsb,lsb:pr.bankLsb};
+  else if(!file&&o.pc!==undefined&&o.pc!=='')p={pc:o.pc,msb:o.msb,lsb:o.lsb};
+  if(!p&&(o.synth==='jx08'||!o.synth)&&parsePreset(o.preset)){const x=presetProgram(o.preset);p={pc:x.pc,msb:x.bankMsb,lsb:x.bankLsb};}
+  if(p){q.pc=gen(p.pc);q.msb=gen(p.msb);q.lsb=gen(p.lsb);}
+  const src=Array.isArray(o.bars)&&o.bars.length?o.bars.slice(0,MAX_BARS):[{root:o.root,scale:o.scale,octave:o.octave,steps:o.steps}];
+  q.bars=src.map(ob=>{ob=ob&&typeof ob==='object'?ob:{};
+    const sc=typeof ob.scale==='number'?num(ob.scale,0,5,0):Math.max(0,SCALE_KEYS.indexOf(ob.scale));
+    const b={root:num(ob.root,0,11,0),scale:sc,oct:num(ob.octave??ob.oct,0,5,2)},max=12,arr=Array.isArray(ob.steps)?ob.steps:[];
+    b.steps=Array.from({length:16},(_,i)=>{const s=arr[i]||{},st=emptyStep();
+      const ds=Array.isArray(s.degs)?s.degs:Array.isArray(s.degrees)?s.degrees:(s.degree===null||s.degree===undefined?[]:[s.degree]);
+      st.degs=[...new Set(ds.filter(d=>d!==null&&Number.isFinite(+d)).map(d=>num(d,0,max,0)))].sort((x,y)=>x-y);
+      if(Number.isInteger(s.vel)&&s.vel>=0&&s.vel<=3)st.vel=s.vel;
+      else if(Number.isFinite(+s.velocity)&&s.velocity!==null){const v=+s.velocity;st.vel=VELS.reduce((bi,x,i)=>Math.abs(x-v)<Math.abs(VELS[bi]-v)?i:bi,0);}
+      else st.vel=(s.acc??s.accent)?3:2;
+      st.sl=!!(s.sl??s.slide);st.oc=num(s.oc??s.octave,-1,1,0);const p=+(s.pr??s.proba);st.pr=PROBS.includes(p)?p:100;
+      st.cond=typeof s.cond==='number'&&CONDS.includes(s.cond)?s.cond:condOf(s.condition);return st;});
+    return b;});
+  return q;
+}
+/* the step sequencer's file format, v3 (+ velocity and condition per step, which it ignores) */
+function seqToJSON(q){
+  const p=progOf(q);
+  return JSON.stringify({format:'midi-sequence',version:3,name:q.name,synth:'generic',channel:q.channel||null,
+    preset:'',program:p?{...p,verified:true}:null,
+    bpm:q.bpm,swing:q.swing,gate:q.gate,length:q.len,chord:!!q.chord,
+    bars:q.bars.map(b=>({root:b.root,scale:SCALE_KEYS[b.scale],octave:b.oct,
+      steps:b.steps.map(st=>({degrees:st.degs.slice(),notes:notesOf(b,st),accent:st.vel===3,velocity:VELS[st.vel],slide:st.sl,octave:st.oc,proba:st.pr,condition:st.cond?condText(st.cond):null}))})),
+    created:q.created||new Date().toISOString().slice(0,10),modified:new Date().toISOString().slice(0,10),group:q.group||'',tags:[],notes:'',favorite:false},null,2)+'\n';
+}
+/* Settings layout 6 (firmware 1.5), 2000 bytes: header 16, 64 slots x 6 (0-3 top row, then 5 pages x 12 keys of
+   rows 2-4), name 16, then the sequence pool (see seqRecord, ended by a 0 size). A Toggle key's knobs[0] is its own
+   "on" colour and own its "off" colour (OWN_NONE = shared). A Sequencer key (flags 4): cc = sequence 0-15 (127 = none),
+   An FX key has flags 1, + 2 in the FX group, + 8 in Hold mode (on while held).
+   knobs[0] = MIDI channel 0-15, knobs[1] = launch (bits 0-1 start: next bar, next beat, now; 4 = once; 8 = stop at once), own = colour. */
+/* A Sequencer page: its 12 keys have flags 16; the first one holds cc = sequence, knobs[0] = MIDI channel, knobs[1] = launch.
+   In the model they are Sequencer keys with page:true, the 11 others without sequence. The top row belongs to it too. */
 function encode(m){
   const b=new Uint8Array(SIZE);
   b.set([0x4B,LAYOUT,m.channel,m.pageCount,...m.pageColor,m.active,m.muteOff,m.muteOn,...m.push,0]);
-  m.keys.forEach((k,i)=>b.set([(k.fx?1:0)|(k.fx&&k.group?2:0),k.cc,...k.knobs,k.own],16+i*6));
+  m.keys.forEach((k,i)=>b.set([k.page?16:k.seq?4:(k.fx?1:0)|(k.fx&&k.group?2:0)|(k.fx&&k.hold?8:0),k.cc,...k.knobs,k.own],16+i*6));
   b.set(cleanName(m.name).split('').map(c=>c.charCodeAt(0)),NAME_OFF);
+  let o=POOL_OFF;(m.seqs||[]).forEach(q=>{const r=seqRecord(q);if(o+r.length<=SIZE)b.set(r,o);o+=r.length;});
   return b;
 }
 function decode(b){
   if(b[0]!==0x4B||b[1]!==LAYOUT)throw new Error('Unknown settings layout');
   const keys=[];
-  for(let i=0;i<SLOTS;i++){const o=16+i*6;keys.push({fx:!!(b[o]&1),group:!!(b[o]&2),cc:b[o+1],knobs:[b[o+2],b[o+3],b[o+4]],own:b[o+5]});}
-  return {name:nameOf(b.slice(NAME_OFF,NAME_OFF+NAME_LEN))||'Knobix',channel:b[2],pageCount:b[3],pageColor:[...b.slice(4,9)],active:b[9],muteOff:b[10],muteOn:b[11],push:[...b.slice(12,15)],keys};
+  for(let i=0;i<SLOTS;i++){const o=16+i*6;const k={fx:!!(b[o]&1),seq:b[o]===4||b[o]===16,page:b[o]===16,group:!!(b[o]&2),hold:!!(b[o]&8),cc:b[o+1],knobs:[b[o+2],b[o+3],b[o+4]],own:b[o+5]};if(k.seq)k.knobs[1]=launchOf(k);keys.push(k);}
+  const seqs=[];let o=POOL_OFF;
+  while(o+2<=SIZE){const size=b[o]|(b[o+1]<<7);if(!size)break;
+    const r=b.slice(o,o+size),nb=r[19],len=r[18];
+    if(seqs.length>=NSEQ||size<SEQ_HEAD||o+size>SIZE||len<1||len>16||nb<1||nb>MAX_BARS||size!==SEQ_HEAD+nb*2+nb*len*(r[14]&32?4:3))throw new Error('Bad sequence memory');
+    seqs.push(seqFromRecord(r));o+=size;}
+  return {name:nameOf(b.slice(NAME_OFF,NAME_OFF+NAME_LEN))||'Knobix',channel:b[2],pageCount:b[3],pageColor:[...b.slice(4,9)],active:b[9],muteOff:b[10],muteOn:b[11],push:[...b.slice(12,15)],keys,seqs};
 }
 const cleanName=n=>(String(n||'').replace(/[^\x20-\x7E]/g,'').trim().slice(0,NAME_LEN))||'Knobix';
 const nameOf=a=>String.fromCharCode(...[...a].filter(c=>c>=32&&c<=126)).trim();
@@ -129,18 +350,18 @@ const clamp=v=>Math.max(0,Math.min(127,parseInt(v,10)||0));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- state ---------- */
-const S={online:false,choices:null,lastName:'',setupName:'',dir:null,dirFiles:[],dirState:'none',screen:'connect',midi:null,inp:null,out:null,demo:false,fw:'',model:defaults(),saved:null,page:0,sel:'k4',view:'idle',busy:'',error:''};
+const S={online:false,choices:null,lastName:'',setupName:'',dir:null,dirFiles:[],dirState:'none',screen:'connect',midi:null,inp:null,out:null,demo:false,fw:'',model:defaults(),saved:null,page:0,sel:'k4',view:'idle',busy:'',error:'',sq:0,bar:0,playing:false,assign:null,importFor:null,lib:{dir:null,state:'none',items:[],groups:[]},pop:null,ovl:null};
 const $=id=>document.getElementById(id);
 
 /* ---------- simulated keyboard (for trying the configurator without hardware) ----------
-   Speaks the same SysEx protocol as firmware v1.4, keeps a "saved" copy like the EEPROM. */
+   Speaks the same SysEx protocol as firmware v1.5, keeps a "saved" copy like the EEPROM. */
 const SIM={on:false,devs:[],access:null};
 function simDevice(name){
   const live=encode({...defaults(),name});
   const d={name,live,ee:live.slice(),staging:live.slice(),plugged:true,ports:null};
   d.handle=b=>{
     const cmd=b[4],p=b.slice(5,b.length-1),R=(c,arr)=>[...HDR,c,...arr,0xF7];
-    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,4,LAYOUT,SIZE&127,SIZE>>7]);}
+    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,5,LAYOUT,SIZE&127,SIZE>>7,3]);}
     if(cmd===2){const off=p[0]|(p[1]<<7),len=p[2];if(len>32||off+len>SIZE)return R(0x42,[p[0],p[1],0]);return R(0x42,[p[0],p[1],len,...d.live.slice(off,off+len)]);}
     if(cmd===3){const off=p[0]|(p[1]<<7),len=p[2];let st=1;if(len<=32&&p.length===3+len&&off+len<=SIZE){d.staging.set(p.slice(3),off);st=0;}return R(0x43,[p[0],p[1],st]);}
     if(cmd===4){let ok=true;try{const m=decode(d.staging);ok=m.pageCount>=1&&m.pageCount<=MAXP;}catch(e){ok=false;}if(ok)d.live=d.staging.slice();else d.staging=d.live.slice();return R(0x44,[ok?0:1]);}
@@ -178,21 +399,12 @@ function simAct(a){
   if(a==='simplug'){SIM.devs.filter(x=>!x.plugged).forEach(simPlug);return simFire();}
   if(a==='simsecond'&&SIM.devs.length<2){const e=simDevice('Knobix B');SIM.devs.push(e);simPlug(e);return simFire();}
 }
-function vSim(){
-  if(!SIM.on)return '';
-  const plugged=SIM.devs.some(x=>x.plugged);
-  return `<div style="position:fixed;left:16px;bottom:16px;z-index:5;background:#23262b;border:1px solid #3a3d42;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.5)">
-   <span class="small" style="color:#ffd21f">Simulated keyboard</span>
-   ${plugged?'<button class="btn" data-act="simunplug">Unplug</button>':'<button class="btn" data-act="simplug">Plug back in</button>'}
-   ${SIM.devs.length<2?'<button class="btn" data-act="simsecond">Plug a second Knobix</button>':''}</div>`;
-}
-/* in-memory “saved configuration” folder for the simulation */
 const simFiles=new Map();
 const simDir={name:'saved configuration',kind:'directory',
   async *entries(){for(const n of simFiles.keys())yield [n,{kind:'file'}];},
   async getFileHandle(n,o){if(!simFiles.has(n)&&!(o&&o.create))throw new Error('Not found');return {getFile:async()=>({text:async()=>simFiles.get(n)}),createWritable:async()=>{let t='';return {write:async x=>{t+=x;},close:async()=>{simFiles.set(n,t);}};}};},
   async getDirectoryHandle(){return simDir;},queryPermission:async()=>'granted',requestPermission:async()=>'granted'};
-simFiles.set('Knobix Factory v1.4.json',JSON.stringify({knobix:4,name:'Knobix Factory v1.4',firmware:'1.4',saved:'factory',settings:defaults()},null,1));
+simFiles.set('Knobix Factory v1.5.json',JSON.stringify({knobix:6,name:'Knobix Factory v1.5',firmware:'1.5',saved:'factory',settings:defaults()},null,1));
 
 /* ---------- MIDI link ---------- */
 let waiters=[];
@@ -202,11 +414,14 @@ function onMidi(e,port){
     /* match the reply to its request (command, and offset/length for reads and writes): a late or doubled
        reply, e.g. from the old port Chrome keeps after a replug, must not answer another request */
     const body=d.slice(5,d.length-1);
+    if(d[4]===0x47){if(port===S.inp&&body.length>=4){S.kv={[body[0]]:{pads:!!body[1],bar:body[2],oct:body[3]-2}};if(S.screen==='edit'&&S.page===body[0]&&!pulling)render();}return;}
+    if(d[4]===0x46){if(port===S.inp)fromKeys(body[0]);return;}
     const w=waiters.find(w=>w.cmd===d[4]&&(!w.match||w.match(body)));
     if(!w&&(d[4]===0x42||d[4]===0x43))return;
     if(w){waiters=waiters.filter(x=>x!==w);w.res({d:d.slice(5,d.length-1),port});}
     return;
   }
+  if(port===S.inp&&d.length>=3&&((d[0]&0xF0)===0x90||(d[0]&0xF0)===0x80))return kbNote(d,e.timeStamp||performance.now());
   if(port===S.inp&&(d[0]&0xF0)===0xB0&&d.length>=3)follow(d[1]);
 }
 function reqRaw(cmd,payload=[],ms=1000,out=S.out){
@@ -231,14 +446,22 @@ async function readAll(){
   }
   return b;
 }
+/* S.sent = the bytes Knobix holds (its live settings, also its work buffer): only changed chunks are written */
+const NO_HOLD='Hold mode needs a newer Knobix firmware: flash knobix_v1.5.bin first';
+const NO_PAGE='Sequencer pages need a newer Knobix firmware: flash knobix_v1.5.bin first';
 async function writeAll(bytes){
+  if(!S.canHold)for(let i=0;i<SLOTS;i++)if(bytes[16+i*6]&8)throw new Error(NO_HOLD);
+  if(!S.canPage)for(let i=4;i<SLOTS;i++)if(bytes[16+i*6]===16)throw new Error(NO_PAGE);
+  const had=S.sent;S.sent=null;
   for(let off=0;off<SIZE;off+=32){
     const len=Math.min(32,SIZE-off);
+    if(had&&bytes.slice(off,off+len).every((v,i)=>v===had[off+i]))continue;
     const r=await req(3,[off&127,off>>7,len,...bytes.slice(off,off+len)]);
     if(r[2]!==0)throw new Error('Write refused at '+off);
   }
   const a=await req(4);
-  if(a[0]!==0)throw new Error('Knobix refused these settings');
+  if(a[0]!==0){S.sent=had;throw new Error('Knobix refused these settings');}
+  S.sent=bytes.slice();
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* after a replug the browser can keep the old, disconnected port: only use connected ones */
@@ -256,7 +479,7 @@ async function scan(access){
     if(h[2]!==LAYOUT||(h[3]|(h[4]<<7))!==SIZE){found.push({out,inp:r.port,fw,old:true});continue;}
     let name='Knobix';
     try{const n=await reqRaw(2,[NAME_OFF&127,NAME_OFF>>7,NAME_LEN],800,out);name=nameOf(n.d.slice(3,3+NAME_LEN))||'Knobix';}catch(e){}
-    found.push({out,inp:r.port,fw,name});
+    found.push({out,inp:r.port,fw,name,canHold:!!((h[5]||0)&1),canPage:!!((h[5]||0)&2)}); /* h[5] = features, bit 0: FX Hold mode, bit 1: Sequencer pages */
   }
   return found;
 }
@@ -274,8 +497,8 @@ async function connectOnce(auto){
     let list=[];
     for(let i=0;i<6;i++){list=await scan(access);if(list.length)break;await sleep(500);}
     const ok=list.filter(x=>!x.old);
-    if(!list.length)throw new Error(live(access.outputs).length?'Knobix did not answer. It may still run an older firmware: flash knobix_v1.4.bin first.':'No MIDI device named “Knobix” found. Plug it in, then try again.');
-    if(!ok.length)throw new Error('This Knobix runs firmware '+list[0].fw+' with another settings layout. Flash knobix_v1.4.bin.');
+    if(!list.length)throw new Error(live(access.outputs).length?'Knobix did not answer. It may run an older firmware, or another tab or program may be using it.':'No MIDI device named “Knobix” found. Plug it in, then try again.');
+    if(!ok.length)throw new Error('This Knobix runs firmware '+list[0].fw+'. First save its setup with the v1.4.1 configurator (Downloads, All releases on GitHub): flashing resets the keyboard. Then flash knobix_v1.5.bin and load the setup here.');
     const again=auto&&ok.find(x=>x.name===S.lastName);
     if(ok.length===1||again){S.busy='';return link(again||ok[0]);}
     S.choices=ok;S.screen='connect';
@@ -287,16 +510,69 @@ async function connectOnce(auto){
 async function link(dev){
   S.busy='Reading settings…';render();
   try{
-    S.inp=dev.inp;S.out=dev.out;S.fw=dev.fw;S.choices=null;
-    const bytes=await readAll();
+    S.inp=dev.inp;S.out=dev.out;S.fw=dev.fw;S.canHold=dev.canHold;S.canPage=dev.canPage;S.kv=null;S.keyFlags=0;S.choices=null;
+    const bytes=await readAll();S.sent=bytes.slice();
     const keepEdits=S.wasLinked&&S.screen!=='connect'&&!S.online&&dirty();
-    if(keepEdits){S.saved=bytes;S.online=true;preview();toast('Knobix is back: your unsaved changes were sent to it');}
-    else{S.model=decode(bytes);S.saved=bytes;S.page=0;}
+    const own=canon(bytes),moved=keepEdits&&own.some((v,i)=>v!==S.saved[i]); /* changed on its keys and saved while it was away */
+    if(moved){pushUndo('Loaded from Knobix',snap());S.model=decode(bytes);S.saved=own;S.page=Math.min(S.page,S.model.pageCount-1);toast('Knobix was changed meanwhile: its version is shown',['Use the editor’s instead','undo']);}
+    else if(keepEdits){S.saved=own;S.online=true;preview();toast('Knobix is back: your unsaved changes were sent to it');}
+    else{S.model=decode(bytes);S.saved=own;S.page=0;PAGE_KEEP={};}
     S.online=true;S.demo=false;S.wasLinked=true;S.lastName=S.model.name;
     if(S.screen==='connect')S.screen='edit';
   }catch(e){S.inp=S.out=null;S.error=e.message||String(e);}
   S.busy='';render();
 }
+/* the editor's own bytes for these settings: what "saved" is compared with */
+const canon=b=>encode(decode(b));
+/* what both sides changed since base, put together; the same thing changed on both: Knobix wins */
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function merge3(base,mine,theirs){
+  if(same(mine,base))return theirs;if(same(theirs,base)||same(mine,theirs))return mine;
+  const o=x=>x&&typeof x==='object';if(!o(base)||!o(mine)||!o(theirs))return theirs;
+  if(Array.isArray(theirs)){if(base.length!==mine.length||base.length!==theirs.length||!o(theirs[0]))return theirs;return theirs.map((t,i)=>merge3(base[i],mine[i],t));}
+  const r={};for(const k in theirs)r[k]=merge3(base[k],mine[k],theirs[k]);return r;
+}
+/* the keys only change the sequences: reads the first block (which tells Knobix that we are up to date), then the used part of the pool */
+async function readSeqs(known){
+  const b=known.slice(),get=async off=>{const len=Math.min(32,SIZE-off),r=await req(2,[off&127,off>>7,len]);if(r[2]!==len)throw new Error('Read refused at '+off);b.set(r.slice(3,3+len),off);};
+  await get(0);
+  let end=POOL_OFF,at=POOL_OFF;
+  for(;at<SIZE;){
+    if(S.keyFlags)return null; /* changed again meanwhile: start over */
+    while(end+2>at&&at<SIZE){await get(at);at+=32;}
+    while(end+2<=at){const n=b[end]|(b[end+1]<<7);if(!n){b.fill(0,at);return b;}end+=n;if(end+2>SIZE)break;}
+    if(end+2>SIZE&&at>=SIZE)break;
+  }
+  return b;
+}
+/* Knobix says that its keys changed (1) or saved (2) the settings: read them again, and keep what was changed here meanwhile */
+let pulling=false;
+async function fromKeys(flags){
+  S.keyFlags|=flags;S.keyAt=Date.now();
+  if(pulling||!S.online)return;
+  pulling=true;
+  try{
+    while(S.keyFlags&&S.online){
+      while(pushing)await sleep(10);
+      const f=S.keyFlags;S.keyFlags=0;
+      const known=S.sent,b=known?await readSeqs(known):await readAll();
+      if(!b||S.keyFlags){S.keyFlags|=f;continue;} /* changed again while reading */
+      const theirs=decode(b),m=known?merge3(decode(known),decode(encode(S.model)),theirs):theirs,before=snap();S.sent=b;
+      if(poolUsed(m)>POOL)Object.assign(m,theirs);
+      if(!same(m,theirs))preview(); /* what was changed here goes to Knobix now */
+      if(JSON.stringify(encode(m))!==JSON.stringify(encode(S.model))){
+        const top=S.undo[S.undo.length-1];
+        if(!(top&&top.label===KEYS_LABEL&&Date.now()-S.keyUndo<3000))pushUndo(KEYS_LABEL,before);else S.redo=[];
+        S.keyUndo=Date.now();S.model=m;
+      }
+      if(f&2){S.saved=canon(b);toast('Saved on Knobix');}
+      const el=document.activeElement;
+      if(el&&el.tagName==='INPUT'&&/^(text|number|search)$/.test(el.type))el.addEventListener('blur',()=>render(),{once:true});else render();
+    }
+  }catch(e){if(S.online)toast(e.message);}
+  pulling=false;if(S.online&&S.sent&&encode(S.model).some((v,i)=>v!==S.sent[i]))preview();
+}
+const KEYS_LABEL='Changed on Knobix';
 function onPorts(){
   if(!S.midi)return;
   if(S.online&&S.out&&S.out.state==='disconnected')return lost();
@@ -312,20 +588,22 @@ async function reconnect(){
   if(!S.online&&S.screen!=='connect'){toast(S.error||'Knobix not found. Plug it in, then try again.');S.error='';render();}
 }
 function lost(){
+  AU.clkOut=null;kbQuiet();
   S.online=false;S.inp=S.out=null;S.fw='';waiters=[];pushing=false;
   toast('Knobix was unplugged. Plug it back in: it reconnects by itself.');render();
 }
 function demo(){S.demo=true;S.online=false;S.wasLinked=false;S.fw='';S.model=defaults();S.saved=encode(S.model);S.screen='edit';S.error='';render();}
-function disconnect(){S.wasLinked=false;S.online=false;S.choices=null;S.inp=S.out=null;S.screen='connect';render();}
+function disconnect(){clockStop();kbQuiet();S.wasLinked=false;S.online=false;S.choices=null;S.inp=S.out=null;S.screen='connect';render();}
 
 /* live preview: push edits to Knobix RAM (not saved) */
 let pushT=null,pushing=false,pushAgain=false;
 function preview(){clearTimeout(pushT);pushT=setTimeout(sendPreview,150);}
 async function sendPreview(){
   if(S.demo||!S.out||!S.online)return;
+  if(pulling){preview();return;} /* after the read */
   if(pushing){pushAgain=true;return;}
   pushing=true;
-  try{await writeAll(encode(S.model));}catch(e){toast(e.message);}
+  try{await writeAll(encode(S.model));}catch(e){await sleep(80);if(!(S.keyAt&&Date.now()-S.keyAt<1500))toast(e.message);} /* refused because a key was used: fromKeys reads it */
   pushing=false;
   if(pushAgain){pushAgain=false;sendPreview();}
 }
@@ -341,29 +619,44 @@ const dirty=()=>!S.saved||encode(S.model).some((v,i)=>v!==S.saved[i]);
 /* ---------- helpers on the model ---------- */
 function slotOf(i,page){return i<4?i:4+page*KPP+(i-4);}
 function usedSlots(m){const a=[];for(let s=0;s<4+m.pageCount*KPP;s++)a.push(s);return a;}
-function where(s){if(s<4)return 'Top row, key '+(s+1);const j=(s-4)%KPP;return 'Page '+(Math.floor((s-4)/KPP)+1)+', row '+(2+(j>>2))+', key '+((j&3)+1);}
+function where(s){if(s>=4&&S.model.keys[s].page)return 'Page '+((s-4)/KPP+1);if(s<4)return 'Top row, key '+(s+1);const j=(s-4)%KPP;return 'Page '+(Math.floor((s-4)/KPP)+1)+', row '+(2+(j>>2))+', key '+((j&3)+1);}
 /* Toggle keys with the same CC on other pages share their on/off state */
-function twins(m,s){const k=m.keys[s];return usedSlots(m).filter(t=>t!==s&&t>=4&&s>=4&&!k.fx&&!m.keys[t].fx&&m.keys[t].cc===k.cc&&Math.floor((t-4)/KPP)!==Math.floor((s-4)/KPP));}
+const isToggle=k=>!k.fx&&!k.seq;
+function twins(m,s){const k=m.keys[s];return usedSlots(m).filter(t=>t!==s&&t>=4&&s>=4&&isToggle(k)&&isToggle(m.keys[t])&&m.keys[t].cc===k.cc&&Math.floor((t-4)/KPP)!==Math.floor((s-4)/KPP));}
+function seqNumbers(m){const n={};let k=0;usedSlots(m).forEach(s=>{if(m.keys[s].seq)n[s]=++k;});return n;}
 function fxNumbers(m){const n={};let k=0;usedSlots(m).forEach(s=>{if(m.keys[s].fx)n[s]=++k;});return n;}
-function freeCCs(m,count){const u=new Set();usedSlots(m).forEach(s=>{const k=m.keys[s];u.add(k.cc);if(k.fx)k.knobs.forEach(v=>u.add(v));});const o=[];for(let v=40;v<128&&o.length<count;v++)if(!u.has(v))o.push(v);return o;}
-function whoUses(m,cc,self){const o=[],tw=twins(m,self);usedSlots(m).forEach(s=>{const k=m.keys[s];if(k.cc===cc&&s!==self&&!tw.includes(s))o.push(where(s));if(k.fx)k.knobs.forEach((v,n)=>{if(v===cc)o.push(where(s)+' (Param '+(n+1)+')');});});return o;}
+function freeCCs(m,count){const u=new Set();usedSlots(m).forEach(s=>{const k=m.keys[s];if(k.seq)return;u.add(k.cc);if(k.fx)k.knobs.forEach(v=>u.add(v));});const o=[];for(let v=40;v<128&&o.length<count;v++)if(!u.has(v))o.push(v);return o;}
+function whoUses(m,cc,self){const o=[],tw=twins(m,self);usedSlots(m).forEach(s=>{const k=m.keys[s];if(k.seq)return;if(k.cc===cc&&s!==self&&!tw.includes(s))o.push(where(s));if(k.fx)k.knobs.forEach((v,n)=>{if(v===cc)o.push(where(s)+' (Param '+(n+1)+')');});});return o;}
 function groupLabel(m){const g=m.push.map((v,n)=>v===3?'Param '+(n+1):null).filter(Boolean);return g.length?'Part of the '+g.join(' and ')+' group':'Part of the FX group';}
 function keyColor(m,i,page,view,firstFx){
   const s=slotOf(i,page),k=m.keys[s];
   if(k.fx)return view==='idle'?'#ff2d2d':(s===firstFx?'#2f5bff':'#2bd65a');
+  if(k.seq)return view==='idle'?dimCol(PAL[k.own]||PAL[SEQ_COLOR]):(PAL[k.own]||PAL[SEQ_COLOR]);
   if(s<4)return PAL[view==='idle'?m.muteOff:m.muteOn];
   return PAL[view==='idle'?(k.own!==OWN_NONE?k.own:m.pageColor[page]):(k.knobs[0]!==OWN_NONE?k.knobs[0]:m.active)];
 }
-function edit(fn){fn(S.model);render();preview();}
+const dimCol=c=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.35).toString(16).padStart(2,'0')).join('');
+function edit(fn,label){
+  const before=snap(),was=JSON.stringify(before.m);fn(S.model);tidySeqs(S.model);
+  if(poolUsed(S.model)>POOL||S.model.seqs.length>NSEQ){S.model=before.m;toast('Knobix memory is full ('+POOL+' bytes for sequences): remove bars or steps, or delete a sequence');}
+  else if(S.screen==='seqs'&&JSON.stringify(S.model)!==was)pushUndo(label||S.editLabel||'Edit',before);
+  render();preview();
+}
+/* one semitone or octave up or down, on one bar; false if out of range */
+function transposeBar(b,semi){
+  if(Math.abs(semi)===12){const o=b.oct+Math.sign(semi);if(o<0||o>5)return false;b.oct=o;return true;}
+  let r=b.root+semi,o=b.oct;if(r>11){r-=12;o++;}if(r<0){r+=12;o--;}if(o<0||o>5)return false;b.root=r;b.oct=o;return true;
+}
 /* a CC arrived from Knobix: select the control that sent it */
 function follow(cc){
   if(S.screen!=='edit')return;
   const m=S.model;
   for(const s of usedSlots(m)){
     const k=m.keys[s];
+    if(k.seq)continue;
     if(k.fx){const n=k.knobs.indexOf(cc);if(n>=0){S.sel='n'+n;return render();}}
   }
-  const all=usedSlots(m).filter(s=>m.keys[s].cc===cc);
+  const all=usedSlots(m).filter(s=>!m.keys[s].seq&&m.keys[s].cc===cc);
   const hit=all.find(s=>s<4||Math.floor((s-4)/KPP)===S.page)??all[0]; /* prefer the page on screen */
   if(hit===undefined)return;
   if(hit>=4){S.page=Math.floor((hit-4)/KPP);S.sel='k'+(4+(hit-4)%KPP);}else S.sel='k'+hit;
@@ -371,112 +664,504 @@ function follow(cc){
 }
 
 /* ---------- views ---------- */
-function colourTabs(){
-  return `<div><b>LED colours</b><div class="seg" style="margin-top:8px"><button class="${S.view==='idle'?'on':''}" style="flex:1" data-act="view" data-v="idle">Idle (off)</button><button class="${S.view==='active'?'on':''}" style="flex:1" data-act="view" data-v="active">Active (on)</button></div></div>`;
+const IC={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',dots:'<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+  lib:'<path d="M4 5h5v14H4zM10 5h4v14h-4zM15.5 5.5l3.6-1 3 13.6-3.6 1z"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+  undo:'<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/>',redo:'<path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 000 10h3"/>',
+  play:'<path d="M7 5l12 7-12 7z" fill="currentColor"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/>',
+  dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/><circle cx="15" cy="9" r="1" fill="currentColor"/><circle cx="9" cy="15" r="1" fill="currentColor"/>',
+  erase:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
+  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  edit:'<path d="M4 20h4l11-11-4-4L4 16z"/>',key:'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor"/>',
+  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',caret:'<path d="M7 10l5 5 5-5"/>',file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+  minus:'<path d="M5 12h14"/>',refresh:'<path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6"/>'};
+const icon=(n,s=18)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const ledc=(c,s=8)=>`<span class="led on" aria-hidden="true" style="width:${s}px;height:${s}px;background:${c};color:${c}"></span>`;
+const lbl=t=>`<span class="lbl">${t}</span>`;
+const row=(label,ctl)=>`<div class="row"><span>${label}</span>${ctl}</div>`;
+const sec=(title,inner,right='')=>`<section class="sec"><div class="sh">${lbl(title)}${right}</div>${inner}</section>`;
+const ibtn=(ic,act,label,v,extra='')=>`<button class="btn ic${extra}" data-act="${act}"${v!==undefined?` data-v="${v}"`:''} aria-label="${label}" title="${label}">${icon(ic)}</button>`;
+/* a button that opens a small menu below it */
+function popw(id,btn,content,left){return `<div class="pw">${btn}${S.pop===id?`<div class="pop${left?' left':''}" role="menu">${content}</div>`:''}</div>`;}
+const mi=(t,act,v,ic,cls='')=>`<button class="mi ${cls}" role="menuitem" data-act="${act}"${v!==undefined?` data-v="${esc(v)}"`:''}>${ic?icon(ic,16):''}${t}</button>`;
+/* dropdown list drawn by the page (no system menu). Choosing calls act(act, dv or value, {value}) like a <select> did */
+function dd(act,cur,opts,label,w,dv,face,title,disabled){
+  const id='dd-'+act+(dv!==undefined?'-'+dv:''),c=opts.find(o=>String(o[0])===String(cur));
+  const b=`<button class="colbtn dd" data-act="pop" data-v="${id}" data-dd="${act}" data-value="${esc(cur)}" aria-haspopup="true" aria-expanded="${S.pop===id}" aria-label="${esc(label)}" title="${esc(label)}" ${w?`style="width:${w}px;min-width:0"`:'style="min-width:0"'} ${disabled?'disabled':''}><span class="ddv">${esc(face||(c?c[1]:'—'))}</span>${icon('caret',14)}</button>`;
+  return popw(id,b,(title?`<div class="hd">${lbl(esc(title))}</div>`:'')+opts.map(([v,l])=>`<button class="mi ${String(v)===String(cur)&&!face?'on':''}" role="menuitemradio" aria-checked="${String(v)===String(cur)&&!face}" data-act="ddpick" data-v="${esc(act+'|'+(dv??'')+'|'+v)}">${esc(l)}</button>`).join(''));
 }
-function swatches(cur,act,extra,label='Page',title='Same as page'){
-  return '<div class="sw">'+(extra?`<button class="${cur===OWN_NONE?'on':''}" data-act="${act}" data-v="${OWN_NONE}" title="${title}" aria-label="${title}" style="background:#0b0c0e">${label}</button>`:'')+
-    PAL.map((c,i)=>`<button class="${cur===i?'on':''}" data-act="${act}" data-v="${i}" title="${PNAME[i]}" aria-label="${PNAME[i]}" style="background:${c}"></button>`).join('')+'</div>';
+/* colour picker: a dropdown with the 10 LED colours (and an optional “page” choice) */
+function colPick(id,cur,act,none){
+  const name=cur===OWN_NONE?none:PNAME[cur]||'—',c=cur===OWN_NONE?'#2c2e33':PAL[cur];
+  const b=`<button class="colbtn" data-act="pop" data-v="${id}" aria-haspopup="true" aria-expanded="${S.pop===id}"><span style="display:inline-flex;align-items:center;gap:8px"><i class="sw" style="background:${c}"></i>${esc(name)}</span>${icon('caret',14)}</button>`;
+  const grid=`<div class="pal">${none?`<button class="pg ${cur===OWN_NONE?'on':''}" data-act="${act}" data-v="${OWN_NONE}">${esc(none)}</button>`:''}${PAL.map((x,i)=>`<button class="${cur===i?'on':''}" data-act="${act}" data-v="${i}" title="${PNAME[i]}" aria-label="${PNAME[i]}" style="background:${x}"></button>`).join('')}</div>`;
+  return popw(id,b,grid);
 }
 function keyboard(m,page,view,interactive){
   const fxn=fxNumbers(m);let first=null;
   if(interactive&&S.sel[0]==='k'){const s0=slotOf(+S.sel.slice(1),page);if(m.keys[s0].fx)first=s0;} /* only the selected FX key is blue */
   let keys='';
-  for(let i=0;i<16;i++){
+  if(isSeqPage(m,page)){ /* what Knobix shows: the 16 steps of a bar, or the pads */
+    const v=viewOf(page);
+    const q=m.seqs[m.keys[pageHead(page)].cc],b=q&&(q.bars[v.bar]||q.bars[0]),c=PAL[pageCol(m,page)],mix=v=>'#'+[1,3,5].map(o=>Math.round(parseInt(c.slice(o,o+2),16)*v).toString(16).padStart(2,'0')).join('');
+    const sel=interactive&&S.sel[0]==='k';
+    if(q&&v.pads)for(let i=0;i<16;i++){const n=(3-(i>>2))*4+(i&3),iv=SCALE_IV[b.scale],p=12*(b.oct+1+v.oct+Math.floor(n/iv.length))+b.root+iv[n%iv.length],ok=p>=0&&p<=127,root=n%iv.length===0;
+      const col=!ok?'#111214':root?mix(1):mix(.25),sh=(sel?'0 0 0 1px #4fd2ff':'none')+(ok&&root?',0 0 14px '+col+'66':'');
+      keys+=interactive?`<button class="key" data-act="sel" data-v="k${i}" aria-label="Page ${page+1}, pad ${ok?noteName(p):'unused'}" style="background:${col};color:${root&&DARK[pageCol(m,page)]?'#0a0a0b':'#eeede9'};box-shadow:${sh}">${ok?noteName(p):''}</button>`:`<div class="key" style="background:${col}"></div>`;}
+    else for(let i=0;i<16;i++){const st=q&&i<q.len?b.steps[i]:null,on=st&&st.degs.length,ns=on?notesOf(b,st):[],col=on?mix([.3,.5,.75,1][st.vel]):st?'#26282c':'#111214',lab=on?noteName(ns[0])+(ns.length>1?'+':''):String(i+1);
+      const sh=(sel?'0 0 0 1px #4fd2ff':'none')+(on?',0 0 14px '+col+'66':'');
+      keys+=interactive?`<button class="key" data-act="sel" data-v="k${i}" aria-label="Page ${page+1}, step ${i+1}${on?', '+ns.map(noteName).join(' '):''}" style="background:${col};color:${on&&st.vel>1&&DARK[pageCol(m,page)]?'#0a0a0b':'#c9cace'};box-shadow:${sh}">${lab}</button>`:`<div class="key" style="background:${col}"></div>`;}
+  }else for(let i=0;i<16;i++){
     const s=slotOf(i,page),k=m.keys[s],col=keyColor(m,i,page,view,first);
-    const ci=PAL.indexOf(col),fg=(ci>=0?DARK[ci]:(col==='#2bd65a'))?'#111214':'#fff';
-    const lab=k.fx?'FX '+fxn[s]:'CC '+k.cc,selr=interactive&&S.sel==='k'+i;
-    const sh=(selr?'0 0 0 3px #111214,0 0 0 6px #4fd2ff,':'')+'0 0 16px '+col+'88';
+    const ci=PAL.indexOf(col),fg=(ci>=0?DARK[ci]:(col==='#2bd65a'))?'#0a0a0b':'#fff';
+    const lab=k.fx?'FX '+fxn[s]:k.seq?(m.seqs&&m.seqs[k.cc]?m.seqs[k.cc].name:'No seq'):'CC '+k.cc,selr=interactive&&S.sel==='k'+i;
+    const sh=(selr?'0 0 0 2px #0a0a0b,0 0 0 4px #4fd2ff,':'')+'0 0 14px '+col+'66';
     keys+=interactive?`<button class="key" data-act="sel" data-v="k${i}" aria-label="${esc(lab+', '+where(s))}" style="background:${col};color:${fg};box-shadow:${sh}">${esc(lab)}</button>`
       :`<div class="key" style="background:${col};box-shadow:${sh}"></div>`;
   }
-  const kn=(n,l,t,sz,label)=>{const r=interactive&&S.sel==='n'+n?'0 0 0 3px #111214,0 0 0 6px #4fd2ff':'0 3px 0 rgba(0,0,0,.6)';
-    return interactive?`<button class="knob" data-act="sel" data-v="n${n}" aria-label="${KN[n]} knob" style="left:${l}px;top:${t}px;width:${sz}px;height:${sz}px;box-shadow:${r}">${label}</button>`:`<div class="knob" style="left:${l}px;top:${t}px;width:${sz}px;height:${sz}px"></div>`;};
-  return `<div class="kb"><div class="grid">${keys}</div>${kn(0,377,30,70,'Param 1')}${kn(1,487,30,70,'Param 2')}<div class="bar"></div>${kn(2,392,197,150,'Param 3')}</div>`;
+  const kn=(n,l,t,sz)=>{const r=interactive&&S.sel==='n'+n?'border:2px solid #4fd2ff;':'';
+    return interactive?`<button class="knob" data-act="sel" data-v="n${n}" aria-label="Param ${n+1} knob" style="left:${l}px;top:${t}px;width:${sz}px;height:${sz}px;${r}">Param ${n+1}</button>`:`<div class="knob" style="left:${l}px;top:${t}px;width:${sz}px;height:${sz}px"></div>`;};
+  return `<div class="kb"><div class="grid">${keys}</div>${kn(0,400,34,74)}${kn(1,508,34,74)}<div class="wbar"></div>${kn(2,410,200,160)}</div>`;
 }
 function vConnect(){
-  return `<div class="hero"><div>
-  <h1>Connect your Knobix</h1>
-  <p style="margin:0;font-size:17px;max-width:52ch">Change the colour, the action and the CC number of every key and knob, then save them into the keyboard. No reflashing: Knobix keeps your settings when you plug it into your External Device.</p>
-  <ol style="margin:0;padding-left:22px;color:#cfd0d4"><li>Plug Knobix (firmware v1.4) into this computer.</li><li>Click Connect and allow MIDI with system exclusive messages.</li><li>Edit: the keyboard LEDs follow live. Press Save to Knobix, unplug, plug it into your External Device.</li></ol>
-  <div class="strip"><button class="btn pri" style="min-height:52px;padding:0 28px;font-size:17px" data-act="connect" ${S.busy?'disabled':''}>${S.busy||'Connect Knobix'}</button><button class="btn" style="min-height:52px" data-act="sim">Try with a simulated keyboard</button></div>
-  ${S.error?`<p class="err" style="margin:0">${esc(S.error)}</p>`:''}
-  ${S.choices?`<div class="box" style="display:flex;flex-direction:column;gap:8px"><b>Several Knobix are plugged in. Choose one:</b>${S.choices.map((c,i)=>`<button class="btn" style="text-align:left" data-act="pick" data-v="${i}"><b>${esc(c.name)}</b> <span class="small">firmware ${esc(c.fw)}</span></button>`).join('')}</div>`:''}
-  <div class="box"><b>Works in</b> Chrome, Edge, Opera or Brave on macOS, Windows, Linux and ChromeOS, and Chrome on Android.<br><b>Not supported</b>: Safari and every browser on iPhone or iPad.</div>
-  </div><div style="flex:1 1 520px;display:flex;justify-content:center;overflow-x:auto">${keyboard(defaults(),0,'idle',false)}</div></div>`;
+  return `<div class="hero">
+   <div class="big">knobix</div>
+   <div style="display:flex;align-items:center;gap:10px">${ledc('#ff2d2d')}<span class="mut">No keyboard</span></div>
+   ${S.choices?`<div class="picks">${S.choices.map((c,i)=>`<button class="pickb" data-act="pick" data-v="${i}">${ledc('#2bd65a')}<span style="flex:1;display:flex;flex-direction:column;gap:2px"><span>${esc(c.name)}</span><span class="lbl" style="letter-spacing:.04em;text-transform:none">Firmware ${esc(c.fw)}</span></span></button>`).join('')}</div>`:''}
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn pri lg" data-act="connect" ${S.busy?'disabled':''}>${esc(S.busy||'Connect')}</button><button class="btn lg" data-act="sim">Try without a keyboard</button></div>
+   ${S.error?`<p class="err" style="margin:0;max-width:52ch">${esc(S.error)}</p>`:''}
+   <span class="lbl" style="color:var(--dim)">Chrome · Edge · Web MIDI · firmware 1.5</span>
+  </div>`;
 }
+function header(){
+  const on=S.screen!=='connect';
+  if(!on)return `<div class="wm">knobix</div>`;
+  const tab=(v,t)=>`<button class="${S.screen===v?'on':''}" data-act="tab" data-v="${v}" aria-current="${S.screen===v?'page':'false'}"><span class="led"></span>${t}</button>`;
+  const d=dirty(),n=S.saved?diffCount():0;
+  const devBtn=`<button class="dev" id="status" data-act="pop" data-v="dev" aria-haspopup="true" aria-expanded="${S.pop==='dev'}">${ledc(S.online?'#2bd65a':'#ff2d2d')}<span>${S.online?esc(S.model.name):S.busy||S.connecting?'Connecting…':'No keyboard'}</span>${S.online?`<span class="fw">${esc(S.fw)}${SIM.on?' sim':''}</span>`:''}${icon('caret',14)}</button>`;
+  const menu=`<div class="hd">${lbl(S.online?'Connected':S.demo?'Demo':'Offline')}<span>${S.online?esc(S.model.name)+' · firmware '+esc(S.fw):S.demo?'No keyboard':'Edits are kept here'}</span></div><hr>`
+    +(S.online?mi('Rename…','rename'):'')+(!S.online&&!S.demo?mi('Reconnect','reconnect'):'')+mi(S.demo?'Connect a keyboard':'Disconnect','disconnect');
+  return `<div class="wm">knobix</div><nav class="tabs" aria-label="Sections">${tab('edit','Controls')}${tab('seqs','Sequences')}</nav><div class="grow"></div>
+   ${S.playing&&S.screen==='edit'?`<button class="play on" data-act="sqplay" aria-label="Stop" title="Stop">${icon('stop')}</button>`:''}
+   ${popw('dev',devBtn,menu)}
+   <button class="btn pri" id="save" data-act="save" ${!d||S.busy||!S.online?'disabled':''}>${esc(S.busy||(d||!S.online?'Save':'Saved'))}${d&&n?`<span class="n">${n}</span>`:''}</button>`;
+}
+/* how many settings differ from what Knobix holds (shown on the Save button) */
+function diffCount(){const a=encode(S.model),b=S.saved;let n=0;
+  if(a.slice(0,POOL_OFF).some((v,i)=>v!==b[i]))for(let s=0;s<SLOTS;s++){for(let j=0;j<6;j++)if(a[16+s*6+j]!==b[16+s*6+j]){n++;break;}}
+  for(let i=0;i<16;i++)if(a[i]!==b[i])n++;for(let i=NAME_OFF;i<NAME_OFF+NAME_LEN;i++)if(a[i]!==b[i]){n++;break;}
+  if(a.slice(POOL_OFF).some((v,i)=>v!==b[POOL_OFF+i]))n++;return n;}
 function vInspector(){
   const m=S.model;let h='';
-  if(S.sel[0]==='k'){
-    const i=+S.sel.slice(1),s=slotOf(i,S.page),k=m.keys[s],fxn=fxNumbers(m),pageKey=s>=4;
-    h+=`<div><div class="small">${esc(where(s))}${pageKey?'':' · same on every page'}</div><h2 style="font-size:26px;margin-top:2px">${k.fx?'FX '+fxn[s]:(pageKey?'Toggle '+(i-3):'Toggle')}</h2>
-      <div class="mut">${k.fx?'Tap: on and selected. Double tap: off. The knobs control this FX while it is blue.':'Tap: on (127). Tap again: off (0).'}</div></div>
-      <div><b>Action</b><div class="seg" style="margin-top:8px"><button class="${k.fx?'':'on'}" style="flex:1" data-act="type" data-v="mute">Toggle</button><button class="${k.fx?'on':''}" style="flex:1" data-act="type" data-v="fx">FX</button></div></div>
-      <label class="field"><span><b>${k.fx?'On/off CC':'CC number'}</b><br><span class="small">Channel ${m.channel+1} · sends 127 on, 0 off</span></span><input type="number" min="0" max="127" value="${k.cc}" data-act="cc"></label>`;
-    const d=whoUses(m,k.cc,s);
-    const tw=k.fx?[]:twins(m,s);
-    if(tw.length)h+=`<div class="mut small">Same CC on ${esc(tw.map(t=>'page '+(Math.floor((t-4)/KPP)+1)).join(', '))}: these keys switch on and off together.</div>`;
-    if(d.length)h+=`<div class="warn">CC ${k.cc} is also used by ${esc(d.slice(0,3).join(', '))}. Your External Device will see them as one control.</div>`;
-    if(k.fx){
-      h+=`<div><b>Knobs while this FX is blue</b> <span class="small">values 0 to 127</span>`+k.knobs.map((v,n)=>`<label class="field line"><span>Param ${n+1}</span><input type="number" min="0" max="127" value="${v}" data-act="knob" data-v="${n}"></label>`).join('')+`</div>
-        <div><b>Colours</b> <span class="small">fixed for every FX key</span><div class="legend" style="margin-top:8px"><span><i class="sq" style="width:20px;height:20px;background:#ff2d2d"></i>Off</span><span><i class="sq" style="width:20px;height:20px;background:#2f5bff"></i>On, selected</span><span><i class="sq" style="width:20px;height:20px;background:#2bd65a"></i>On</span></div></div>
-        <label class="check"><input type="checkbox" data-act="ingroup" ${k.group?'checked':''}><span>${groupLabel(m)}</span></label>`;
-    }else if(pageKey){
-      /* the colours shown follow the LED preview: Idle = off colours, Active = on colours */
-      h+=S.view==='idle'
-        ?`<div><b>Page colour</b> <span class="small">all keys of page ${S.page+1} when off</span>${swatches(m.pageColor[S.page],'pagecol')}</div>
-        <div><b>This key when off</b> <span class="small">overrides the page colour</span>${swatches(k.own,'own',true)}</div>`
-        :`<div><b>Page colour</b> <span class="small">all keys of every page when on</span>${swatches(m.active,'activecol')}</div>
-        <div><b>This key when on</b> <span class="small">overrides the page colour</span>${swatches(k.knobs[0],'onown',true)}</div>`;
-    }else{
-      h+=S.view==='idle'
-        ?`<div><b>Top row when off</b> <span class="small">every Toggle key of the top row</span>${swatches(m.muteOff,'muteoff')}</div>`
-        :`<div><b>Top row when on</b> <span class="small">every Toggle key of the top row</span>${swatches(m.muteOn,'muteon')}</div>`;
+  if(S.sel[0]==='k'&&isSeqPage(m,S.page))h+=vSeqPage(m,S.page);
+  else if(S.sel[0]==='k'){
+    const i=+S.sel.slice(1),s=slotOf(i,S.page),k=m.keys[s],fxn=fxNumbers(m),sqn=seqNumbers(m),pageKey=s>=4;
+    const col=keyColor(m,i,S.page,S.view,k.fx?s:null);
+    const title=k.fx?'FX '+fxn[s]:k.seq?(m.seqs[k.cc]?m.seqs[k.cc].name:'Sequencer '+sqn[s]):'Toggle';
+    h+=`<div class="ihead"><div class="t">${ledc(col,14)}<div>${lbl(esc(pageKey?shortWhere(s):'Top row · key '+(s+1)+' · all pages'))}<h2>${esc(title)}</h2></div></div>
+      <div class="seg" role="group" aria-label="Action"><button class="${isToggle(k)?'on':''}" data-act="type" data-v="mute">Toggle</button><button class="${k.fx?'on':''}" data-act="type" data-v="fx">FX</button><button class="${k.seq?'on':''}" data-act="type" data-v="seq">Sequencer</button></div></div>`;
+    if(k.seq)h+=vSeq(m,s,k);
+    else{
+      const d=whoUses(m,k.cc,s),tw=k.fx?[]:twins(m,s);
+      let key=row(k.fx?'On/off CC':'CC',`<input type="number" min="0" max="127" value="${k.cc}" data-act="cc" aria-label="CC">`);
+      if(tw.length)key+=`<div class="small" style="padding:6px 0">Linked with ${esc(tw.map(t=>'page '+(Math.floor((t-4)/KPP)+1)).join(', '))}</div>`;
+      if(d.length)key+=`<div class="note">Also used by ${esc(d.slice(0,3).join(', '))}</div>`;
+      if(k.fx){
+        key=row('Mode',`<div class="seg" role="group" aria-label="FX mode"><button class="${k.hold?'':'on'}" style="flex:none" data-act="fxmode" data-v="toggle" aria-pressed="${!k.hold}" title="Tap: on. Double tap: off">On/Off</button><button class="${k.hold?'on':''}" style="flex:none" data-act="fxmode" data-v="hold" aria-pressed="${!!k.hold}" title="On while the key is held. Quick tap: edit without turning it on">Hold</button></div>`)+key;
+        key+=k.knobs.map((v,n)=>row('Param '+(n+1)+' CC',`<input type="number" min="0" max="127" value="${v}" data-act="knob" data-v="${n}" aria-label="Param ${n+1} CC">`)).join('');
+        key+=row('In FX group',`<label class="switch"><input type="checkbox" data-act="ingroup" ${k.group?'checked':''} aria-label="In the FX group"><span></span></label>`);
+        key+=row('LEDs',`<span class="ctl small">${ledc('#ff2d2d')}Off ${ledc('#2f5bff')}${k.hold?'Edit':'Selected'} ${ledc('#2bd65a')}${k.hold?'Held':'On'}</span>`);
+      }else if(pageKey){
+        key+=row('Off colour',colPick('own',k.own,'own','Page'))+row('On colour',colPick('onown',k.knobs[0],'onown','Default'));
+      }else{
+        key+=row('Off colour',colPick('muteoff',m.muteOff,'muteoff'))+row('On colour',colPick('muteon',m.muteOn,'muteon'));
+      }
+      h+=sec('Key',key);
     }
-    if(pageKey)h+=`<button class="btn danger" style="align-self:flex-start" data-act="delpage">Delete page ${S.page+1}</button>`;
+    if(pageKey)h+=sec('Page '+(S.page+1),pageType(false)+row('Colour',colPick('pagecol',m.pageColor[S.page],'pagecol')),
+      popw('pagemenu',ibtn('dots','pop','Page options','pagemenu',' quiet'),mi('Delete page '+(S.page+1),'delpage',undefined,'erase','danger')));
   }else{
     const n=+S.sel.slice(1),fxn=fxNumbers(m);
-    h+=`<div><div class="small">Knob · same on every page</div><h2 style="font-size:26px;margin-top:2px">${KN[n]} knob</h2></div>
-      <div class="note">Turn: sends Param ${n+1} of the blue FX. Set it on each FX key.</div>
-      <label class="field"><b>Push</b><select data-act="push">${[['prev','Previous page'],['next','Next page'],['group','FX group on/off'],['none','Nothing']].map(([v,l])=>`<option value="${v}" ${PUSH[m.push[n]]===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
-    if(m.push[n]===3){
-      h+=`<div><b>FX in the group</b><div class="small">Push turns the ticked FX on or off together. While the group is on, turning this knob moves their Param 1 together.</div>`+
-        Object.keys(fxn).map(Number).map(s=>`<label class="check line"><input type="checkbox" data-act="grp" data-v="${s}" ${m.keys[s].group?'checked':''}><i class="sq" style="background:#ff2d2d"></i><span><b>FX ${fxn[s]}</b> <span class="small">${esc(where(s))} · turns CC ${m.keys[s].knobs[0]}</span></span></label>`).join('')+'</div>';
-    }
+    h+=`<div class="ihead"><div class="t"><span class="led" style="width:14px;height:14px;border-radius:50%"></span><div>${lbl('Knob · all pages')}<h2>Param ${n+1}</h2></div></div></div>`;
+    let k=row('Turn',`<span class="small">Param ${n+1} of the blue FX</span>`)+row('Push',`${dd('push',PUSH[m.push[n]],[['prev','Previous page'],['next','Next page'],['group','FX group'],['none','Nothing']],'Push',150)}`);
+    h+=sec('Knob',k);
+    if(m.push[n]===3)h+=sec('FX group',Object.keys(fxn).map(Number).map(s=>row(`<span class="ctl">${ledc('#ff2d2d')}FX ${fxn[s]} <span class="small">CC ${m.keys[s].knobs[0]}</span></span>`,`<label class="switch"><input type="checkbox" data-act="grp" data-v="${s}" ${m.keys[s].group?'checked':''} aria-label="FX ${fxn[s]} in the group"><span></span></label>`)).join(''));
   }
+  h+=sec('Keyboard',row('Name',`<button class="btn" data-act="rename" ${S.online||S.demo?'':'disabled'}>${esc(m.name)}${icon('edit',14)}</button>`)+row('On colour',colPick('activecol',m.active,'activecol')));
+  return `<aside class="insp" aria-label="Settings">${h}</aside>`;
+}
+/* value common to all the bars, '' if they differ */
+const common=(q,f)=>q.bars.every(b=>b[f]===q.bars[0][f])?q.bars[0][f]:'';
+function scaleRows(q){
+  const r=common(q,'root'),o=common(q,'oct'),sc=common(q,'scale'),per='Per bar';
+  return row('Root',dd('pgroot',r,NOTE_NAMES.map((n,i)=>[i,n]),'Root note of the page',110,undefined,r===''?per:null))
+    +row('Octave',dd('pgoct',o,[0,1,2,3,4,5].map(x=>[x,r===''?String(x):noteName(12*(x+1)+r)]),'Octave of the page',110,undefined,o===''?per:null))
+    +row('Scale',dd('pgscale',sc,SCALE_EN.map((n,i)=>[i,n]),'Scale of the page',150,undefined,sc===''?per:null));
+}
+/* a page and a key with the same sequence share one playback, on the channel of the one that starts it */
+function chNote(m,s,k){
+  const o=m.seqs[k.cc]?seqUsers(m,k.cc).filter(t=>t!==s&&(k.page||m.keys[t].page)&&m.keys[t].knobs[0]!==k.knobs[0]):[];
+  return o.length?`<div class="note">${esc(shortWhere(o[0]))} plays it on channel ${m.keys[o[0]].knobs[0]+1}</div>`:'';
+}
+const pageType=seq=>row('Type',`<div class="seg" role="group" aria-label="Page type"><button class="${seq?'':'on'}" style="flex:none" data-act="pagetype" data-v="ctl" aria-pressed="${!seq}">Controls</button><button class="${seq?'on':''}" style="flex:none" data-act="pagetype" data-v="seq" aria-pressed="${seq}" title="All 16 keys show and edit the steps of one sequence">Sequencer</button></div>`);
+/* settings of a Sequencer page. Root, octave and scale are those of the sequence, for all its bars */
+function vSeqPage(m,p){
+  const s=pageHead(p),k=m.keys[s],q=m.seqs[k.cc];
+  let h=`<div class="ihead"><div class="t">${ledc(seqCol(m,s),14)}<div>${lbl('Page '+(p+1)+' · 16 keys')}<h2>${esc(q?q.name:'No sequence')}</h2></div></div></div>`;
+  h+=vSeq(m,s,k);
+  h+=sec('Page '+(p+1),pageType(true)+row('Colour',colPick('pagecol',pageCol(m,p),'pagecol')),popw('pagemenu',ibtn('dots','pop','Page options','pagemenu',' quiet'),mi('Delete page '+(p+1),'delpage',undefined,'erase','danger')));
   return h;
+}
+function vSeq(m,s,k){
+  const q=m.seqs[k.cc];
+  const more=mi('New sequence','keynew',undefined,'plus')+mi('Import file…','keyimport',undefined,'up')+mi('From library…','tab','seqs','lib');
+  const sel=`<div class="ctl">${dd('keyseq',q?k.cc:NO_SEQ,[[NO_SEQ,'None'],...m.seqs.map((x,i)=>[i,x.name])],k.page?'Sequence of this page':'Sequence of this key',150)}`
+    +(q?ibtn('edit','sqopen','Edit the sequence',k.cc):'')+popw('keyseqmenu',ibtn('plus','pop','New, import or library','keyseqmenu'),more)+'</div>';
+  let h=sec('Sequence',row('Sequence',sel)+(q?'':`<div class="note">No sequence: this ${k.page?'page':'key'} does nothing</div>`)
+    +(k.page&&q?scaleRows(q):'')
+    +row('MIDI channel',`${dd('seqch',k.knobs[0],Array.from({length:16},(_,c)=>[c,String(c+1)]),'MIDI channel',90)}`)
+    +chNote(m,s,k)+(k.page?'':row('Colour',colPick('seqcol',k.own,'seqcol'))),q?`<span class="small mono">${q.bars.length}×${q.len}${progOf(q)?' · PC '+progOf(q).pc:''}</span>`:'');
+  const l=launchOf(k),seg=(name,opts,cur)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="launch" data-v="${name}:${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
+  h+=sec('Launch',`<div class="lgrid"><span>Start</span>${seg('start',[[0,'Bar'],[1,'Beat'],[2,'Now']],l&3)}<span>Play</span>${seg('play',[[0,'Loop'],[4,'Once']],l&4)}<span>Stop</span>${seg('stop',[[0,'Bar end'],[8,'Now']],l&8)}</div>`);
+  return h;
+}
+const opt=(v,cur,l)=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`;
+function vLib(){
+  const folder=(nm,btns)=>`<div class="ctl"><span class="colbtn" style="flex:1;min-width:0;min-height:32px;padding:0 10px">${icon('folder',14)}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;font-size:13px">${esc(nm)}</span></span>${btns}</div>`;
+  if(!window.showDirectoryPicker&&!S.lib.dir)return `<p class="small" style="margin:0">Needs Chrome or Edge on a computer.</p>`;
+  if(!S.lib.dir)return folder('No folder',`<button class="btn pri" data-act="libpick">Open…</button>`);
+  if(S.lib.state!=='ok')return folder(S.lib.dir.name,`<button class="btn pri" data-act="libunlock">Allow</button>${ibtn('folder','libpick','Other folder')}`);
+  const m=S.model,groups=[...new Set(S.lib.items.map(x=>x.group))],f=(S.lib.find||'').toLowerCase();
+  const rep=i=>m.seqs.length?`${dd('librep','',m.seqs.map((q,j)=>{const u=seqUsers(m,j);return [j,q.name+(u.length?' · '+u.map(shortWhere).join(', '):'')];}),'Replace a sequence of Knobix with this one',null,i,'⇄','Replace in Knobix')}`:'';
+  const item=(x,i)=>{const t=(x.name+' '+x.group+' '+x.file).toLowerCase();return `<div class="li libitem" data-find="${esc(t)}" ${f&&!t.includes(f)?'hidden':''}><span><span>${esc(x.name)}</span><span class="lbl" style="letter-spacing:.04em;text-transform:none">${x.q.bars.length}×${x.q.len}${x.q.chord?' · chords':''} · ${progOf(x.q)?'PC '+progOf(x.q).pc:'no PC'}</span></span>${rep(i)}<button class="btn ic" data-act="libadd" data-v="${i}" aria-label="Send “${esc(x.name)}” to Knobix" title="Send to Knobix">${icon('up',16)}</button></div>`;};
+  return folder(S.lib.dir.name,ibtn('refresh','librefresh','Refresh')+ibtn('folder','libpick','Other folder'))
+    +`<div class="srch">${icon('search',16)}<input type="search" placeholder="Search ${S.lib.items.length} files" value="${esc(S.lib.find||'')}" data-act="libfind" aria-label="Search the library"></div>`
+    +(S.lib.items.length?`<div>${groups.map(g=>(groups.length>1||g?`<div class="libgroup">${lbl(esc(g||S.lib.dir.name))}</div>`:'')+S.lib.items.map((x,i)=>x.group!==g?'':item(x,i)).join('')).join('')}</div>`:`<p class="small" style="margin:0">Empty folder</p>`);
+}
+function vSeqs(){
+  const m=S.model,n=m.seqs.length,used=poolUsed(m);
+  if(S.sq>=n)S.sq=Math.max(0,n-1);
+  const list=m.seqs.map((q,i)=>{const u=seqUsers(m,i),c=u.length?seqCol(m,u[0]):'#3a3c42';
+    return `<div class="sqrow"><button class="sqitem ${i===S.sq?'on':''}" data-act="sqsel" data-v="${i}">${u.length?ledc(c):'<span class="led"></span>'}<span><span>${esc(q.name)}</span><span class="lbl" style="letter-spacing:.04em;text-transform:none">${q.bars.length}×${q.len}${u.length?' · '+esc(u.map(s=>m.keys[s].page?'Page '+((s-4)/KPP+1):'K'+(s<4?s+1:((s-4)%KPP)+5)).join(' ')):''}</span></span></button>${ibtn('x','sqrm','Remove “'+q.name+'” from Knobix',i,' quiet rm')}</div>`;}).join('');
+  const add=mi('New sequence','sqnew',undefined,'plus')+mi('Import files…','sqimport',undefined,'up');
+  const side=`<aside class="sql" aria-label="Sequences">
+    <div class="ctl" style="justify-content:space-between;padding:0 4px 10px">${lbl('In Knobix · '+n+'/'+NSEQ)}${popw('sqadd',ibtn('plus','pop','Add a sequence','sqadd'),add,true)}</div>
+    <div style="display:flex;flex-direction:column;gap:2px">${list||'<p class="small" style="margin:0 4px">Empty</p>'}</div>
+    <div style="padding:12px 4px 4px;display:flex;flex-direction:column;gap:6px"><div class="ctl" style="justify-content:space-between">${lbl('Memory')}<span class="lbl" id="mem" style="letter-spacing:.04em">${used} / ${POOL}</span></div>
+    <div class="gauge" role="img" aria-label="Memory used: ${Math.round(used*100/POOL)} %"><i style="width:${Math.min(100,used*100/POOL)}%;${used>POOL*.9?'background:#ffc08a':''}"></i></div></div>
+    <div class="lsep"></div>
+    <div class="ctl" style="justify-content:space-between;padding:0 4px 10px">${lbl('Library')}${S.lib.state==='ok'&&m.seqs[S.sq]?`<button class="btn quiet" data-act="sqlibsave" style="min-height:28px;padding:0 6px;font-size:13px" title="Save the open sequence in the library">${icon('down',14)}Save open</button>`:''}</div>
+    <div style="display:flex;flex-direction:column;gap:8px">${vLib()}</div></aside>`;
+  if(!n)return `<div class="shell">${side}<section class="sqmain"><div class="empty"><div style="font:200 48px/1 'Inter Tight',sans-serif;color:var(--ink)">No sequence</div><div class="ctl"><button class="btn pri" data-act="sqnew">${icon('plus',16)}New</button><button class="btn" data-act="sqimport">${icon('up',16)}Import</button></div></div></section></div>`;
+  return `<div class="shell">${side}${vSqEditor(m.seqs[S.sq],S.sq)}</div>`;
 }
 function vEdit(){
   const m=S.model;
-  const chips=Array.from({length:m.pageCount},(_,p)=>`<button class="chip ${p===S.page?'on':''}" data-act="page" data-v="${p}" aria-label="Page ${p+1}"><i class="sq" style="background:${PAL[m.pageColor[p]]};box-shadow:0 0 8px ${PAL[m.pageColor[p]]}"></i>P${p+1}</button>`).join('');
-  return `<div class="row"><section class="left">
-   <div class="strip"><span class="mut" style="margin-right:4px">Rows 2–4 page (up to 5)</span>${chips}${m.pageCount<MAXP?'<button class="btn" style="color:#4fd2ff;border-style:dashed" data-act="addpage">+ Add page</button>':''}
-   <div class="grow"></div><div class="seg" aria-label="LED preview"><button class="${S.view==='idle'?'on':''}" data-act="view" data-v="idle">Idle LEDs</button><button class="${S.view==='active'?'on':''}" data-act="view" data-v="active">Active LEDs</button></div></div>
-   <div class="card stage">${keyboard(m,S.page,S.view,true)}</div>
-   <p class="mut" style="margin:0">Click a key or a knob to edit it, or press it on Knobix. ${S.demo?'Demo mode: no keyboard connected.':!S.online?'No keyboard connected: your edits stay here and are sent to Knobix when you plug it back in.':'Changes show on the keyboard right away; they stay after unplugging only once saved.'}</p>
-  </section><aside class="card">${vInspector()}</aside></div>`;
+  const chips=Array.from({length:m.pageCount},(_,p)=>`<button class="chip ${p===S.page?'on':''}" data-act="page" data-v="${p}" aria-label="Page ${p+1}" aria-pressed="${p===S.page}"${isSeqPage(m,p)?' title="Sequencer page"':''}>${ledc(isSeqPage(m,p)?seqCol(m,pageHead(p)):PAL[m.pageColor[p]])}P${p+1}${isSeqPage(m,p)?icon('key',12):''}</button>`).join('');
+  return `<div class="shell"><aside class="sql" aria-label="Setups">${vBackup()}</aside><section class="stage">
+   <div class="bar">${lbl('Pages')}<span style="width:6px"></span>${chips}${m.pageCount<MAXP?`<button class="chip add" data-act="addpage" aria-label="Add a page" title="Add a page">${icon('plus',16)}</button>`:''}
+   <div class="grow"></div>${isSeqPage(m,S.page)?`${viewOf(S.page).pads?'':lbl('Bar '+(viewOf(S.page).bar+1))}<span style="width:4px"></span><div class="seg" role="group" aria-label="View of the page">${[[0,'Steps'],[1,'Pads']].map(([x,t])=>`<button class="${viewOf(S.page).pads===!!x?'on':''}" data-act="pageview" data-v="${x}" aria-pressed="${viewOf(S.page).pads===!!x}">${t}</button>`).join('')}</div></div>`:`${lbl('LEDs')}<span style="width:4px"></span><div class="seg" role="group" aria-label="LED preview"><button class="${S.view==='idle'?'on':''}" data-act="view" data-v="idle">Off</button><button class="${S.view==='active'?'on':''}" data-act="view" data-v="active">On</button></div></div>`}
+   ${S.assign!==null&&m.seqs[S.assign]?`<div class="banner">${icon('key',16)}<span style="flex:1">${isSeqPage(m,S.page)?'Click the page':'Click a key'} for “<b>${esc(m.seqs[S.assign].name)}</b>”</span>${isSeqPage(m,S.page)?'':`<button class="btn" data-act="assignpage">Use the whole page ${S.page+1}</button>`}<button class="btn" data-act="assigncancel">Cancel</button></div>`:''}
+   <div class="center">${keyboard(m,S.page,S.view,true)}</div>
+  </section>${vInspector()}</div>`;
 }
 function defaultSetupName(){return S.model.name+' setup '+new Date().toLocaleDateString('en-CA');}
 function vBackup(){
-  const nm=S.setupName||defaultSetupName();
-  let folder;
-  if(!fsOn())folder=`<p class="mut" style="margin:0">This browser cannot write into a folder. Setups go to your Downloads folder: move them into “${FOLDER}”, next to the configurator.</p>`;
-  else if(S.dirState==='none')folder=`<p class="mut" style="margin:0">Choose the “${FOLDER}” folder next to the configurator once (or the configurator folder itself). Chrome remembers it.</p><div class="strip"><button class="btn pri" data-act="pickdir">Choose the folder</button></div>`;
-  else if(S.dirState==='locked')folder=`<p class="mut" style="margin:0">Chrome needs your OK to open “${esc(S.dir.name)}” again.</p><div class="strip"><button class="btn pri" data-act="unlockdir">Open the folder</button><button class="btn" data-act="pickdir">Choose another folder</button></div>`;
-  else folder=(S.dirFiles.length?S.dirFiles.map(f=>`<div class="field line" style="min-height:52px"><span><b>${esc(f.replace(/\.json$/i,''))}</b></span><button class="btn" style="color:#4fd2ff" data-act="loadfile" data-v="${esc(f)}">Load</button></div>`).join(''):`<p class="mut" style="margin:0">No setup saved yet.</p>`)+`<div class="strip"><button class="btn" data-act="refreshdir">Refresh</button><button class="btn" data-act="pickdir">Choose another folder</button></div>`;
-  return `<div style="max-width:1000px;display:flex;flex-direction:column;gap:24px">
-   <div><h1 style="font-size:clamp(30px,4vw,42px);margin-bottom:6px">Backup &amp; restore</h1><p class="mut" style="margin:0;max-width:64ch">Knobix stores one setup. Each Save to Knobix replaces it. Keep as many named setups as you like on this computer. Loading one only fills the editor: nothing is kept on Knobix until you press Save to Knobix.</p></div>
-   <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
-    <b>Save the current setup on this computer</b>
-    <label style="display:flex;flex-direction:column;gap:6px"><span class="small">Setup name (also the file name)</span><input type="text" maxlength="60" data-act="setupname" value="${esc(nm)}"></label>
-    <div class="strip"><button class="btn pri" data-act="export">${fsOn()&&S.dirState==='ok'?'Save in “'+FOLDER+'”':'Download the file'}</button></div>
-   </div>
-   <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:10px">
-    <b>Folder: ${fsOn()&&S.dir?esc(S.dir.name):FOLDER}</b>${folder}
-    <div class="strip"><button class="btn" data-act="import">Load a file from somewhere else</button></div>
-   </div>
-   <div class="card" style="padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;border-color:#5a2a2a"><div style="flex:1 1 300px"><b>Factory settings: Knobix Factory v1.4</b><div class="mut">FX on the top row (CC 102–117), five pages, bottom row on CC 28–31 on every page. The keyboard keeps its name.</div></div><button class="btn danger" data-act="reset">Reset to factory</button></div>
-  </div>`;
+  const nm=S.setupName||defaultSetupName(),ok=fsOn()&&S.dirState==='ok';
+  const folder=(nm2,btns)=>`<div class="ctl"><span class="colbtn" style="flex:1;min-width:0;min-height:32px;padding:0 10px">${icon('folder',14)}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;font-size:13px">${esc(nm2)}</span></span>${btns}</div>`;
+  let list;
+  if(!fsOn())list=`<p class="small" style="margin:0">Saved to Downloads</p>`;
+  else if(S.dirState==='none')list=folder(FOLDER,`<button class="btn pri" data-act="pickdir">Open…</button>`);
+  else if(S.dirState==='locked')list=folder(S.dir.name,`<button class="btn pri" data-act="unlockdir">Allow</button>${ibtn('folder','pickdir','Other folder')}`);
+  else list=folder(S.dir.name,ibtn('refresh','refreshdir','Refresh')+ibtn('folder','pickdir','Other folder'))
+    +(S.dirFiles.length?`<div>${S.dirFiles.map(f=>`<div class="li"><span><span>${esc(f.replace(/\.json$/i,''))}</span></span><button class="btn" data-act="loadfile" data-v="${esc(f)}" title="Load into the editor">Load</button></div>`).join('')}</div>`:`<p class="small" style="margin:0">No setup yet</p>`);
+  return `<div class="ctl" style="justify-content:space-between;padding:0 4px 10px">${lbl('Setups')}<button class="btn quiet" data-act="import" style="min-height:28px;padding:0 6px;font-size:13px">${icon('file',14)}Open file…</button></div>
+   <div style="display:flex;flex-direction:column;gap:8px">
+   <input type="text" maxlength="60" data-act="setupname" value="${esc(nm)}" aria-label="Setup name">
+   <button class="btn pri" data-act="export">${icon('down',16)}${ok?'Save setup':'Download setup'}</button>
+   <div class="lsep" style="margin:8px 0"></div>${list}</div>
+   <div style="margin-top:auto;padding-top:16px"><button class="btn quiet danger" data-act="reset" style="padding:0 4px">Factory reset</button></div>`;
+}
+function vOverlay(){return '';}
+function barThumb(q,b,i){
+  const r=gridRows(b);
+  const cols=b.steps.slice(0,q.len).map(st=>st.degs.length?`<i style="height:${Math.round(18+82*(Math.max(...st.degs)/(r.length-1||1)))}%"></i>`:'<i class="r"></i>').join('');
+  return `<button class="bthumb ${i===S.bar?'on':''}" data-act="sqbar" data-v="${i}" role="tab" aria-selected="${i===S.bar}" id="bt${i}" aria-label="Bar ${i+1}, ${NOTE_NAMES[b.root]} ${SCALE_EN[b.scale]}"><span class="bh"><b>${i+1}</b><span>${NOTE_NAMES[b.root]} ${['min','maj','dor','phr','pent','chr'][b.scale]}</span></span><span class="bcols">${cols}</span></button>`;
+}
+function vSqEditor(q,qi){
+  if(S.bar>=q.bars.length)S.bar=0;
+  const b=q.bars[S.bar],r=gridRows(b),users=seqUsers(S.model,qi),P=S.pv;
+  let g=`<span></span>`;
+  for(let i=0;i<16;i++)g+=`<span class="hd${i>=q.len?' out':''}">${i+1}</span>`;
+  for(let ri=r.length-1;ri>=0;ri--){
+    const n=12*(b.oct+1)+b.root+r[ri],root=r[ri]%12===0;
+    g+=`<span class="rl${root?' root':''}">${noteName(n)}</span>`;
+    for(let i=0;i<16;i++){const st=b.steps[i],on=st.degs.includes(ri);
+      g+=`<button class="cell${(i>>2)&1?' q2':''}${root?' rootrow':''}${on?' n'+(st.vel===3?' acc':''):''}${i>=q.len?' out':''}" data-act="cell" data-i="${i}" data-v="${ri}" aria-pressed="${on}" aria-label="Step ${i+1}, ${noteName(n)}"></button>`;}
+  }
+  g+='<span class="lanesep"></span>';
+  const lane=(key,label,txt,isOn)=>{g+=`<span class="rl">${label}</span>`;for(let i=0;i<16;i++){const st=b.steps[i],v=st[key],on=isOn(v);
+    g+=`<button class="cell ${key==='vel'?'vl':'ln'+(on?' on':'')}${i>=q.len?' out':''}" data-act="lane" data-i="${i}" data-v="${key}" aria-pressed="${!!on}" aria-label="${label} step ${i+1}: ${txt(v,true)||'off'}">${txt(v)}</button>`;}};
+  lane('vel','VEL',(v,a)=>a?String(VELS[v]):`<i class="${v===3?'a':''}" style="height:${25*(v+1)}%"></i>`,()=>true);
+  lane('sl','SLIDE',v=>v?'⌒':'',v=>v);lane('oc','OCT',v=>v>0?'+1':v<0?'−1':'',v=>v!==0);lane('pr','PROB',v=>v===100?'':v,v=>v!==100);
+  lane('cond','COND',v=>condText(v),v=>!!v);
+  const outs=midiOuts();
+  const top=`<div class="tb">${ibtn('undo','undo','Undo (⌘Z)')}${ibtn('redo','redo','Redo (⇧⌘Z)')}
+    <div class="grow"></div><button class="chordbtn ${q.chord?'on':''}" data-act="sqchord" aria-pressed="${q.chord}"><span class="led"></span>CHORDS</button><span class="vsep"></span><input type="number" min="40" max="240" value="${q.bpm}" data-act="sqbpm" aria-label="Preview tempo in BPM" style="width:64px">${lbl('BPM')}
+    <button class="play ${S.playing?'on':''}" data-act="sqplay" aria-label="${S.playing?'Stop':'Play'}" title="${S.playing?'Stop':'Play'}">${icon(S.playing?'stop':'play')}</button></div>`;
+  const bars=`<div class="tb"><div class="bover" role="tablist" aria-label="Bars">${q.bars.map((bb,i)=>barThumb(q,bb,i)).join('')}${q.bars.length<MAX_BARS?`<button class="bthumb add" data-act="sqbaradd" aria-label="Add a bar" title="Add a bar">${icon('plus')}</button>`:''}</div>
+    ${q.bars.length>1?ibtn('minus','sqbardel','Remove bar '+(S.bar+1),undefined,' quiet'):''}</div>`;
+  const tools=`<div class="tb">
+    ${dd('sqroot',b.root,NOTE_NAMES.map((nm,i)=>[i,nm]),'Root',64)}
+    ${dd('sqscale',b.scale,SCALE_EN.map((nm,i)=>[i,nm]),'Scale',124)}
+    ${dd('sqoct',b.oct,[0,1,2,3,4,5].map(o=>[o,noteName(12*(o+1)+b.root)]),'Octave',72)}
+    <span class="vsep"></span>
+    <button class="btn" data-act="sqtr" data-v="-1" aria-label="Down a semitone" title="Down a semitone" style="padding:0 8px">−1</button><button class="btn" data-act="sqtr" data-v="1" aria-label="Up a semitone" title="Up a semitone" style="padding:0 8px">+1</button><button class="btn" data-act="sqtr" data-v="-12" aria-label="Down an octave" title="Down an octave" style="padding:0 8px">−oct</button><button class="btn" data-act="sqtr" data-v="12" aria-label="Up an octave" title="Up an octave" style="padding:0 8px">+oct</button>
+    ${dd('sqtrall',S.trAll?1:0,[[0,'This bar'],[1,'All bars']],'Transpose this bar or all bars',100)}
+    <span class="vsep"></span>
+    ${ibtn('dice','sqrnd','Random bar')}${ibtn('erase','sqclear','Clear bar')}<button class="btn ic" data-act="sqcopy" aria-label="Copy to bar ${Math.min(MAX_BARS,S.bar+2)}" title="Copy to bar ${Math.min(MAX_BARS,S.bar+2)}" ${S.bar>=MAX_BARS-1?'disabled':''}>${icon('copy')}</button>
+</div>`;
+  const main=`<section class="sqmain">${top}${bars}${tools}<div class="gridcard" style="overflow-x:auto"><div class="sgrid" id="sgrid">${g}</div></div></section>`;
+  const more=mi('Duplicate','sqdup',undefined,'copy')+mi('Download .json','sqexport',undefined,'down')+(S.lib.state==='ok'?mi('Save in library','sqlibsave',undefined,'lib'):'')+'<hr>'+mi('Delete','sqdel',undefined,'erase','danger');
+  const pcf=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 0 4px">`+['pc','msb','lsb'].map(f=>`<label style="display:flex;flex-direction:column;gap:6px">${lbl({pc:'Program',msb:'Bank MSB',lsb:'Bank LSB'}[f])}<input type="number" min="0" max="127" placeholder="—" value="${esc(q[f])}" data-act="sqpcf" data-v="${f}" style="width:100%"></label>`).join('')+'</div>';
+  const pv=`<label class="switch"><input type="checkbox" data-act="pvon" ${P.on?'checked':''} aria-label="Preview sound"><span></span></label>`;
+  const insp=`<aside class="insp" aria-label="Sequence settings">
+   <div class="ihead" style="gap:6px">${lbl('Sequence · '+q.bars.length+' bar'+(q.bars.length>1?'s':''))}<div class="ctl"><input type="text" maxlength="${SEQ_NAME}" value="${esc(q.name)}" data-act="sqname" aria-label="Sequence name" style="flex:1;font:300 26px/1.1 'Inter Tight',sans-serif;border-color:transparent;background:transparent;padding:0;min-height:40px">${popw('sqmore',ibtn('dots','pop','More','sqmore'),more)}</div></div>
+   ${sec('Play',row('MIDI channel',`${dd('sqch',q.channel,Array.from({length:16},(_,c)=>[c+1,String(c+1)]),'MIDI channel',90)}`)
+     +row('Steps',`${dd('sqlen',q.len,Array.from({length:16},(_,i)=>[i+1,String(i+1)]),'Steps per bar',90)}`)
+     +row('Swing',`${dd('sqswing',q.swing,SWINGS.map(v=>[v,v+' %']),'Swing',90)}`)
+     +row('Gate',`${dd('sqgate',q.gate,(GATES.includes(q.gate)?GATES:GATES.concat(q.gate).sort((x,y)=>x-y)).map(v=>[v,v+' %']),'Gate',90)}`)
+     +row('Clock to Knobix',`<label class="switch" title="Play starts and clocks Knobix like your External Device"><input type="checkbox" data-act="pvclock" ${P.clock?'checked':''} aria-label="Send the MIDI clock to Knobix"><span></span></label>`))}
+   ${sec('Program Change',pcf,`<span class="lbl" style="color:var(--dim)">Optional</span>`)}
+   ${sec('Preview',row('Sound',dd('pvsound',P.sound,PV_SOUNDS,'Preview sound',150,undefined,null,null,!P.on))
+     +row('Volume',`<input type="range" min="0" max="100" value="${P.vol}" data-act="pvvol" aria-label="Preview volume" ${P.on?'':'disabled'} style="width:150px">`)
+     +row('MIDI out',`${dd('pvout',P.out||'',[['','None'],...outs.map(o=>[o.id,o.name])],'Also send the notes to this MIDI port',150)}`),pv)}
+   ${sec('On keys and pages',`<div class="ctl" style="flex-wrap:wrap;padding:8px 0 4px">${users.map(s=>`<span class="keychip">${ledc(seqCol(S.model,s),7)}${esc(shortWhere(s))} · ch ${S.model.keys[s].knobs[0]+1}</span>`).join('')}<button class="btn" data-act="sqassign">${icon('key',16)}Assign</button></div>`)}
+  </aside>`;
+  return main+insp;
+}
+function placePop(){const pop=document.querySelector('.pop');if(!pop)return;const b=pop.parentElement.querySelector('[data-act=pop]');if(!b)return;
+  const r=b.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;let x=pop.classList.contains('left')?r.left:r.right-w;x=Math.max(8,Math.min(x,innerWidth-w-8));
+  let y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);pop.style.left=x+'px';pop.style.top=y+'px';
+  const on=pop.querySelector('.mi.on');if(on&&pop.scrollHeight>pop.clientHeight)pop.scrollTop=on.offsetTop-pop.clientHeight/2;}
+window.addEventListener('resize',()=>{if(S.pop){S.pop=null;render();}});
+document.addEventListener('scroll',e=>{if(S.pop&&!(e.target.closest&&e.target.closest('.pop'))){S.pop=null;render();}},true);
+let inRender=false;
+function render(){
+  if(inRender){setTimeout(render);return;}
+  inRender=true;try{draw();}finally{inRender=false;}
+}
+function draw(){
+  const f=document.activeElement,fid=f&&f.dataset&&f.dataset.act?f.dataset.act+'|'+(f.dataset.v||''):null,inOvl=f&&f.closest&&f.closest('#ovl');
+  $('hdr').innerHTML=header();
+  $('app').innerHTML=S.screen==='connect'?vConnect():S.screen==='edit'?vEdit():vSeqs();
+  $('ovl').innerHTML=vOverlay();
+  $('sim').innerHTML=vSim();
+  placePop();
+  /* keep the keyboard focus on the same control after a redraw */
+  if(fid){const [a,v]=fid.split('|');const e=document.querySelector(`${inOvl?'#ovl ':''}[data-act="${a}"]${v?`[data-v="${CSS.escape(v)}"]`:''}`);if(e&&e!==document.activeElement&&e.tagName!=='INPUT')e.focus({preventScroll:true});}
+  else if(S.ovl&&!(f&&f.closest&&f.closest('#ovl'))){const e=document.querySelector('#ovl [data-act=close].btn');if(e)e.focus({preventScroll:true});}
+}
+function vSim(){
+  if(!SIM.on)return '';
+  const plugged=SIM.devs.some(x=>x.plugged);
+  return `<div style="position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:5;background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.5)">
+   <span class="lbl" style="color:#ffd21f">Simulated</span>
+   ${plugged?'<button class="btn" data-act="simunplug">Unplug</button>':'<button class="btn" data-act="simplug">Plug in</button>'}
+   ${SIM.devs.length<2?'<button class="btn" data-act="simsecond">Second Knobix</button>':''}</div>`;
+}
+/* ---------- sequence bank ---------- */
+function seqUsers(m,i){return usedSlots(m).filter(s=>m.keys[s].seq&&m.keys[s].cc===i);}
+function unusedSeq(m){for(let i=0;i<m.seqs.length;i++)if(!seqUsers(m,i).length)return i;return m.seqs.length?0:NO_SEQ;}
+function shortWhere(s){if(s>=4&&S.model.keys[s].page)return 'Page '+((s-4)/KPP+1);if(s<4)return 'Top row '+(s+1);const j=(s-4)%KPP;return 'P'+(Math.floor((s-4)/KPP)+1)+' row '+(2+(j>>2))+' key '+((j&3)+1);}
+/* ---------- Sequencer pages ---------- */
+const pageHead=p=>4+p*KPP;
+const isSeqPage=(m,p)=>!!m.keys[pageHead(p)].page;
+const seqCol=(m,s)=>m.keys[s].page?PAL[pageCol(m,(s-4)/KPP)]:PAL[m.keys[s].own]||PAL[SEQ_COLOR];
+const pageCol=(m,p)=>m.pageColor[p]>=8?SEQ_COLOR:m.pageColor[p]; /* faint white and off cannot show the velocities */
+let PAGE_KEEP={}; /* the control keys of a page turned into a Sequencer page, to get them back until the tab is closed */
+function setSeqPage(m,p,on,i){
+  const h=pageHead(p);if(on===isSeqPage(m,p))return;
+  if(on){PAGE_KEEP[p]={keys:clone(m.keys.slice(h,h+KPP)),col:m.pageColor[p]};
+    for(let j=0;j<KPP;j++)m.keys[h+j]={fx:false,seq:true,page:true,group:false,hold:false,cc:NO_SEQ,knobs:[0,0,0],own:OWN_NONE};
+    m.pageColor[p]=pageCol(m,p);if(i!==NO_SEQ)assignSeq(m,h,i);
+  }else{const k=PAGE_KEEP[p],free=freeCCs(m,KPP);
+    for(let j=0;j<KPP;j++){m.keys[h+j]=k?k.keys[j]:toggleKey(free[j]??0);if(m.keys[h+j].seq&&m.keys[h+j].cc>=m.seqs.length)m.keys[h+j].cc=NO_SEQ;}
+    if(k)m.pageColor[p]=k.col;}
+}
+/* what Knobix shows on a Sequencer page; Steps, bar 1 until it says so */
+const viewOf=p=>(S.kv&&S.kv[p])||{pads:false,bar:0,oct:0};
+/* the sequence of a new Sequencer page: one that is nowhere yet, else a new one, else none */
+function pageSeq(m){for(let i=0;i<m.seqs.length;i++)if(!seqUsers(m,i).length)return i;
+  const q=newSeq(seqName(m,'Sequence'));if(m.seqs.length>=NSEQ||poolUsed(m)+seqSize(q)>POOL)return NO_SEQ;m.seqs.push(q);return m.seqs.length-1;}
+/* Sequencer keys of a deleted page become Toggle keys */
+function tidySeqs(m){if(!Array.isArray(m.seqs))m.seqs=[];m.keys.forEach((k,s)=>{if(k.seq&&!usedSlots(m).includes(s))Object.assign(k,toggleKey(0));});}
+function delSeq(m,i){m.seqs.splice(i,1);m.keys.forEach(k=>{if(!k.seq||k.cc===NO_SEQ)return;if(k.cc===i)k.cc=NO_SEQ;else if(k.cc>i)k.cc--;});}
+function assignSeq(m,s,i){const k=m.keys[s];if(!k.seq){k.fx=false;k.group=false;k.seq=true;k.own=SEQ_COLOR;k.knobs=[0,0,0];}k.cc=i;const q=m.seqs[i];if(q&&q.channel)k.knobs[0]=q.channel-1;}
+function launchText(l){
+  const st=l&3,start=st===0?'blinks red in time until the next bar, then plays':st===1?'blinks red until the next beat, then plays':'plays at once';
+  return 'Tap: '+start+' its sequence '+(l&4?'once':'in a loop')+', in time with the MIDI clock of your External Device, and blinks in its colour. Tap again: stops '+(l&8?'at once.':'at the end of the bar.');
+}
+function seqName(m,base){const used=new Set(m.seqs.map(q=>q.name));for(let n=1;n<100;n++){const t=(base+' '+n).slice(0,SEQ_NAME);if(!used.has(t))return t;}return base;}
+const fitsMsg=q=>'Not enough room in Knobix for “'+q.name+'” ('+seqSize(q)+' bytes, '+(POOL-poolUsed(S.model))+' free): delete a sequence or remove bars';
+/* adds sequences read from files; returns the index of the first one added */
+function addSeqs(x,list,errs){let first=-1;for(const q of list){
+  if(x.seqs.length>=NSEQ){errs.push('Knobix holds '+NSEQ+' sequences');break;}
+  if(poolUsed(x)+seqSize(q)>POOL){errs.push(fitsMsg(q));continue;}
+  x.seqs.push(q);if(first<0)first=x.seqs.length-1;}return first;}
+function seqFromFileText(text,fname){
+  const q=parseSeqJSON(text),full=q.name;q.name=shortName(q.name)||shortName(String(fname||'').replace(/\.json$/i,''))||'Sequence';
+  q.renamed=full!==q.name;return q;}
+/* ---------- preview sound (this computer) ---------- */
+const PV_SOUNDS=[['piano','Piano'],['organ','Organ'],['bass','Synth bass'],['pad','Pad']];
+S.pv=(()=>{const d={on:true,sound:'bass',vol:70,out:'',clock:true};try{return {...d,...JSON.parse(localStorage.getItem('knobix-preview')||'{}')};}catch(e){return d;}})();
+const pvSave=()=>{try{localStorage.setItem('knobix-preview',JSON.stringify(S.pv));}catch(e){}};
+const AU={ctx:null,master:null,timer:0,next:0,step:0,bar:0,loop:0,held:new Map(),q:-1,off:null,clkOut:null,clkLast:0,grid:[],mine:new Map(),kb:new Map(),kbRun:0,kbAt:0};
+function auCtx(){if(!AU.ctx){AU.ctx=new (window.AudioContext||window.webkitAudioContext)();AU.master=AU.ctx.createGain();AU.master.connect(AU.ctx.destination);}
+  if(AU.ctx.state==='suspended')AU.ctx.resume();AU.master.gain.value=S.pv.vol/100;return AU.ctx;}
+/* the 4 preview sounds, made with WebAudio. Returns {stop(at)} */
+function voice(n,vel,t){
+  const c=AU.ctx,f0=440*Math.pow(2,(n-69)/12),a=0.16*vel/127,out=c.createGain(),oscs=[],snd=S.pv.sound;
+  const osc=(type,f,gain,det)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;if(det)o.detune.value=det;g.gain.value=gain;o.connect(g);oscs.push(o);return g;};
+  let rel=0.06,tail=0.4;
+  if(snd==='piano'){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(1800+vel*30,t);f.frequency.exponentialRampToValueAtTime(900,t+1.2);
+    osc('triangle',f0,1).connect(f);osc('sine',f0*2,.35).connect(f);osc('sine',f0*3,.12).connect(f);f.connect(out);
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(a*1.3,t+0.004);out.gain.setTargetAtTime(0,t+0.01,0.55);rel=0.12;tail=0.6;}
+  else if(snd==='organ'){[1,2,3,4].forEach((h,i)=>osc('sine',f0*h,[1,.6,.35,.2][i]).connect(out));
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(a*.7,t+0.012);rel=0.04;tail=0.2;}
+  else if(snd==='pad'){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;f.Q.value=0.7;
+    osc('sawtooth',f0,.5,-8).connect(f);osc('sawtooth',f0,.5,8).connect(f);osc('triangle',f0/2,.4).connect(f);f.connect(out);
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(a*.65,t+0.18);rel=0.35;tail=1.6;}
+  else{const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=6;f.frequency.setValueAtTime(400+vel*22,t);f.frequency.exponentialRampToValueAtTime(260,t+0.25);
+    osc('sawtooth',f0,1).connect(f);osc('square',f0/2,.5).connect(f);f.connect(out);
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(a,t+0.004);out.gain.setTargetAtTime(a*0.6,t+0.01,0.2);rel=0.03;tail=0.25;}
+  out.connect(AU.master);oscs.forEach(o=>o.start(t));let done=false;
+  return {stop(at){if(done)return;done=true;out.gain.cancelScheduledValues(at);out.gain.setTargetAtTime(0,at,rel/3);oscs.forEach(o=>o.stop(at+tail));}};
+}
+const mute={stop(){}};
+/* audio time (s) -> performance time (ms). currentTime moves in jumps and is never ahead: the smallest offset is the right one */
+function syncTime(first){const o=performance.now()-AU.ctx.currentTime*1000;
+  if(AU.off===null||Math.abs(o-AU.off)>200)AU.off=o;else if(o<AU.off)AU.off=first?o:Math.max(o,AU.off-0.1);else if(!first)AU.off+=0.01;} /* measured before Play, then only corrected slowly: a steady clock */
+const toPerf=t=>t*1000+AU.off;
+/* ---------- MIDI clock for Knobix ----------
+   Play also drives Knobix like an External Device: Start, 24 clocks per beat (6 per step) at the editor's tempo, Stop. */
+function clockStep(step,t,d){
+  const want=S.pv.clock&&S.online&&S.out||null;
+  if(AU.clkOut&&AU.clkOut!==want)clockStop();
+  if(!want||(!AU.clkOut&&step))return; /* switched on or plugged in while playing: starts with the next bar */
+  const tp=toPerf(t);
+  try{
+    if(!AU.clkOut){AU.clkOut=want;want.send([0xFA],tp-2);}
+    for(let i=0;i<6;i++)want.send([0xF8],AU.clkLast=tp+i*d*1000/6);
+  }catch(e){AU.clkOut=null;}
+}
+function clockStop(){const o=AU.clkOut;AU.clkOut=null;if(o&&o.state!=='disconnected')try{o.send([0xFC],Math.max(performance.now(),AU.clkLast+1));}catch(e){}}
+/* the browser slows down the timers of a hidden tab, not those of a worker */
+let ticker=null;
+function tick(on){
+  clearInterval(AU.timer);AU.timer=0;
+  if(ticker===null)try{ticker=new Worker(URL.createObjectURL(new Blob(['let t;onmessage=e=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),25);}'],{type:'text/javascript'})));ticker.onmessage=()=>{if(S.playing)auTick();};}catch(e){ticker=false;}
+  if(ticker)ticker.postMessage(on);else if(on)AU.timer=setInterval(auTick,25);
+}
+/* ---------- notes sent by Knobix: heard on this computer, and sent to the test port ----------
+   While Knobix plays in time with Play, only Knobix is heard: the editor would double it. */
+const kbPlays=()=>S.playing&&AU.kbRun>=3&&performance.now()-AU.kbAt<8000;
+function kbNote(d,at){
+  const on=(d[0]&0xF0)===0x90&&d[2]>0,ch=d[0]&15,n=d[1],key=ch+':'+n,old=AU.kb.get(key);
+  if(old){old.v.stop(AU.ctx.currentTime);if(old.port)try{old.port.send([0x80|ch,n,0]);}catch(e){}AU.kb.delete(key);}
+  if(!on)return;
+  let twin=false;
+  if(S.playing){ /* three notes in a row on the steps: Knobix is playing, these are not notes tried on its keys */
+    const inTime=AU.grid.some(g=>at-g>-6&&at-g<22);
+    if(inTime){AU.kbRun++;AU.kbAt=at;}else if(!kbPlays())AU.kbRun=0;
+    twin=Math.abs(at-(AU.mine.get(n)??-1e9))<25;
+  }
+  const port=pvMidi();if(twin||(!S.pv.on&&!port))return;
+  try{const c=auCtx();AU.kb.set(key,{v:S.pv.on?voice(n,d[2],c.currentTime):mute,port});if(port)port.send([0x90|ch,n,d[2]]);}catch(e){}
+}
+function kbQuiet(){AU.kb.forEach((x,key)=>{x.v.stop(AU.ctx.currentTime);const [ch,n]=key.split(':').map(Number);if(x.port)try{x.port.send([0x80|ch,n,0]);}catch(e){}});AU.kb.clear();}
+/* MIDI port of the live test (not Knobix): the notes of Play also go there, on the sequence's channel */
+function midiOuts(){const a=S.midi&&S.midi.outputs;if(!a||!a.values)return [];return [...a.values()].filter(o=>o.state!=='disconnected'&&!/knobix/i.test(o.name||'')).map(o=>({id:o.id,name:o.name||o.id,o}));}
+function pvMidi(){const x=midiOuts().find(o=>o.id===S.pv.out);return x?x.o:null;}
+function midiNote(port,ch,n,vel,t){if(!port)return;const ms=AU.off===null?performance.now()+Math.max(0,(t-AU.ctx.currentTime)*1000):toPerf(t);try{port.send([vel?0x90|ch:0x80|ch,n,vel],ms);}catch(e){}}
+function blip(b,d,oc,vel){if(!S.pv.on)return;try{const c=auCtx(),v=voice(noteOfDeg(b,d,oc),VELS[vel],c.currentTime);v.stop(c.currentTime+0.18);}catch(e){}}
+function markPlay(qi,bi,i){
+  if(S.screen!=='seqs'||S.sq!==qi)return;
+  document.querySelectorAll('#sgrid .ph').forEach(e=>e.classList.remove('ph'));
+  document.querySelectorAll('.bover .pl').forEach(e=>e.classList.remove('pl'));
+  const t=document.getElementById('bt'+bi);if(t)t.classList.add('pl');
+  if(bi===S.bar)document.querySelectorAll(`#sgrid [data-i="${i}"]`).forEach(e=>e.classList.add('ph'));
+}
+function stopHeld(at){const port=AU.port,ch=AU.ch;AU.held.forEach((v,n)=>{v.stop(at);midiNote(port,ch,n,0,at);});AU.held=new Map();}
+function auStep(q,qi,bi,i,t,d){
+  const ts=t+(i%2?d*2*(q.swing-50)/100:0),b=q.bars[bi],st=b.steps[i],ab=condAB(st.cond),quiet=kbPlays();
+  AU.grid.push(toPerf(ts));if(AU.grid.length>12)AU.grid.shift();
+  setTimeout(()=>{if(S.playing&&AU.q===qi)markPlay(qi,bi,i);},Math.max(0,(ts-AU.ctx.currentTime)*1000));
+  if(!(st.degs.length&&(!ab||AU.loop%ab[1]===ab[0]-1)&&Math.random()*100<st.pr)){stopHeld(ts);return;}
+  const ns=notesOf(b,st),vel=VELS[st.vel],nh=new Map(),port=AU.port,ch=AU.ch;
+  ns.forEach(n=>{if(AU.held.has(n))nh.set(n,AU.held.get(n));else{nh.set(n,S.pv.on&&!quiet?voice(n,vel,ts):mute);if(!quiet){AU.mine.set(n,toPerf(ts));midiNote(port,ch,n,vel,ts);}}}); /* a held note (slide) keeps sounding */
+  AU.held.forEach((v,n)=>{if(!ns.includes(n)){v.stop(ts+0.003);midiNote(port,ch,n,0,ts+0.003);}});
+  if(st.sl)AU.held=nh;else{AU.held=new Map();const off=ts+Math.max(0.01,d*q.gate/100);nh.forEach((v,n)=>{v.stop(off);midiNote(port,ch,n,0,off);});}
+}
+function auTick(){
+  const q=S.model.seqs[AU.q];if(!q)return playStop();
+  syncTime();const d=60/q.bpm/4;AU.port=pvMidi();AU.ch=(q.channel||1)-1;
+  while(AU.next<AU.ctx.currentTime+0.12){
+    if(AU.bar>=q.bars.length)AU.bar=0;if(AU.step>=q.len)AU.step=0;
+    clockStep(AU.step,AU.next,d);auStep(q,AU.q,AU.bar,AU.step,AU.next,d);AU.next+=d;
+    if(++AU.step>=q.len){AU.step=0;AU.bar=(AU.bar+1)%q.bars.length;if(!AU.bar)AU.loop++;}
+  }
+}
+async function playStart(){try{const c=auCtx();await c.resume();if(S.playing)return;AU.off=null;for(let i=0;i<12;i++){syncTime(true);await sleep(5);}if(S.playing)return;AU.grid=[];AU.mine.clear();AU.kbRun=0;AU.q=S.sq;AU.step=0;AU.bar=0;AU.loop=0;AU.held=new Map();AU.next=Math.max(c.currentTime+0.06,(AU.clkLast+15-AU.off)/1000);S.playing=true;tick(true);}catch(e){toast('No sound on this browser');}render();}
+function playStop(){tick(false);clockStop();if(AU.ctx)stopHeld(AU.ctx.currentTime);S.playing=false;render();}
+/* ---------- undo / redo of the sequence editor ---------- */
+S.undo=[];S.redo=[];
+const UNDO_MAX=50;
+function snap(){return {m:clone(S.model),sq:S.sq,bar:S.bar};}
+function pushUndo(label,before){S.undo.push({...before,label});if(S.undo.length>UNDO_MAX)S.undo.shift();S.redo=[];}
+function undoRedo(redo){
+  const from=redo?S.redo:S.undo,to=redo?S.undo:S.redo,e=from.pop();if(!e)return;
+  to.push({...snap(),label:e.label});S.model=e.m;S.sq=e.sq;S.bar=e.bar;
+  render();preview();toast((redo?'Redone: ':'Undone: ')+e.label,redo?null:['Redo','redo']);
+}
+/* ---------- sequence library: the step sequencer's “Séquences” folder ---------- */
+const slug=n=>(n||'sequence').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'sequence';
+async function uniqueName(dir,base){for(let i=1;i<500;i++){const n=base+(i>1?'-'+i:'')+'.json';try{await dir.getFileHandle(n);}catch(e){return n;}}return base+'-'+Date.now()+'.json';}
+async function libScan(){
+  const items=[],root=S.lib.dir;
+  const read=async(dir,g)=>{for await(const [fn,fh] of dir.entries()){if(fh.kind!=='file'||!/\.json$/i.test(fn))continue;
+    try{const fl=await fh.getFile(),q=parseSeqJSON(await fl.text());const d=fl.lastModified?new Date(fl.lastModified):null;
+      items.push({group:g,file:fn,q,name:q.name||fn.replace(/\.json$/i,''),date:d&&!isNaN(d)?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):''});}catch(e){}}};
+  await read(root,'');
+  const subs=[];for await(const [n,h] of root.entries())if(h.kind==='directory'&&!n.startsWith('.'))subs.push([n,h]);
+  subs.sort((a,b)=>a[0].localeCompare(b[0]));for(const [n,h] of subs)await read(h,n);
+  S.lib.items=items;S.lib.groups=subs.map(x=>x[0]);
+}
+async function libUse(h,askPerm){
+  try{let p=h.queryPermission?await h.queryPermission({mode:'readwrite'}):'granted';
+    if(p!=='granted'&&askPerm)p=await h.requestPermission({mode:'readwrite'});
+    S.lib.dir=h;S.lib.state=p==='granted'?'ok':'locked';if(p==='granted')await libScan();}catch(e){toast(e.message);}
+  render();
+}
+async function libPick(){
+  try{let h=await window.showDirectoryPicker({id:'knobix-seqlib',mode:'readwrite'});
+    if(h.name!==SEQ_DIR){try{h=await h.getDirectoryHandle(SEQ_DIR);}catch(e){}} /* picked the sequencer's folder: use its “Séquences” */
+    await kvSet('seqlib',h);await libUse(h,true);
+  }catch(e){if(e.name!=='AbortError')toast(e.message);}
+}
+async function libSave(q){
+  try{const g=S.lib.groups.includes('Brouillons')?'Brouillons':'',dir=g?await S.lib.dir.getDirectoryHandle(g):S.lib.dir,fn=await uniqueName(dir,slug(q.name));
+    const fh=await dir.getFileHandle(fn,{create:true}),w=await fh.createWritable();await w.write(seqToJSON({...q,group:g}));await w.close();
+    await libScan();render();toast('Saved in '+(g?SEQ_DIR+'/'+g:S.lib.dir.name)+'/'+fn);}catch(e){toast(e.message);}
+}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+/* random bar, like the step sequencer */
+function randomBar(q,b){
+  const r=rowsOf(b),R=Math.random;
+  b.steps=b.steps.map((_,i)=>{const st=emptyStep();
+    if(i===0||R()<(i%4===0?0.85:0.6)){const d0=R()<0.3?0:Math.floor(R()*r.length);
+      st.degs=q.chord?[...new Set([d0,d0+2,d0+4].map(d=>Math.min(d,r.length-1)))]:[d0];
+      st.vel=R()<0.25?3:R()<0.15?1:2;st.sl=R()<0.18;st.oc=R()<0.15?1:R()<0.08?-1:0;st.pr=i===0?100:R()<0.12?PROBS[1+Math.floor(R()*3)]:100;}
+    return st;});
 }
 /* ---------- “saved configuration” folder (File System Access, Chrome and Edge) ---------- */
 const fsOn=()=>SIM.on||!!window.showDirectoryPicker;
@@ -503,7 +1188,7 @@ async function pickDir(){
 const fileSafe=n=>(n.replace(/[\\/:*?"<>|]/g,'-').trim()||'Knobix setup').slice(0,60);
 async function exportSetup(){
   const name=fileSafe(S.setupName||defaultSetupName()),file=name+'.json';
-  const text=JSON.stringify({knobix:4,name,firmware:'1.4',saved:new Date().toLocaleString('en-CA'),settings:S.model},null,1);
+  const text=JSON.stringify({knobix:6,name,firmware:'1.5',saved:new Date().toLocaleString('en-CA'),settings:S.model},null,1);
   if(fsOn()&&S.dirState==='ok'){
     const write=async()=>{try{const fh=await S.dir.getFileHandle(file,{create:true});const w=await fh.createWritable();await w.write(text);await w.close();await listDir();render();toast('Saved “'+name+'” in '+S.dir.name);}catch(e){toast(e.message);}};
     if(S.dirFiles.includes(file))return ask('Replace “'+name+'”?','A setup with this name is already in the folder.','Replace',write);
@@ -527,37 +1212,27 @@ function loadSetup(text,label){
     if(!m||!Array.isArray(m.keys))throw 0;
     if(m.keys.length===48)convertOld(m,j.knobix); /* setup saved by v1.3 */
     if(m.keys.length!==SLOTS)throw 0;
+    m.keys.forEach(k=>{k.seq=!!k.seq;k.page=!!k.page&&k.seq;});
+    /* setups of the v1.5 test builds had fixed sequences (no bars): not kept, their keys have no sequence */
+    const ok=Array.isArray(m.seqs)?m.seqs.filter(q=>q&&Array.isArray(q.bars)):[];
+    if(!ok.length){m.seqs=[];m.keys.forEach(k=>{if(k.seq)k.cc=NO_SEQ;});}
+    else m.seqs=ok.slice(0,NSEQ).map(q=>({...normSeq(q,false),name:shortName(q.name)||'Sequence'}));
+    if(poolUsed(m)>POOL)throw 0;
     const b=encode({...m,name:S.model.name});
     if(b.some(x=>x>127)||m.pageCount<1||m.pageCount>MAXP)throw 0;
-    ask('Load “'+label+'”?','This replaces the settings in the editor; the keyboard keeps its name. Press Save to Knobix afterwards to keep it on Knobix.','Load',()=>{edit(x=>Object.assign(x,decode(b)));S.page=0;S.screen='edit';render();});
+    ask('Load “'+label+'”?','This replaces the settings in the editor; the keyboard keeps its name. Press Save afterwards to keep it on Knobix.','Load',()=>{PAGE_KEEP={};edit(x=>Object.assign(x,decode(b)));S.page=0;S.screen='edit';S.ovl=null;render();});
   }catch(e){toast('This file is not a Knobix setup');}
 }
 kvGet('dir').then(h=>{if(h&&fsOn())useDir(h,false);});
-let inRender=false;
-function render(){
-  if(inRender){setTimeout(render);return;}
-  inRender=true;try{draw();}finally{inRender=false;}
-}
-function draw(){
-  const on=S.screen!=='connect';
-  $('tabs').hidden=!on;$('status').hidden=!on;$('save').hidden=!on;
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.screen));
-  if(on){
-    $('status').innerHTML=S.online
-      ?`<span class="dot" style="background:#2bd65a"></span><span><b style="color:var(--ink)">${esc(S.model.name)}</b> · firmware ${esc(S.fw)}${SIM.on?' (simulated)':''}</span><button class="btn" style="min-height:40px" data-act="rename">Rename</button><button class="btn" style="min-height:40px" data-act="disconnect">Disconnect</button>`
-      :`<span class="dot" style="background:#ff2d2d"></span><span><b style="color:var(--ink)">No keyboard</b></span>`+(S.demo?`<button class="btn" style="min-height:40px" data-act="disconnect">Connect a keyboard</button>`:(S.busy||S.connecting?`<button class="btn" style="min-height:40px;opacity:.6;cursor:default" disabled>Connecting…</button>`:`<button class="btn pri" style="min-height:40px" data-act="reconnect">Reconnect</button>`)+`<button class="btn" style="min-height:40px" data-act="disconnect">Disconnect</button>`);
-    const d=dirty();$('save').disabled=!d||!!S.busy||!S.online;$('save').textContent=S.busy||(!S.online?'Save to Knobix':d?'Save to Knobix •':'Saved');
-  }
-  $('app').innerHTML=S.screen==='connect'?vConnect():S.screen==='edit'?vEdit():vBackup();
-  $('sim').innerHTML=vSim();
-}
-let tt;function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2600);}
+kvGet('seqlib').then(h=>{if(h&&window.showDirectoryPicker)libUse(h,false);});
+let tt;function toast(t,btn){const e=$('toast');e.textContent=t;if(btn){const b=document.createElement('button');b.className='linkbtn';b.dataset.act=btn[1];b.textContent=btn[0];e.append(' ',b);}
+  e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',btn?5000:2600);}
 let dlgYes=null;function ask(t,x,ok,fn){$('dlgT').textContent=t;$('dlgX').textContent=x;$('dlgOk').textContent=ok;dlgYes=fn;$('dlg').showModal();}
 
 /* ---------- events ---------- */
-function curKey(){const i=+S.sel.slice(1);return {i,s:slotOf(i,S.page)};}
+function curKey(){const i=+S.sel.slice(1);return {i,s:isSeqPage(S.model,S.page)?pageHead(S.page):slotOf(i,S.page)};}
 function act(a,v,el){
-  const m=S.model;
+  const m=S.model;S.editLabel=null;
   switch(a){
     case 'connect':return connect();
     case 'reconnect':return reconnect();
@@ -565,23 +1240,111 @@ function act(a,v,el){
     case 'sim':return startSim();
     case 'simunplug':case 'simplug':case 'simsecond':return simAct(a);
     case 'disconnect':return disconnect();
-    case 'tab':S.screen=v;return render();
+    case 'tab':S.screen=v;S.ovl=null;if(v!=='edit')S.assign=null;return render();
     case 'save':return save();
-    case 'sel':S.sel=v;return render();
+    case 'sel':
+      if(S.assign!==null&&v[0]==='k'){const s=isSeqPage(m,S.page)?pageHead(S.page):slotOf(+v.slice(1),S.page),i=S.assign;S.assign=null;S.sel=v;edit(x=>assignSeq(x,s,i));return toast('“'+m.seqs[i].name+'” is on '+where(s));}
+      S.sel=v;return render();
     case 'page':S.page=+v;return render();
+    case 'pageview':S.kv={...S.kv,[S.page]:{...viewOf(S.page),pads:v==='1'}};return render();
+    case 'pagetype':{const p=S.page,on=v==='seq';if(on===isSeqPage(m,p))return;
+      if(!on)return edit(x=>setSeqPage(x,p,false));
+      if(S.online&&!S.canPage)return toast(NO_PAGE);
+      return ask('Make page '+(p+1)+' a Sequencer page?','All 16 keys then show the steps of one sequence: no FX and no Toggle on this page. Its 12 keys leave Knobix when you save.','Sequencer page',()=>edit(x=>setSeqPage(x,p,true,pageSeq(x))));}
+    case 'assignpage':{const p=S.page,i=S.assign;if(i===null)return;if(S.online&&!S.canPage)return toast(NO_PAGE);
+      return ask('Make page '+(p+1)+' a Sequencer page?','All 16 keys then show the steps of “'+m.seqs[i].name+'”: no FX and no Toggle on this page. Its 12 keys leave Knobix when you save.','Sequencer page',()=>{S.assign=null;S.sel='k4';edit(x=>setSeqPage(x,p,true,i));toast('“'+S.model.seqs[i].name+'” is on page '+(p+1));});}
+    case 'pgroot':case 'pgoct':case 'pgscale':{const {s}=curKey();return edit(x=>{const q=x.seqs[x.keys[s].cc];if(!q)return;const f={pgroot:'root',pgoct:'oct',pgscale:'scale'}[a];
+      q.bars.forEach(b=>{if(f==='scale')setScale(b,+el.value);else b[f]=+el.value;});});}
     case 'view':S.view=v;return render();
     case 'addpage':return edit(x=>{if(x.pageCount>=MAXP)return;const p=x.pageCount;const free=freeCCs(x,8);
       /* rows 2-3: free CCs; row 4: the same CCs as page 1 */
-      for(let j=0;j<KPP;j++)x.keys[4+p*KPP+j]=toggleKey(j<8?free[j]??0:x.keys[4+j].cc);x.pageColor[p]=7;x.pageCount++;S.page=p;});
+      for(let j=0;j<KPP;j++)x.keys[4+p*KPP+j]=toggleKey(j<8?free[j]??0:isSeqPage(x,0)?20+j:x.keys[4+j].cc);x.pageColor[p]=7;x.pageCount++;S.page=p;});
     case 'delpage':
       if(m.pageCount<=1)return toast('Keep at least one page');
-      return ask('Delete page '+(S.page+1)+'?','Its 12 keys and their settings go away. Pages after it move up.','Delete',()=>edit(x=>{const p=S.page;
+      return ask('Delete page '+(S.page+1)+'?','Its 12 keys and their settings go away. Pages after it move up.','Delete',()=>edit(x=>{const p=S.page;PAGE_KEEP={};
         for(let q=p;q<MAXP-1;q++){for(let j=0;j<KPP;j++)x.keys[4+q*KPP+j]=x.keys[4+(q+1)*KPP+j];x.pageColor[q]=x.pageColor[q+1];}
         for(let j=0;j<KPP;j++)x.keys[4+(MAXP-1)*KPP+j]=toggleKey(0);
         x.pageCount--;S.page=Math.max(0,Math.min(p,x.pageCount-1));}));
-    case 'type':{const {s}=curKey();return edit(x=>{const k=x.keys[s];if(v==='fx'&&!k.fx){k.fx=true;k.group=false;k.knobs=freeCCs(x,3);}if(v==='mute'&&k.fx){k.fx=false;k.group=false;k.knobs=[OWN_NONE,0,0];}});}
+    case 'type':{const {s}=curKey();
+      return edit(x=>{const k=x.keys[s];
+        if(v==='fx'&&!k.fx){const was=k.seq;k.fx=true;k.hold=false;k.seq=false;k.group=false;k.knobs=freeCCs(x,3);if(was){k.cc=freeCCs(x,1)[0]??0;k.own=OWN_NONE;}}
+        if(v==='mute'&&(k.fx||k.seq)){if(k.seq){k.cc=freeCCs(x,1)[0]??0;k.own=OWN_NONE;}k.fx=false;k.seq=false;k.group=false;k.knobs=[OWN_NONE,0,0];}
+        if(v==='seq'&&!k.seq)assignSeq(x,s,unusedSeq(x));});}
+    case 'seqch':{const {s}=curKey();return edit(x=>{x.keys[s].knobs[0]=Math.max(0,Math.min(15,+el.value||0));});}
+    case 'seqcol':{const {s}=curKey();return edit(x=>{x.keys[s].own=+v;});}
+    case 'keyseq':{const {s}=curKey();return edit(x=>assignSeq(x,s,+el.value));}
+    case 'keynew':{const {s}=curKey();let i=-1;edit(x=>{if(x.seqs.length>=NSEQ)return toast('Knobix holds '+NSEQ+' sequences');const q=newSeq(seqName(x,'Sequence'));if(poolUsed(x)+seqSize(q)>POOL)return toast(fitsMsg(q));x.seqs.push(q);i=x.seqs.length-1;assignSeq(x,s,i);});
+      if(i>=0){S.sq=i;S.bar=0;S.screen='seqs';render();}return;}
+    case 'keyimport':S.importFor=curKey().s;$('seqfile').value='';return $('seqfile').click();
+    case 'sqimport':S.importFor=null;$('seqfile').value='';return $('seqfile').click();
+    case 'sqopen':S.sq=+v;S.bar=0;S.screen='seqs';S.assign=null;return render();
+    case 'sqsel':if(+v!==S.sq&&S.playing)playStop();S.sq=+v;S.bar=0;return render();
+    case 'sqnew':{let ok=false;edit(x=>{if(x.seqs.length>=NSEQ)return toast('Knobix holds '+NSEQ+' sequences');const q=newSeq(seqName(x,'Sequence'));if(poolUsed(x)+seqSize(q)>POOL)return toast(fitsMsg(q));x.seqs.push(q);S.sq=x.seqs.length-1;S.bar=0;ok=true;});return;}
+    case 'sqassign':S.assign=S.sq;S.screen='edit';return render();
+    case 'assigncancel':S.assign=null;return render();
+    case 'sqplay':return S.playing?playStop():playStart();
+    case 'sqbar':S.bar=+v;return render();
+    case 'sqname':return edit(x=>{x.seqs[S.sq].name=shortName(el.value)||x.seqs[S.sq].name;});
+    case 'sqpcf':return edit(x=>{const t=String(el.value).trim();x.seqs[S.sq][v]=t===''?'':String(n127(t));});
+    case 'sqch':return edit(x=>{x.seqs[S.sq].channel=Math.max(1,Math.min(16,+el.value||1));});
+    case 'sqchord':{const q=m.seqs[S.sq],multi=q.chord&&q.bars.some(b=>b.steps.some(st=>st.degs.length>1));
+      const doit=()=>edit(x=>{const qq=x.seqs[S.sq];qq.chord=!qq.chord;if(!qq.chord)qq.bars.forEach(b=>b.steps.forEach(st=>{st.degs=st.degs.slice(0,1);}));},q.chord?'Chords off':'Chords on');
+      if(multi)return ask('Turn chords off?','Steps with several notes keep only their lowest note. You can undo it.','Turn off',doit);
+      return doit();}
+    case 'sqbpm':return edit(x=>{x.seqs[S.sq].bpm=Math.max(40,Math.min(240,Math.round(+el.value)||120));});
+    case 'sqswing':return edit(x=>{x.seqs[S.sq].swing=+el.value;});
+    case 'sqgate':return edit(x=>{x.seqs[S.sq].gate=+el.value;});
+    case 'sqlen':return edit(x=>{x.seqs[S.sq].len=+el.value;});
+    case 'sqbaradd':{let ok=false;edit(x=>{const q=x.seqs[S.sq];if(q.bars.length>=MAX_BARS)return;q.bars.push(newBar(q.bars[q.bars.length-1]));ok=true;},'Add bar');
+      if(ok&&S.model.seqs[S.sq].bars.length>S.bar+1){S.bar=S.model.seqs[S.sq].bars.length-1;render();}return;}
+    case 'sqbardel':{const n=S.bar;return edit(x=>{const q=x.seqs[S.sq];if(q.bars.length<2)return;q.bars.splice(n,1);if(S.bar>=q.bars.length)S.bar=q.bars.length-1;},'Remove bar '+(n+1));}
+    case 'sqtrall':S.trAll=el.value==='1';return render();
+    case 'sqtr':{const d=+v;let bad=false;
+      edit(x=>{const q=x.seqs[S.sq],bars=S.trAll?q.bars:[q.bars[S.bar]],c=clone(bars);
+        if(!c.every(b=>transposeBar(b,d))){bad=true;return;}c.forEach((b,i)=>Object.assign(bars[i],b));},'Transpose '+(Math.abs(d)===12?(d>0?'+oct':'−oct'):(d>0?'+1':'−1')));
+      if(bad)toast('Out of range: octave 0 to 5');return;}
+    case 'undo':return undoRedo(false);
+    case 'redo':return undoRedo(true);
+    case 'pvon':S.pv.on=el.checked;pvSave();return render();
+    case 'pvclock':S.pv.clock=el.checked;pvSave();if(!S.pv.clock)clockStop();return render();
+    case 'pvsound':S.pv.sound=v;pvSave();render();try{const c=auCtx();const vv=voice(48,88,c.currentTime);vv.stop(c.currentTime+0.4);}catch(e){}return;
+    case 'pvvol':S.pv.vol=+el.value;pvSave();if(AU.master)AU.master.gain.value=S.pv.vol/100;return;
+    case 'pvout':S.pv.out=el.value;pvSave();return render();
+    case 'launch':{const {s}=curKey(),[nm,val]=v.split(':'),mask={start:3,play:4,stop:8}[nm];
+      return edit(x=>{const k=x.keys[s];k.knobs[1]=(launchOf(k)&~mask)|+val;});}
+    case 'sqroot':return edit(x=>{x.seqs[S.sq].bars[S.bar].root=+el.value;});
+    case 'sqscale':return edit(x=>{setScale(x.seqs[S.sq].bars[S.bar],+el.value);});
+    case 'sqoct':return edit(x=>{x.seqs[S.sq].bars[S.bar].oct=+el.value;});
+    case 'cell':{const i=+el.dataset.i,ri=+v;
+      return edit(x=>{const q=x.seqs[S.sq],st=q.bars[S.bar].steps[i],had=st.degs.includes(ri);paintCell(q,st,ri,!had);if(!had&&!S.playing)blip(q.bars[S.bar],ri,st.oc,st.vel);},'Note');}
+    case 'lane':{const i=+el.dataset.i;return edit(x=>{const st=x.seqs[S.sq].bars[S.bar].steps[i];
+      if(v==='sl')st.sl=!st.sl;else if(v==='vel')st.vel=(st.vel+1)%4;else if(v==='oc')st.oc=st.oc===0?1:st.oc===1?-1:0;
+      else if(v==='pr')st.pr=PROBS[(PROBS.indexOf(st.pr)+1)%PROBS.length];else if(v==='cond')st.cond=CONDS[(CONDS.indexOf(st.cond)+1)%CONDS.length];},
+      {vel:'Velocity',sl:'Slide',oc:'Octave',pr:'Probability',cond:'Condition'}[v]);}
+    case 'sqrnd':return edit(x=>{const q=x.seqs[S.sq];randomBar(q,q.bars[S.bar]);},'Random bar');
+    case 'sqclear':return edit(x=>{x.seqs[S.sq].bars[S.bar].steps=Array.from({length:16},emptyStep);},'Clear bar');
+    case 'sqcopy':{if(S.bar>=MAX_BARS-1)return;const to=S.bar+1;let ok=false;
+      edit(x=>{const q=x.seqs[S.sq];const c=clone(q.bars[S.bar]);if(to<q.bars.length)q.bars[to]=c;else q.bars.push(c);ok=true;},'Copy to bar '+(to+1));
+      if(ok&&poolUsed(S.model)<=POOL&&S.model.seqs[S.sq].bars.length>to){S.bar=to;toast('Bar '+to+' copied to bar '+(to+1));render();}return;}
+    case 'sqexport':{const q=m.seqs[S.sq];return download(slug(q.name)+'.json',seqToJSON(q));}
+    case 'sqlibsave':return libSave(m.seqs[S.sq]);
+    case 'sqdup':S.editLabel='Duplicate';return edit(x=>{if(x.seqs.length>=NSEQ)return toast('Knobix holds '+NSEQ+' sequences');const q=clone(x.seqs[S.sq]);q.name=seqName(x,shortName(q.name).slice(0,SEQ_NAME-3));if(poolUsed(x)+seqSize(q)>POOL)return toast(fitsMsg(q));x.seqs.splice(S.sq+1,0,q);
+      x.keys.forEach(k=>{if(k.seq&&k.cc!==NO_SEQ&&k.cc>S.sq)k.cc++;});S.sq++;});
+    case 'sqdel':{const q=m.seqs[S.sq],u=seqUsers(m,S.sq);
+      return ask('Delete “'+q.name+'”?',u.length?'It is on '+u.map(where).join(', ')+', then left without a sequence.':'It is on no key and no page.','Delete',()=>{if(S.playing)playStop();edit(x=>delSeq(x,S.sq),'Delete “'+q.name+'”');});}
+    case 'libpick':return libPick();
+    case 'libunlock':return libUse(S.lib.dir,true);
+    case 'librefresh':return libUse(S.lib.dir,false);
+    case 'libadd':{const it=S.lib.items[+v];if(!it)return;const q=clone(it.q);q.name=shortName(q.name)||'Sequence';const errs=[];let first=-1;
+      edit(x=>{first=addSeqs(x,[q],errs);},'Add “'+q.name+'”');if(first>=0){S.sq=first;S.bar=0;render();toast('Added “'+q.name+'”');}else toast(errs[0]||'Not added');return;}
+    case 'librep':{const it=S.lib.items[+v],j=+el.value;if(!it||el.value===''||!m.seqs[j])return render();
+      const q=clone(it.q);q.name=shortName(q.name)||'Sequence';const old=m.seqs[j].name,u=seqUsers(m,j);let done=false;
+      if(S.playing&&S.sq===j)playStop();
+      edit(x=>{if(poolUsed(x)-seqSize(x.seqs[j])+seqSize(q)>POOL)return toast(fitsMsg(q));x.seqs[j]=q;done=true;},'Replace “'+old+'”');
+      if(done){S.sq=j;S.bar=0;render();toast('“'+old+'” replaced by “'+q.name+'”'+(u.length?' on '+u.map(shortWhere).join(', '):''),['Undo','undo']);}return;}
     case 'cc':{const {s}=curKey();return edit(x=>{x.keys[s].cc=clamp(el.value);});}
     case 'knob':{const {s}=curKey();return edit(x=>{x.keys[s].knobs[+v]=clamp(el.value);});}
+    case 'fxmode':{const {s}=curKey();if(v==='hold'&&S.online&&!S.canHold)return toast(NO_HOLD);return edit(x=>{x.keys[s].hold=v==='hold';});}
     case 'ingroup':{const {s}=curKey();return edit(x=>{x.keys[s].group=el.checked;});}
     case 'grp':return edit(x=>{x.keys[+v].group=el.checked;});
     case 'pagecol':S.view='idle';return edit(x=>{x.pageColor[S.page]=+v;});
@@ -609,15 +1372,59 @@ function act(a,v,el){
     case 'nameNo':return $('dlgName').close();
     case 'nameOk':{$('dlgName').close();const n=cleanName($('nameIn').value);return edit(x=>{x.name=n;});}
     case 'import':$('file').value='';return $('file').click();
-    case 'reset':return ask('Reset to Knobix Factory v1.4?','The editor goes back to the factory layout; the keyboard keeps its name. Press Save to Knobix afterwards to keep it on Knobix.','Reset',()=>{edit(x=>Object.assign(x,defaults(),{name:x.name}));S.page=0;S.sel='k4';S.screen='edit';render();});
+    case 'reset':return ask('Reset to Knobix Factory v1.5?','The editor goes back to the factory layout; the keyboard keeps its name. Press Save afterwards to keep it on Knobix.','Reset',()=>{edit(x=>Object.assign(x,defaults(),{name:x.name}));S.page=0;S.sel='k4';S.screen='edit';S.ovl=null;render();});
+    case 'pop':S.pop=S.pop===v?null:v;return render();
+    case 'ddpick':{const [a,d,...r]=v.split('|'),val=r.join('|');return act(a,d!==''?d:val,{value:val,checked:false,dataset:{}});}
+    case 'drawer':S.pop=null;S.ovl='lib';return render();
+    case 'modal':S.pop=null;S.ovl='setups';return render();
+    case 'close':S.ovl=null;return render();
+    case 'sqrm':{const i=+v,q=m.seqs[i];if(!q)return;if(S.playing&&S.sq===i)playStop();edit(x=>delSeq(x,i),'Remove “'+q.name+'”');return toast('Removed “'+q.name+'”',['Undo','undo']);}
     case 'dlgNo':return $('dlg').close();
     case 'dlgYes':$('dlg').close();if(dlgYes)dlgYes();return;
   }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(b)act(b.dataset.act,b.dataset.v,b);});
-document.addEventListener('change',e=>{const el=e.target.closest('[data-act]');if(el&&el.tagName!=='BUTTON')act(el.dataset.act,el.dataset.v,el);});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-act],.scrim[data-act]');
+  if(S.pop&&!(b&&b.dataset.act==='pop')&&(!e.target.closest('.pop')||b)){S.pop=null;if(!b)return render();}
+  if(!b)return;if(b.dataset.act==='cell'&&e.detail!==0&&PAINT.used){PAINT.used=false;return;}act(b.dataset.act,b.dataset.v,b);});
+/* drag to paint: press on an empty cell and drag to draw notes, start on a note to erase; one undo step */
+function paintCell(q,st,ri,on){
+  if(on){if(q.chord){if(!st.degs.includes(ri))st.degs=st.degs.concat(ri).sort((a,b)=>a-b);}else st.degs=[ri];}
+  else st.degs=st.degs.filter(d=>d!==ri);
+}
+const PAINT={on:false,used:false,mode:true,before:null,last:''};
+function paintAt(el){
+  if(!el||!el.matches('#sgrid [data-act=cell]'))return;const i=+el.dataset.i,ri=+el.dataset.v,key=i+':'+ri;if(key===PAINT.last)return;PAINT.last=key;
+  const q=S.model.seqs[S.sq],st=q.bars[S.bar].steps[i],keep=clone(st);paintCell(q,st,ri,PAINT.mode);
+  if(poolUsed(S.model)>POOL){Object.assign(st,keep);return toast('Knobix memory is full');}
+  if(PAINT.mode&&!S.playing)blip(q.bars[S.bar],ri,st.oc,st.vel);render();
+}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('#sgrid [data-act=cell]');if(!el||e.button!==0)return;
+  e.preventDefault();PAINT.on=true;PAINT.used=true;PAINT.before=snap();PAINT.last='';
+  const st=S.model.seqs[S.sq].bars[S.bar].steps[+el.dataset.i];PAINT.mode=!st.degs.includes(+el.dataset.v);paintAt(el);});
+document.addEventListener('pointermove',e=>{if(PAINT.on)paintAt(document.elementFromPoint(e.clientX,e.clientY));});
+const paintEnd=()=>{if(!PAINT.on)return;PAINT.on=false;if(JSON.stringify(PAINT.before.m)!==JSON.stringify(S.model)){pushUndo(PAINT.mode?'Draw notes':'Erase notes',PAINT.before);render();preview();}};
+document.addEventListener('pointerup',paintEnd);document.addEventListener('pointercancel',paintEnd);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&(S.pop||S.ovl)){e.preventDefault();if(S.pop)S.pop=null;else S.ovl=null;return render();}
+  if(S.screen!=='seqs'||!(e.metaKey||e.ctrlKey)||e.altKey)return;const t=e.target;if(t&&(t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='range'||t.tagName==='TEXTAREA'))return;
+  const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();undoRedo(e.shiftKey);}else if(k==='y'){e.preventDefault();undoRedo(true);}});
+document.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.act==='libfind'){S.lib.find=el.value;const f=el.value.toLowerCase();
+  document.querySelectorAll('.libitem').forEach(x=>{x.hidden=!!f&&!x.dataset.find.includes(f);});}
+  else if(el.dataset&&el.dataset.act==='pvvol')act('pvvol',null,el);});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-act]');if(el&&el.tagName!=='BUTTON'&&el.dataset.act!=='libfind')S.pop=null;if(el&&el.tagName!=='BUTTON'&&el.dataset.act!=='libfind')act(el.dataset.act,el.dataset.v,el);});
 $('file').addEventListener('change',async()=>{const f=$('file').files[0];if(f)loadSetup(await f.text(),f.name.replace(/\.json$/i,''));});
+$('seqfile').addEventListener('change',async()=>{
+  const files=[...$('seqfile').files],slot=S.importFor;S.importFor=null;if(!files.length)return;
+  const list=[],errs=[];
+  for(const f of files){try{list.push(seqFromFileText(await f.text(),f.name));}catch(e){errs.push(f.name+': '+e.message);}}
+  let first=-1;
+  if(list.length)edit(x=>{first=addSeqs(x,list,errs);if(first>=0&&slot!==null&&x.keys[slot])assignSeq(x,slot,first);},'Import');
+  if(first>=0&&slot===null){S.sq=first;S.bar=0;render();}
+  const added=first<0?0:S.model.seqs.length-first;
+  toast(errs.length?errs[0]+(errs.length>1?' (+'+(errs.length-1)+' more)':''):added===1?'Added “'+list[0].name+'”'+(list[0].renamed?' (name shortened for Knobix)':''):'Added '+added+' sequences');
+});
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();act('nameOk');}});
+window.addEventListener('pagehide',()=>clockStop());
 window.addEventListener('beforeunload',e=>{if(S.wasLinked&&dirty()){e.preventDefault();e.returnValue='';}});
 render();
 }

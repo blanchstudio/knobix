@@ -37,8 +37,11 @@ works with any USB MIDI host). Settings live in the keyboard and are edited from
 
 ## What it does
 
-- Every key has an action: **Toggle** (127 on, 0 off, colours chosen) or **FX**
-  (red off, blue on and selected, green on; tap = on and select, double tap = off).
+- Every key has an action: **Toggle** (127 on, 0 off, colours chosen), **FX**
+  (red off, blue on and selected, green on; tap = on and select, double tap = off; or Hold mode: on while held)
+  or **Sequencer** (starts and stops a sequence in time with the incoming MIDI clock).
+- A page can also be a **Sequencer page**: all 16 keys edit the steps of one sequence, play its scale as pads, or record
+  what you play. Up to 16 sequences are kept in the keyboard, edited in the configurator or on the keys.
 - Each FX key has an on/off CC and three CCs, **Param 1, 2, 3**, sent by the three knobs while it is blue.
 - Rows 2-4 hold **1 to 5 pages** of 12 keys; row 1 is the same on every page. Toggle keys with the same CC on
   different pages switch on and off together.
@@ -47,23 +50,27 @@ works with any USB MIDI host). Settings live in the keyboard and are edited from
 - Colours: page colour, per-key off and on colours (rows 2-4), shared on colour, top-row toggle colours (10-colour palette).
 - **Keyboard name** (16 characters) stored in the keyboard, shown by the configurator to tell units apart.
   The USB/MIDI name stays "Knobix".
-- MIDI channel 1. At power-up every FX on/off CC is sent as 0 after 1.5 s.
-- Factory setup = **Knobix Factory v1.4** (same layout as v1.2: FX on the top row CC 102-117,
+- Toggles, FX and knobs use MIDI channel 1; each Sequencer key or page has its own channel. At power-up every FX on/off CC is sent as 0 after 1.5 s.
+- Factory setup = **Knobix Factory v1.5** (same layout as v1.2: FX on the top row CC 102-117,
   pages CC 20-27 / 70-77 / 78-83,118,119 / 85-92 / 3,9,14-19, mutes CC 28-31, group on the big knob).
 
 ## Configurator
 
 Open it [online](https://knobix.io/#configurator), or offline with
-`knobix-configurator-vX.Y.html` from a release, in Chrome or Edge (macOS, Windows, Linux, ChromeOS, Android). Not Safari, not iPhone/iPad. Edits show live on the keyboard LEDs; **Save to Knobix** writes them
+`knobix-configurator-vX.Y.html` from a release, in Chrome or Edge (macOS, Windows, Linux, ChromeOS, Android). Not Safari, not iPhone/iPad. Edits show live on the keyboard LEDs; **Save** writes them
 to its memory. Unplugged keyboard: "No keyboard" (red dot), edits kept and sent on replug.
-Backup & restore: named setups saved as .json in `saved configuration` (Chrome asks for the folder once).
+Setups: named setups saved as .json in `saved configuration` (Chrome asks for the folder once).
+The **Sequences** tab edits the sequences and keeps a library folder of them. Play can send the MIDI clock to Knobix.
 
 ## Flash (Apple Silicon Mac)
 
 QMK Toolbox + Rosetta 2 (`softwareupdate --install-rosetta --agree-to-license`). Open `knobix_vX.Y.bin`,
 unplug, hold the top-left key while plugging in, wait for "STM32Duino ... (1EAF:0003)", click Flash.
 `LIBUSB_ERROR_IO` after "Download done" is normal. Linux: `dfu-util -d 1EAF:0003 -a 2 -R -D knobix_vX.Y.bin`.
-Flashing should keep the stored settings (older layouts are converted); keep a backup in case it starts with the factory setup.
+
+**Updating from v1.4.1 or older resets the keyboard to the factory setup.** Save your setup first with the
+[v1.4.1 configurator](https://github.com/blanchstudio/knobix/releases/download/v1.4.1/knobix-configurator-v1.4.1.html) (the v1.5 one cannot read a v1.4 keyboard), flash,
+then load the file in the v1.5 configurator. Going back to an older firmware resets the settings too.
 
 ## Build
 
@@ -93,27 +100,31 @@ If the release for `VERSION` already exists, a push to `prod` only updates the w
 
 ## Settings block and SysEx protocol
 
-Settings: 416 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
-`eeconfig_*_user_datablock` (wear-levelled flash, version tag 0x4B13). Layout 4:
+Settings: 2000 bytes (`knobix_cfg_t` in `keymap.c`), every byte 0..127, saved with QMK's
+`eeconfig_*_user_datablock` (wear-levelled flash). Layout 6:
 header 16 bytes (magic 0x4B, layout, channel, page count, 5 page colours, shared "on" colour, top-row toggle
-off/on colours, 3 knob push actions, reserved), 64 keys x 6 bytes (flags FX|group, CC, Param 1-3 CC, own "off"
-colour or 127; a Toggle key uses the Param 1 byte as its own "on" colour, 127 = shared), name 16 bytes.
+off/on colours, 3 knob push actions, reserved), 64 keys x 6 bytes (flags, CC, Param 1-3 CC, own "off"
+colour or 127; a Toggle key uses the Param 1 byte as its own "on" colour, 127 = shared), name 16 bytes, then a pool of
+1584 bytes that holds the sequences one after the other.
+Key flags: 0x01 FX, 0x02 FX group, 0x04 Sequencer, 0x08 Hold, 0x10 Sequencer page (on the 12 keys of the page; the first
+one holds the sequence, its channel and its launch settings).
 Key slots: 0-3 top row, then 4 + page*12 + key for rows 2-4 (key 0-11, left to right, top to bottom).
-Layouts 1 to 3 (320 bytes, v1.3) are converted at power-up, keeping the settings; the old bottom row is copied
-to every page. The configurator v1.4 needs firmware 1.4.
+The configurator v1.5 needs firmware 1.5.
 
 SysEx `F0 7D 4B 58 <cmd> ... F7` (7D = non-commercial ID), max 32 data bytes per message:
 
 | Cmd | Request | Reply |
 | --- | --- | --- |
-| 01 | hello | 41 fw_major fw_minor layout size_lo size_hi (also copies live settings to the work buffer) |
+| 01 | hello | 41 fw_major fw_minor layout size_lo size_hi features (bit 0 Hold mode, bit 1 Sequencer pages; also copies live settings to the work buffer) |
 | 02 | read off_lo off_hi len | 42 off_lo off_hi len data... |
 | 03 | write off_lo off_hi len data... (work buffer) | 43 off_lo off_hi status |
 | 04 | apply (validate work buffer, make it live, LEDs update) | 44 status |
 | 05 | save (live settings to flash) | 45 status |
+| - | sent by Knobix alone after a change on the keys | 46 flags (bit 0 changed, bit 1 saved); apply is refused until the settings are read again |
+| - | sent by Knobix alone on a Sequencer page | 47 page pads bar octave (what the page shows) |
 
 Status 0 = OK, 1 = error. The configurator reads/writes in 32-byte chunks, waits for each reply,
-previews with apply after every edit, and saves only on Save to Knobix.
+previews with apply after every edit, and saves only on Save.
 
 ## Known limits / ideas for later
 
@@ -121,6 +132,7 @@ previews with apply after every edit, and saves only on Save to Knobix.
 - USB/MIDI name is fixed at build time ("Knobix").
 - USB VID/PID are still those of the stock Cybrix 16 (0x5343 / 0x0080); an own pair from pid.codes is planned.
 - Toggle states are not kept between power cycles; only FX CCs are reset at start.
+- Recording on the pads keeps notes and velocity, not note length (one gate for the whole sequence).
 
 ## License
 

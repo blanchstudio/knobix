@@ -9,3 +9,4 @@ tools/sim/test
 tools/sim/dev
 node_modules/
 .DS_Store
+tools/browser-tests/*.png

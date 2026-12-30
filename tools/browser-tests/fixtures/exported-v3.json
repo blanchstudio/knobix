@@ -1,0 +1,374 @@
+{
+  "format": "midi-sequence",
+  "version": 3,
+  "name": "Sequence 1",
+  "synth": "generic",
+  "channel": 1,
+  "preset": "",
+  "program": null,
+  "bpm": 120,
+  "swing": 50,
+  "gate": 50,
+  "length": 16,
+  "chord": true,
+  "bars": [
+    {
+      "root": 0,
+      "scale": "Mineur",
+      "octave": 2,
+      "steps": [
+        {
+          "degrees": [
+            0,
+            2,
+            4
+          ],
+          "notes": [
+            36,
+            39,
+            43
+          ],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        }
+      ]
+    },
+    {
+      "root": 7,
+      "scale": "Majeur",
+      "octave": 2,
+      "steps": [
+        {
+          "degrees": [
+            0,
+            4
+          ],
+          "notes": [
+            43,
+            50
+          ],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [
+            0
+          ],
+          "notes": [
+            43
+          ],
+          "accent": true,
+          "velocity": 124,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        },
+        {
+          "degrees": [],
+          "notes": [],
+          "accent": false,
+          "velocity": 88,
+          "slide": false,
+          "octave": 0,
+          "proba": 100,
+          "condition": null
+        }
+      ]
+    }
+  ],
+  "created": "2026-12-30",
+  "modified": "2026-12-30",
+  "group": "",
+  "tags": [],
+  "notes": "",
+  "favorite": false
+}

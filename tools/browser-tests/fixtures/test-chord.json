@@ -1,0 +1,217 @@
+{
+  "format": "midi-sequence",
+  "version": 2,
+  "name": "Test Chord",
+  "synth": "generic",
+  "channel": 1,
+  "preset": "",
+  "program": null,
+  "bpm": 124,
+  "swing": 55,
+  "gate": 25,
+  "length": 16,
+  "root": 0,
+  "scale": "Mineur",
+  "octave": 2,
+  "chord": true,
+  "steps": [
+    {
+      "degrees": [
+        0,
+        2,
+        4
+      ],
+      "notes": [
+        48,
+        51,
+        55
+      ],
+      "accent": false,
+      "slide": false,
+      "octave": 1,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [
+        3,
+        5,
+        7
+      ],
+      "notes": [
+        41,
+        44,
+        48
+      ],
+      "accent": true,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [
+        0,
+        2,
+        4
+      ],
+      "notes": [
+        36,
+        39,
+        43
+      ],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [
+        0,
+        2,
+        4
+      ],
+      "notes": [
+        36,
+        39,
+        43
+      ],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [
+        0,
+        2,
+        4
+      ],
+      "notes": [
+        36,
+        39,
+        43
+      ],
+      "accent": false,
+      "slide": true,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [
+        0,
+        2,
+        4
+      ],
+      "notes": [
+        36,
+        39,
+        43
+      ],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 50
+    },
+    {
+      "degrees": [
+        7
+      ],
+      "notes": [
+        48
+      ],
+      "accent": false,
+      "slide": true,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [
+        3,
+        5,
+        7
+      ],
+      "notes": [
+        41,
+        44,
+        48
+      ],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 25
+    },
+    {
+      "degrees": [
+        2,
+        4,
+        6
+      ],
+      "notes": [
+        39,
+        43,
+        46
+      ],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "degrees": [],
+      "notes": [],
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    }
+  ],
+  "created": "2026-12-19",
+  "modified": "2026-12-20"
+}

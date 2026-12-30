@@ -9,3 +9,4 @@ L="irq.c $Q/quantum/midi/midi.c $Q/quantum/midi/midi_device.c $Q/quantum/midi/by
 gcc $F '-DQMK_KEYBOARD_H="stub.h"' test.c $L -o test
 gcc $F '-DQMK_KEYBOARD_H="stub.h"' dev.c  $L -o dev
 ./test
+python3 test_page.py ./dev

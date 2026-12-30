@@ -1,5 +1,50 @@
 # Changelog
 
+## v1.5
+
+> **Save your setup before you flash.** Going from v1.4.1 (or older) to v1.5 resets the keyboard to the factory setup.
+> The v1.5 configurator, also the one on knobix.io, cannot read a keyboard that still runs v1.4: save the setup with the
+> [v1.4.1 configurator](https://github.com/blanchstudio/knobix/releases/download/v1.4.1/knobix-configurator-v1.4.1.html) (download it, open it in Chrome or Edge, tab Backup & restore), flash v1.5, then
+> load the file in the v1.5 configurator (Setups, Open file…) and click Save.
+
+**A step sequencer in the keyboard**
+
+- **Sequences:** up to 16 in Knobix (1584 bytes shared), 1 to 8 bars of 1 to 16 steps, notes or chords, 6 scales, 4 velocities,
+  slide, octave, chance and conditions (1:2 … 4:4), swing and gate. They follow the MIDI clock of the External Device
+  (Start, Stop, Continue, Song Position, 4/4) on their own MIDI channel.
+- **Sequencer key:** a third key action beside Toggle and FX. Tap to start at the next bar, beat or at once, tap again to
+  stop; loop or once; optional Bank Select and Program Change.
+- **Sequencer page:** a page Type that gives all 16 keys to one sequence, without FX or Toggle.
+  - **Steps:** tap a key to add or remove a step; hold steps and turn the knobs for note, velocity, octave and chance.
+    Each change is heard at once.
+  - **Pads:** one click on the big knob; the keys play the notes of the scale, lowest at the bottom left. The knobs set
+    octave, velocity and root note.
+  - **Recording:** hold the big knob for 1 second and play: notes go to the nearest 16th. The length of the notes is not kept.
+  - Double click on the big knob = save in the keyboard. Big knob held + any key = play / stop.
+- A sequence can be on keys and on pages at the same time: they share one playback.
+
+**Configurator**
+
+- **Sequences** tab: note grid, chords, velocity / slide / octave / chance / condition lanes, bars, transpose, random,
+  undo and redo, preview sound, and a library folder of .json files.
+- The editor and the keyboard edit the same sequence: what you do on one shows on the other, live.
+- **Clock to Knobix:** Play sends Start, the MIDI clock and Stop to Knobix, to try sequences without an External Device.
+- New layout: one settings panel on the right, Setups on the left.
+
+**FX and firmware**
+
+- FX keys have a **Mode**: On/Off (as before) or **Hold** (on while held; a quick tap selects the FX for editing without
+  turning it on; back to red after 30 s without use).
+- Firmware about 7,600 bytes smaller than v1.4.1 with all of this: unused QMK light effects and keyboard functions are left out.
+- Save writes only what changed.
+- From v1.5 on, entering flash mode with the top-left key no longer erases the settings.
+
+**Good to know**
+
+- The v1.5 configurator needs firmware 1.5. Setup files of v1.3 and v1.4 load as they are.
+- Going back to an older firmware resets the keyboard to the factory setup as well.
+- For developers: settings layout 6, 2000 bytes; SysEx 46 (changed on the keys) and 47 (view of a Sequencer page), see README.
+
 ## v1.4.1
 
 - Same firmware as v1.4 (`knobix_v1.4.1.bin` reports firmware 1.4; settings are kept).

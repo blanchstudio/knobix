@@ -1,0 +1,146 @@
+{
+  "format": "jx08-sequence",
+  "version": 1,
+  "name": "No PC test",
+  "preset": "A41",
+  "program": null,
+  "bpm": 124,
+  "swing": 50,
+  "gate": 50,
+  "length": 16,
+  "root": 0,
+  "scale": "Mineur",
+  "octave": 1,
+  "steps": [
+    {
+      "note": 29,
+      "degree": 3,
+      "accent": false,
+      "slide": true,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": 20,
+      "degree": 5,
+      "accent": false,
+      "slide": false,
+      "octave": -1,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": 34,
+      "degree": 6,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": 24,
+      "degree": 0,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": 34,
+      "degree": 6,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": 24,
+      "degree": 0,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": 46,
+      "degree": 6,
+      "accent": false,
+      "slide": false,
+      "octave": 1,
+      "proba": 25
+    },
+    {
+      "note": 24,
+      "degree": 0,
+      "accent": true,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    },
+    {
+      "note": null,
+      "degree": null,
+      "accent": false,
+      "slide": false,
+      "octave": 0,
+      "proba": 100
+    }
+  ],
+  "created": "2026-12-19",
+  "modified": "2026-12-19"
+}

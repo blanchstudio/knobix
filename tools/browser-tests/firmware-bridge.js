@@ -71,7 +71,6 @@ const readline = require('readline');
   console.log('back:', await page.textContent('#status'), '|', await page.textContent('#save'));
   console.log('dev led k6 (should be red fx):', (await cmd('L')).split(' ')[7]);
   // backup folder
-  await page.click('[data-act=tab][data-v=backup]');
   await page.click('[data-act=pickdir]'); await page.waitForTimeout(300);
   await page.fill('input[data-act=setupname]', 'Saturday gig'); await page.dispatchEvent('input[data-act=setupname]', 'change');
   await page.click('[data-act=export]'); await page.waitForTimeout(400);
@@ -80,7 +79,7 @@ const readline = require('readline');
   await page.click('[data-act=loadfile][data-v="Saturday gig.json"]'); await page.click('[data-act=dlgYes]');
   console.log('after load, screen has aside:', !!(await page.$('aside')));
   // two devices -> picker
-  await page.click('[data-act=disconnect]');
+  await page.click('[data-act=pop][data-v=dev]'); await page.click('[data-act=disconnect]');
   await page.evaluate(() => window.__second());
   await page.click('[data-act=connect]'); await page.waitForTimeout(2500);
   console.log('picker:', await page.$$eval('[data-act=pick]', b => b.map(x => x.textContent)));
