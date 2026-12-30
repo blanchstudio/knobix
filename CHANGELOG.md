@@ -38,7 +38,7 @@
 
 - FX keys have a **Mode**: On/Off (as before) or **Hold** (on from the moment you press until you release; the key
   then stays blue, so the knobs set the effect while it is off; back to red after 30 s without use).
-- Firmware about 7,600 bytes smaller than v1.4.1 with all of this: unused QMK light effects and keyboard functions are left out.
+- Firmware about 6,900 bytes smaller than v1.4.1 with all of this: unused QMK light effects and keyboard functions are left out.
 - Save writes only what changed.
 - From v1.5 on, entering flash mode with the top-left key no longer erases the settings.
 
