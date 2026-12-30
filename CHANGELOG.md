@@ -16,7 +16,8 @@
   stop; loop or once; optional Bank Select and Program Change.
 - **Follow master** (launch setting of a key or page): the sequence starts by itself each time the clock master starts.
 - **Sequencer page:** a page Type that gives all 16 keys to one sequence, without FX or Toggle.
-  - **Steps:** tap a key to add or remove a step; hold steps and turn the knobs for note, velocity, octave and chance.
+  - **Steps:** tap an empty key to add a step, tap a step to mute it and again to bring it back with its notes; hold steps
+    and click a small knob to delete them; hold steps and turn the knobs for note, velocity, octave and chance.
     Each change is heard at once.
   - **Pads:** one click on the big knob; the keys play the notes of the scale, lowest at the bottom left. The knobs set
     octave, velocity and root note.
@@ -27,7 +28,7 @@
 
 **Configurator**
 
-- **Sequences** tab: note grid, chords, velocity / slide / octave / chance / condition lanes, bars, transpose, random,
+- **Sequences** tab: note grid, chords, velocity / slide / octave / chance / condition / mute lanes, bars, transpose, random,
   undo and redo, preview sound, and a library folder of .json files.
 - The editor and the keyboard edit the same sequence: what you do on one shows on the other, live.
 - **Clock to Knobix:** Play sends Start, the MIDI clock and Stop to Knobix, to try sequences without an External Device.

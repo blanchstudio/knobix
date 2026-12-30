@@ -121,7 +121,7 @@ aside.sql{width:280px;flex:none;border-right:1px solid var(--line);background:va
 .bthumb.on{border-color:var(--acc);background:#11181b}.bthumb.pl::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;background:#ff2d2d}
 .bthumb.add{width:48px;border-style:dashed;align-items:center;justify-content:center;color:var(--mut)}
 .bh{font:500 10px "IBM Plex Mono",monospace;color:var(--mut);display:flex;gap:6px}.bthumb.on .bh{color:var(--ink)}
-.bcols{display:flex;align-items:flex-end;gap:1px;flex:1}.bcols i{flex:1;background:var(--mut);border-radius:1px;min-height:2px}.bthumb.on .bcols i{background:var(--acc)}.bcols i.r{background:var(--line);height:2px}
+.bcols{display:flex;align-items:flex-end;gap:1px;flex:1}.bcols i{flex:1;background:var(--mut);border-radius:1px;min-height:2px}.bthumb.on .bcols i{background:var(--acc)}.bcols i.r{background:var(--line);height:2px}.bcols i.m,.bthumb.on .bcols i.m{opacity:.35}
 .chordbtn{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.12em;display:inline-flex;align-items:center;gap:8px;color:var(--mut)}
 .chordbtn.on{border-color:var(--acc);background:#11262e;color:var(--acc)}.chordbtn.on .led{background:var(--acc);box-shadow:0 0 6px var(--acc)}
 .gridcard{padding:16px;border-radius:12px;background:#0e0f11;border:1px solid var(--line2)}
@@ -131,7 +131,7 @@ aside.sql{width:280px;flex:none;border-right:1px solid var(--line);background:va
 .sgrid .rl.root{color:var(--ink)}
 .cell{height:28px;border-radius:4px;border:0;background:#1d1f23;padding:0;font:500 10px "IBM Plex Mono",monospace;color:var(--ink)}
 .cell.q2{background:#17181b}.cell.rootrow{background:#22252a}.cell.q2.rootrow{background:#1c1e22}
-.cell.n,.cell.n.q2.rootrow{background:var(--acc)}.cell.n.acc{background:#9be9ff;box-shadow:inset 0 0 0 2px #fff}
+.cell.n,.cell.n.q2.rootrow{background:var(--acc)}.cell.n.mut,.cell.n.mut.q2.rootrow{background:#55585e}.cell.n.acc{background:#9be9ff;box-shadow:inset 0 0 0 2px #fff}
 .cell.ln{height:26px;background:#141518;color:#55585e}.cell.ln.on{background:#2a2c31;color:var(--ink)}
 .cell.vl{display:flex;align-items:flex-end;justify-content:center;padding:0 0 1px;background:#141518;height:30px}.cell.vl i{display:block;width:60%;border-radius:2px 2px 0 0;background:#6d7078}.cell.vl i.a{background:var(--acc)}
 .cell.out{opacity:.28}.cell.ph{box-shadow:inset 0 0 0 1px #9b9da4}
@@ -218,9 +218,9 @@ const launchOf=k=>{const l=k.knobs[1];return l>31||(l&3)>2?0:l;};
 /* ---------- sequences ----------
    A sequence, as in the step sequencer: {name, pc/msb/lsb ('' or 0-127: optional Program Change and bank, sent when the key is tapped),
    channel 1-16 (live test and the channel a key gets when you put the sequence on it), chord, bpm (preview only), swing, gate,
-   len (steps per bar 1-16), bars:[{root 0-11, scale 0-5, oct 0-5, steps:[16 x {degs:[rows], vel 0-3, sl, oc -1|0|1, pr, cond}]}]}.
+   len (steps per bar 1-16), bars:[{root 0-11, scale 0-5, oct 0-5, steps:[16 x {degs:[rows], vel 0-3, sl, oc -1|0|1, pr, cond, mute}]}]}.
    Rows: the scale from the bottom, then its octave. Note = 12 x (oct + 1) + root + row + 12 x oc. */
-const emptyStep=()=>({degs:[],vel:2,sl:false,oc:0,pr:100,cond:0});
+const emptyStep=()=>({degs:[],vel:2,sl:false,oc:0,pr:100,cond:0,mute:false});
 const newBar=(b)=>({root:b?b.root:0,scale:b?b.scale:0,oct:b?b.oct:2,steps:Array.from({length:16},emptyStep)});
 const newSeq=name=>({name,pc:'',msb:'',lsb:'',channel:1,chord:false,bpm:120,swing:50,gate:50,len:16,bars:[newBar()]});
 const rowsOf=b=>SCALE_IV[b.scale].concat([12]);
@@ -259,7 +259,7 @@ function seqRecord(q){
   let o=SEQ_HEAD+q.bars.length*2;
   q.bars.forEach(bar=>{for(let i=0;i<q.len;i++){const st=bar.steps[i];let mask=0;st.degs.forEach(d=>mask|=1<<d);
     /* velocity: bit 0 = accent, bit 6 = low (levels 1-2) */
-    b.set([mask&127,mask>>7,(st.vel&1)|(st.sl?2:0)|(st.oc>0?4:st.oc<0?8:0)|(Math.max(0,PROBS.indexOf(st.pr))<<4)|(st.vel<2?64:0)],o);
+    b.set([mask&127,mask>>7|(st.mute&&st.degs.length?64:0),(st.vel&1)|(st.sl?2:0)|(st.oc>0?4:st.oc<0?8:0)|(Math.max(0,PROBS.indexOf(st.pr))<<4)|(st.vel<2?64:0)],o);
     if(cond)b[o+3]=st.degs.length?st.cond:0;o+=w;}});
   return b;
 }
@@ -268,7 +268,7 @@ function seqFromRecord(r){
   for(let i=0;i<nb;i++){const bar={root:r[SEQ_HEAD+i*2],scale:r[SEQ_HEAD+i*2+1]&7,oct:r[SEQ_HEAD+i*2+1]>>3,steps:[]};
     for(let s=0;s<16;s++){if(s>=len){bar.steps.push(emptyStep());continue;}
       const o=SEQ_HEAD+nb*2+(i*len+s)*w,mask=r[o]|(r[o+1]<<7),degs=[],x=r[o+2];for(let d=0;d<13;d++)if(mask&(1<<d))degs.push(d);
-      bar.steps.push({degs,vel:(x&64?0:2)+(x&1),sl:!!(x&2),oc:x&4?1:x&8?-1:0,pr:PROBS[(x>>4)&3],cond:w===4?r[o+3]:0});}
+      bar.steps.push({degs,vel:(x&64?0:2)+(x&1),sl:!!(x&2),oc:x&4?1:x&8?-1:0,pr:PROBS[(x>>4)&3],cond:w===4?r[o+3]:0,mute:!!(r[o+1]&64)&&degs.length>0});}
     bars.push(bar);}
   return {name:nameOf(r.slice(2,2+SEQ_NAME))||'Sequence',channel:r[24]||1,chord:!!(f&8),
     pc:f&1?String(r[17]):'',msb:f&1&&f&2?String(r[15]):'',lsb:f&1&&f&4?String(r[16]):'',
@@ -303,7 +303,7 @@ function normSeq(o,file){
       else if(Number.isFinite(+s.velocity)&&s.velocity!==null){const v=+s.velocity;st.vel=VELS.reduce((bi,x,i)=>Math.abs(x-v)<Math.abs(VELS[bi]-v)?i:bi,0);}
       else st.vel=(s.acc??s.accent)?3:2;
       st.sl=!!(s.sl??s.slide);st.oc=num(s.oc??s.octave,-1,1,0);const p=+(s.pr??s.proba);st.pr=PROBS.includes(p)?p:100;
-      st.cond=typeof s.cond==='number'&&CONDS.includes(s.cond)?s.cond:condOf(s.condition);return st;});
+      st.cond=typeof s.cond==='number'&&CONDS.includes(s.cond)?s.cond:condOf(s.condition);st.mute=!!s.mute&&st.degs.length>0;return st;});
     return b;});
   return q;
 }
@@ -314,7 +314,7 @@ function seqToJSON(q){
     preset:'',program:p?{...p,verified:true}:null,
     bpm:q.bpm,swing:q.swing,gate:q.gate,length:q.len,chord:!!q.chord,
     bars:q.bars.map(b=>({root:b.root,scale:SCALE_KEYS[b.scale],octave:b.oct,
-      steps:b.steps.map(st=>({degrees:st.degs.slice(),notes:notesOf(b,st),accent:st.vel===3,velocity:VELS[st.vel],slide:st.sl,octave:st.oc,proba:st.pr,condition:st.cond?condText(st.cond):null}))})),
+      steps:b.steps.map(st=>({degrees:st.degs.slice(),notes:notesOf(b,st),accent:st.vel===3,velocity:VELS[st.vel],slide:st.sl,octave:st.oc,proba:st.pr,condition:st.cond?condText(st.cond):null,mute:!!st.mute}))})),
     created:q.created||new Date().toISOString().slice(0,10),modified:new Date().toISOString().slice(0,10),group:q.group||'',tags:[],notes:'',favorite:false},null,2)+'\n';
 }
 /* Settings layout 6 (firmware 1.5), 2000 bytes: header 16, 64 slots x 6 (0-3 top row, then 5 pages x 12 keys of
@@ -361,7 +361,7 @@ function simDevice(name){
   const d={name,live,ee:live.slice(),staging:live.slice(),plugged:true,ports:null};
   d.handle=b=>{
     const cmd=b[4],p=b.slice(5,b.length-1),R=(c,arr)=>[...HDR,c,...arr,0xF7];
-    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,5,LAYOUT,SIZE&127,SIZE>>7,7]);}
+    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,5,LAYOUT,SIZE&127,SIZE>>7,15]);}
     if(cmd===2){const off=p[0]|(p[1]<<7),len=p[2];if(len>32||off+len>SIZE)return R(0x42,[p[0],p[1],0]);return R(0x42,[p[0],p[1],len,...d.live.slice(off,off+len)]);}
     if(cmd===3){const off=p[0]|(p[1]<<7),len=p[2];let st=1;if(len<=32&&p.length===3+len&&off+len<=SIZE){d.staging.set(p.slice(3),off);st=0;}return R(0x43,[p[0],p[1],st]);}
     if(cmd===4){let ok=true;try{const m=decode(d.staging);ok=m.pageCount>=1&&m.pageCount<=MAXP;}catch(e){ok=false;}if(ok)d.live=d.staging.slice();else d.staging=d.live.slice();return R(0x44,[ok?0:1]);}
@@ -479,7 +479,7 @@ async function scan(access){
     if(h[2]!==LAYOUT||(h[3]|(h[4]<<7))!==SIZE){found.push({out,inp:r.port,fw,old:true});continue;}
     let name='Knobix';
     try{const n=await reqRaw(2,[NAME_OFF&127,NAME_OFF>>7,NAME_LEN],800,out);name=nameOf(n.d.slice(3,3+NAME_LEN))||'Knobix';}catch(e){}
-    found.push({out,inp:r.port,fw,name,canHold:!!((h[5]||0)&1),canPage:!!((h[5]||0)&2),canFollow:!!((h[5]||0)&4)}); /* h[5] = features, bit 0: FX Hold mode, bit 1: Sequencer pages */
+    found.push({out,inp:r.port,fw,name,canHold:!!((h[5]||0)&1),canPage:!!((h[5]||0)&2),canFollow:!!((h[5]||0)&4),canMute:!!((h[5]||0)&8)}); /* h[5] = features, bit 0: FX Hold mode, bit 1: Sequencer pages */
   }
   return found;
 }
@@ -510,7 +510,7 @@ async function connectOnce(auto){
 async function link(dev){
   S.busy='Reading settings…';render();
   try{
-    S.inp=dev.inp;S.out=dev.out;S.fw=dev.fw;S.canHold=dev.canHold;S.canPage=dev.canPage;S.canFollow=dev.canFollow;S.kv=null;S.keyFlags=0;S.choices=null;
+    S.inp=dev.inp;S.out=dev.out;S.fw=dev.fw;S.canHold=dev.canHold;S.canPage=dev.canPage;S.canFollow=dev.canFollow;S.canMute=dev.canMute;S.kv=null;S.keyFlags=0;S.choices=null;
     const bytes=await readAll();S.sent=bytes.slice();
     const keepEdits=S.wasLinked&&S.screen!=='connect'&&!S.online&&dirty();
     const own=canon(bytes),moved=keepEdits&&own.some((v,i)=>v!==S.saved[i]); /* changed on its keys and saved while it was away */
@@ -707,9 +707,9 @@ function keyboard(m,page,view,interactive){
     if(q&&v.pads)for(let i=0;i<16;i++){const n=(3-(i>>2))*4+(i&3),iv=SCALE_IV[b.scale],p=12*(b.oct+1+v.oct+Math.floor(n/iv.length))+b.root+iv[n%iv.length],ok=p>=0&&p<=127,root=n%iv.length===0;
       const col=!ok?'#111214':root?mix(1):mix(.25),sh=(sel?'0 0 0 1px #4fd2ff':'none')+(ok&&root?',0 0 14px '+col+'66':'');
       keys+=interactive?`<button class="key" data-act="sel" data-v="k${i}" aria-label="Page ${page+1}, pad ${ok?noteName(p):'unused'}" style="background:${col};color:${root&&DARK[pageCol(m,page)]?'#0a0a0b':'#eeede9'};box-shadow:${sh}">${ok?noteName(p):''}</button>`:`<div class="key" style="background:${col}"></div>`;}
-    else for(let i=0;i<16;i++){const st=q&&i<q.len?b.steps[i]:null,on=st&&st.degs.length,ns=on?notesOf(b,st):[],col=on?mix([.3,.5,.75,1][st.vel]):st?'#26282c':'#111214',lab=on?noteName(ns[0])+(ns.length>1?'+':''):String(i+1);
-      const sh=(sel?'0 0 0 1px #4fd2ff':'none')+(on?',0 0 14px '+col+'66':'');
-      keys+=interactive?`<button class="key" data-act="sel" data-v="k${i}" aria-label="Page ${page+1}, step ${i+1}${on?', '+ns.map(noteName).join(' '):''}" style="background:${col};color:${on&&st.vel>1&&DARK[pageCol(m,page)]?'#0a0a0b':'#c9cace'};box-shadow:${sh}">${lab}</button>`:`<div class="key" style="background:${col}"></div>`;}
+    else for(let i=0;i<16;i++){const st=q&&i<q.len?b.steps[i]:null,on=st&&st.degs.length,ns=on?notesOf(b,st):[],mu=on&&st.mute,col=mu?'#55585e':on?mix([.3,.5,.75,1][st.vel]):st?'#26282c':'#111214',lab=on?noteName(ns[0])+(ns.length>1?'+':''):String(i+1);
+      const sh=(sel?'0 0 0 1px #4fd2ff':'none')+(on&&!mu?',0 0 14px '+col+'66':'');
+      keys+=interactive?`<button class="key" data-act="sel" data-v="k${i}" aria-label="Page ${page+1}, step ${i+1}${mu?', muted':''}${on?', '+ns.map(noteName).join(' '):''}" style="background:${col};color:${on&&!mu&&st.vel>1&&DARK[pageCol(m,page)]?'#0a0a0b':'#c9cace'};box-shadow:${sh}">${lab}</button>`:`<div class="key" style="background:${col}"></div>`;}
   }else for(let i=0;i<16;i++){
     const s=slotOf(i,page),k=m.keys[s],col=keyColor(m,i,page,view,first);
     const ci=PAL.indexOf(col),fg=(ci>=0?DARK[ci]:(col==='#2bd65a'))?'#0a0a0b':'#fff';
@@ -884,7 +884,7 @@ function vBackup(){
 function vOverlay(){return '';}
 function barThumb(q,b,i){
   const r=gridRows(b);
-  const cols=b.steps.slice(0,q.len).map(st=>st.degs.length?`<i style="height:${Math.round(18+82*(Math.max(...st.degs)/(r.length-1||1)))}%"></i>`:'<i class="r"></i>').join('');
+  const cols=b.steps.slice(0,q.len).map(st=>st.degs.length?`<i${st.mute?' class="m"':''} style="height:${Math.round(18+82*(Math.max(...st.degs)/(r.length-1||1)))}%"></i>`:'<i class="r"></i>').join('');
   return `<button class="bthumb ${i===S.bar?'on':''}" data-act="sqbar" data-v="${i}" role="tab" aria-selected="${i===S.bar}" id="bt${i}" aria-label="Bar ${i+1}, ${NOTE_NAMES[b.root]} ${SCALE_EN[b.scale]}"><span class="bh"><b>${i+1}</b><span>${NOTE_NAMES[b.root]} ${['min','maj','dor','phr','pent','chr'][b.scale]}</span></span><span class="bcols">${cols}</span></button>`;
 }
 function vSqEditor(q,qi){
@@ -896,14 +896,14 @@ function vSqEditor(q,qi){
     const n=12*(b.oct+1)+b.root+r[ri],root=r[ri]%12===0;
     g+=`<span class="rl${root?' root':''}">${noteName(n)}</span>`;
     for(let i=0;i<16;i++){const st=b.steps[i],on=st.degs.includes(ri);
-      g+=`<button class="cell${(i>>2)&1?' q2':''}${root?' rootrow':''}${on?' n'+(st.vel===3?' acc':''):''}${i>=q.len?' out':''}" data-act="cell" data-i="${i}" data-v="${ri}" aria-pressed="${on}" aria-label="Step ${i+1}, ${noteName(n)}"></button>`;}
+      g+=`<button class="cell${(i>>2)&1?' q2':''}${root?' rootrow':''}${on?' n'+(st.mute?' mut':st.vel===3?' acc':''):''}${i>=q.len?' out':''}" data-act="cell" data-i="${i}" data-v="${ri}" aria-pressed="${on}" aria-label="Step ${i+1}, ${noteName(n)}"></button>`;}
   }
   g+='<span class="lanesep"></span>';
   const lane=(key,label,txt,isOn)=>{g+=`<span class="rl">${label}</span>`;for(let i=0;i<16;i++){const st=b.steps[i],v=st[key],on=isOn(v);
     g+=`<button class="cell ${key==='vel'?'vl':'ln'+(on?' on':'')}${i>=q.len?' out':''}" data-act="lane" data-i="${i}" data-v="${key}" aria-pressed="${!!on}" aria-label="${label} step ${i+1}: ${txt(v,true)||'off'}">${txt(v)}</button>`;}};
   lane('vel','VEL',(v,a)=>a?String(VELS[v]):`<i class="${v===3?'a':''}" style="height:${25*(v+1)}%"></i>`,()=>true);
   lane('sl','SLIDE',v=>v?'⌒':'',v=>v);lane('oc','OCT',v=>v>0?'+1':v<0?'−1':'',v=>v!==0);lane('pr','PROB',v=>v===100?'':v,v=>v!==100);
-  lane('cond','COND',v=>condText(v),v=>!!v);
+  lane('cond','COND',v=>condText(v),v=>!!v);lane('mute','MUTE',v=>v?'M':'',v=>v);
   const outs=midiOuts();
   const top=`<div class="tb">${ibtn('undo','undo','Undo (⌘Z)')}${ibtn('redo','redo','Redo (⇧⌘Z)')}
     <div class="grow"></div><button class="chordbtn ${q.chord?'on':''}" data-act="sqchord" aria-pressed="${q.chord}"><span class="led"></span>CHORDS</button><span class="vsep"></span><input type="number" min="40" max="240" value="${q.bpm}" data-act="sqbpm" aria-label="Preview tempo in BPM" style="width:64px">${lbl('BPM')}
@@ -1096,7 +1096,7 @@ function auStep(q,qi,bi,i,t,d){
   const ts=t+(i%2?d*2*(q.swing-50)/100:0),b=q.bars[bi],st=b.steps[i],ab=condAB(st.cond),quiet=kbPlays();
   AU.grid.push(toPerf(ts));if(AU.grid.length>12)AU.grid.shift();
   setTimeout(()=>{if(S.playing&&AU.q===qi)markPlay(qi,bi,i);},Math.max(0,(ts-AU.ctx.currentTime)*1000));
-  if(!(st.degs.length&&(!ab||AU.loop%ab[1]===ab[0]-1)&&Math.random()*100<st.pr)){stopHeld(ts);return;}
+  if(!(st.degs.length&&!st.mute&&(!ab||AU.loop%ab[1]===ab[0]-1)&&Math.random()*100<st.pr)){stopHeld(ts);return;}
   const ns=notesOf(b,st),vel=VELS[st.vel],nh=new Map(),port=AU.port,ch=AU.ch;
   ns.forEach(n=>{if(AU.held.has(n))nh.set(n,AU.held.get(n));else{nh.set(n,S.pv.on&&!quiet?voice(n,vel,ts):mute);if(!quiet){AU.mine.set(n,toPerf(ts));midiNote(port,ch,n,vel,ts);}}}); /* a held note (slide) keeps sounding */
   AU.held.forEach((v,n)=>{if(!ns.includes(n)){v.stop(ts+0.003);midiNote(port,ch,n,0,ts+0.003);}});
@@ -1318,10 +1318,11 @@ function act(a,v,el){
     case 'sqoct':return edit(x=>{x.seqs[S.sq].bars[S.bar].oct=+el.value;});
     case 'cell':{const i=+el.dataset.i,ri=+v;
       return edit(x=>{const q=x.seqs[S.sq],st=q.bars[S.bar].steps[i],had=st.degs.includes(ri);paintCell(q,st,ri,!had);if(!had&&!S.playing)blip(q.bars[S.bar],ri,st.oc,st.vel);},'Note');}
-    case 'lane':{const i=+el.dataset.i;return edit(x=>{const st=x.seqs[S.sq].bars[S.bar].steps[i];
+    case 'lane':{const i=+el.dataset.i;if(v==='mute'&&S.online&&!S.canMute)return toast('Muted steps need a newer Knobix firmware: flash knobix_v1.5.bin first');return edit(x=>{const st=x.seqs[S.sq].bars[S.bar].steps[i];
       if(v==='sl')st.sl=!st.sl;else if(v==='vel')st.vel=(st.vel+1)%4;else if(v==='oc')st.oc=st.oc===0?1:st.oc===1?-1:0;
-      else if(v==='pr')st.pr=PROBS[(PROBS.indexOf(st.pr)+1)%PROBS.length];else if(v==='cond')st.cond=CONDS[(CONDS.indexOf(st.cond)+1)%CONDS.length];},
-      {vel:'Velocity',sl:'Slide',oc:'Octave',pr:'Probability',cond:'Condition'}[v]);}
+      else if(v==='pr')st.pr=PROBS[(PROBS.indexOf(st.pr)+1)%PROBS.length];else if(v==='cond')st.cond=CONDS[(CONDS.indexOf(st.cond)+1)%CONDS.length];
+      else if(v==='mute')st.mute=!st.mute&&st.degs.length>0;},
+      {mute:'Mute',vel:'Velocity',sl:'Slide',oc:'Octave',pr:'Probability',cond:'Condition'}[v]);}
     case 'sqrnd':return edit(x=>{const q=x.seqs[S.sq];randomBar(q,q.bars[S.bar]);},'Random bar');
     case 'sqclear':return edit(x=>{x.seqs[S.sq].bars[S.bar].steps=Array.from({length:16},emptyStep);},'Clear bar');
     case 'sqcopy':{if(S.bar>=MAX_BARS-1)return;const to=S.bar+1;let ok=false;
@@ -1390,7 +1391,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button[data-act]
 /* drag to paint: press on an empty cell and drag to draw notes, start on a note to erase; one undo step */
 function paintCell(q,st,ri,on){
   if(on){if(q.chord){if(!st.degs.includes(ri))st.degs=st.degs.concat(ri).sort((a,b)=>a-b);}else st.degs=[ri];}
-  else st.degs=st.degs.filter(d=>d!==ri);
+  else{st.degs=st.degs.filter(d=>d!==ri);if(!st.degs.length)st.mute=false;}
 }
 const PAINT={on:false,used:false,mode:true,before:null,last:''};
 function paintAt(el){

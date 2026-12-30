@@ -10,7 +10,7 @@
  *        MIDI Stop ends every playing sequence; waiting keys start on the next Start.
  *        Follow master (LCH_FOLLOW): the sequence also starts by itself at each Start or Continue.
  *   Sequencer page (F_PAGE, v1.5): rows 1-4 of that page are the 16 steps of one bar of a sequence, no FX and no Toggle.
- *        Tap = step on / off, hold + turn = note, velocity, octave, chance (big knob pressed); every audible change is
+ *        Tap = step added, then muted / unmuted (it keeps its notes); held + click of a small knob = deleted; hold + turn = note, velocity, octave, chance (big knob pressed); every audible change is
  *        sent at once as a short note. No key held: bar shown, number of bars, steps per bar. Double click on the big
  *        knob = save. Big knob held + any key = play / stop; pressed and turned = octave of the whole sequence. One click = Pads: the keys
  *        play the scale; big knob held for 1 s = record them. See "Sequencer page" below.
@@ -30,7 +30,7 @@
  *   actif, tourner l'encodeur du groupe change ensemble leur 1er parametre.
  *
  * Reglages en EEPROM, lus et ecrits par SysEx (F0 7D 4B 58 cmd ... F7) :
- *   01 HELLO              -> 41 fw_major fw_minor layout size_lo size_hi features (bit 0 = FX Hold mode, bit 1 = Sequencer pages, bit 2 = Follow master)
+ *   01 HELLO              -> 41 fw_major fw_minor layout size_lo size_hi features (bit 0 = FX Hold mode, bit 1 = Sequencer pages, bit 2 = Follow master, bit 3 = muted steps)
  *   Bloc de reglages : 2000 octets (knobix_cfg_t : 416 + 12 sequences x 132), toutes les valeurs 0..127.
  *   02 READ off_lo off_hi len          -> 42 off_lo off_hi len data...
  *   03 WRITE off_lo off_hi len data... -> 43 off_lo off_hi status   (tampon de travail)
@@ -72,7 +72,7 @@
 #define F_GROUP 0x02
 #define F_HOLD 0x08 /* with F_FX: Hold mode (ON while held) instead of On/Off */
 #define F_PAGE 0x10 /* the 12 keys of a Sequencer page, all alike; the first one holds its settings: cc = sequence, knob[0] = MIDI channel, knob[1] = launch (as for F_SEQ) */
-#define FEATURES 0x07 /* HELLO: bit 0 = F_HOLD known, bit 1 = F_PAGE known, bit 2 = LCH_FOLLOW known */
+#define FEATURES 0x0F /* HELLO: bit 0 = F_HOLD known, bit 1 = F_PAGE known, bit 2 = LCH_FOLLOW known, bit 3 = STEP_MUTED known */
 #define F_SEQ 0x04 /* Sequencer key: cc = sequence 0..NUM_SEQS-1 (127 = none), knob[0] = MIDI channel 0..15, knob[1] = launch (LCH_*), own = colour */
 #define LCH_START_MASK 0x03 /* knob[1] of a Sequencer key, bits 0-1: start at the next bar (0), the next beat (1) or now (2) */
 #define LCH_BAR 0
@@ -96,7 +96,7 @@
  *   22-23 tempo of the editor (bpm, 7 + 7 bits, not used: the tempo comes from the MIDI clock)
  *   24    MIDI channel suggested for a key, 0 = none, 1..16
  *   25+   per bar: root 0..11, scale 0..5 | octave 0..5 << 3
- *   then  bars x steps per bar x 3 bytes: degrees 0-6, degrees 7-12, STF_* flags */
+ *   then  bars x steps per bar x 3 bytes: degrees 0-6, degrees 7-12 (+ STEP_MUTED), STF_* flags */
 #define NUM_SEQS 16
 #define SEQ_NAME_LEN 12
 #define SEQ_HEAD 25
@@ -109,6 +109,7 @@
 #define SQF_GENERIC 0x10   /* unused since v1.5 (was: other synth than the JX-08) */
 #define SQF_COND 0x20      /* steps have a 4th byte: their condition (A:B) */
 #define SQF_ALL 0x3F
+#define STEP_MUTED 0x40    /* in the second byte: the step keeps its notes and settings but is silent */
 #define STF_ACCENT 0x01    /* velocity bit 0 (accent) */
 #define STF_SLIDE 0x02     /* slide: the notes are held until the next step starts (legato) */
 #define STF_OCT_UP 0x04    /* one octave up */
@@ -559,8 +560,17 @@ static inline const uint8_t *seq_step(const uint8_t *r, uint8_t idx) {
     return r + SEQ_HEAD + r[19] * 2 + (uint16_t)idx * ((r[14] & SQF_COND) ? 4 : 3);
 }
 
+/* the step holds notes, muted or not */
 static inline bool step_on(const uint8_t *st) {
-    return st[0] || st[1];
+    return st[0] || (st[1] & 0x3F);
+}
+
+static inline bool step_sounds(const uint8_t *st) {
+    return step_on(st) && !(st[1] & STEP_MUTED);
+}
+
+static inline uint16_t step_mask(const uint8_t *st) {
+    return st[0] | (uint16_t)(st[1] & 0x3F) << 7;
 }
 
 /* launch settings of a Sequencer key; unknown values = defaults */
@@ -614,7 +624,7 @@ static uint8_t step_notes(const uint8_t *r, uint8_t idx, uint8_t *out) {
     const uint8_t *st    = seq_step(r, idx);
     const uint8_t *bar   = r + SEQ_HEAD + (idx / r[18]) * 2;
     uint8_t        scale = bar[1] & 7, oct = bar[1] >> 3;
-    uint16_t       mask  = st[0] | (uint16_t)st[1] << 7;
+    uint16_t       mask  = step_mask(st);
     int16_t        shift = (st[2] & STF_OCT_UP) ? 12 : (st[2] & STF_OCT_DOWN) ? -12 : 0;
     uint8_t        n     = 0;
     for (uint8_t d = 0; d < 13 && n < CHORD_MAX; d++) {
@@ -658,7 +668,7 @@ static void sq_trigger(uint8_t slot) {
     uint32_t       t    = sq_next[slot];
     uint8_t        ch   = cfg.key[slot].knob[0];
     uint8_t        pr   = proba_of[(st[2] >> STF_PROBA_SHIFT) & 3];
-    bool           play = step_on(st) && step_cond(r, st, sq_loop[slot]) && (pr >= 100 || rnd100() < pr);
+    bool           play = step_sounds(st) && step_cond(r, st, sq_loop[slot]) && (pr >= 100 || rnd100() < pr);
     uint8_t        notes[CHORD_MAX];
     uint8_t        n = play ? step_notes(r, sq_idx[slot], notes) : 0;
     if (skip_n && slot == skip_slot && sq_idx[slot] == skip_step) {
@@ -705,7 +715,7 @@ static void sq_trigger(uint8_t slot) {
         if (sq_hold[slot]) sq_off[slot] = sq_next[slot];
     }
     if (play) {
-        if (!last && (st[2] & STF_SLIDE) && step_on(seq_step(r, sq_idx[slot]))) {
+        if (!last && (st[2] & STF_SLIDE) && step_sounds(seq_step(r, sq_idx[slot]))) {
             sq_hold[slot] = true;
             sq_off[slot]  = sq_next[slot];
         } else {
@@ -933,6 +943,8 @@ enum { OV_NONE, OV_BARS, OV_LEN, OV_CHANCE, OV_OCT, OV_NOTE, OV_FULL, OV_PAD_OCT
 static uint16_t sp_down;       /* steps held, bit = key */
 static uint16_t sp_keep;       /* of these, placed or changed since the press: the release leaves them */
 static uint32_t sp_at[16];     /* time of the press */
+static uint16_t sp_deleted;    /* steps deleted since their press, kept in sp_trash until the next one */
+static uint8_t  sp_trash[16][4];
 static uint8_t  sp_last;       /* last step pressed: the one you hear */
 static uint8_t  sp_bar;        /* bar shown */
 static bool     sp_pads;       /* Pads: the keys play the notes of the scale. Steps otherwise */
@@ -1043,7 +1055,7 @@ static uint16_t fit_degrees(const uint8_t *r, uint16_t mask) {
 /* The notes of a step as places in the scale: 0 = the root in the bar's octave, 7 = the next root (7-note scales),
  * negative = below. A step stores 13 rows and an octave shift, so it holds places from -1 octave to +1 octave + 12 rows. */
 static uint8_t step_get(const uint8_t *st, uint8_t rows, int8_t *a) {
-    uint16_t mask = st[0] | (uint16_t)st[1] << 7;
+    uint16_t mask = step_mask(st);
     uint8_t  n    = 0;
     for (uint8_t d = 0; d < 13; d++) {
         if (mask & (1u << d)) a[n++] = d + step_oct(st) * (rows - 1);
@@ -1085,7 +1097,7 @@ static void step_put(uint8_t *st, uint8_t rows, const int8_t *a, uint8_t n) {
         mask |= 1u << d;
     }
     st[0] = mask & 0x7F;
-    st[1] = mask >> 7;
+    st[1] = (st[1] & STEP_MUTED) | mask >> 7;
     set_oct(st, o);
 }
 
@@ -1156,8 +1168,8 @@ static void rec_note(uint8_t *r, uint8_t pitch) {
     const uint8_t *bar  = r + SEQ_HEAD + (idx / r[18]) * 2; /* the scale of that bar */
     uint8_t        rows = scale_count[bar[1] & 7], n;
     int8_t         a[14];
-    if (!step_on(st)) {
-        st[2] = 0;
+    if (!step_sounds(st)) { /* what was muted is replaced: the step holds what you hear */
+        st[0] = st[1] = st[2] = 0;
         if (r[14] & SQF_COND) st[3] = 0;
     }
     n = step_get(st, rows, a);
@@ -1276,6 +1288,7 @@ static void sp_key(uint8_t key) {
     if (!st) return;
     sp_down |= 1u << key;
     sp_keep &= ~(1u << key);
+    sp_deleted &= ~(1u << key);
     sp_at[key] = timer_read32();
     sp_last    = key;
     if (!step_on(st)) {
@@ -1303,7 +1316,39 @@ static void sp_key_up(uint8_t key) {
     uint8_t *r  = sp_seq();
     uint8_t *st = r ? sp_step(r, key) : NULL;
     if (!st || !step_on(st)) return;
-    memset(st, 0, (r[14] & SQF_COND) ? 4 : 3);
+    st[1] ^= STEP_MUTED;
+    sp_edited();
+    uint8_t state = sq_state[player_of(page_head(page))];
+    if (step_sounds(st) && (state == SQ_IDLE || state == SQ_WAIT)) preview_step(r, key); /* else heard with the sequence */
+}
+
+/* small knob clicked while steps are held: deletes them; clicked again before the release: they come back */
+static void sp_delete(void) {
+    uint8_t *r = sp_seq();
+    if (!r || sp_pads) return;
+    uint8_t  w    = (r[14] & SQF_COND) ? 4 : 3;
+    uint16_t full = 0;
+    for (uint8_t k = 0; k < 16; k++) {
+        const uint8_t *st = (sp_down & (1u << k)) ? sp_step(r, k) : NULL;
+        if (st && step_on(st)) full |= 1u << k;
+    }
+    if (!full && !(sp_deleted & sp_down)) return;
+    for (uint8_t k = 0; k < 16; k++) {
+        uint16_t bit = 1u << k;
+        uint8_t *st  = (sp_down & bit) ? sp_step(r, k) : NULL;
+        if (!st) continue;
+        sp_keep |= bit;
+        if (full & bit) {
+            memcpy(sp_trash[k], st, w);
+            memset(st, 0, w);
+            sp_deleted |= bit;
+        } else if (!full && (sp_deleted & bit)) {
+            memcpy(st, sp_trash[k], w);
+            sp_deleted &= ~bit;
+        }
+    }
+    preview_end();
+    ov = OV_NONE;
     sp_edited();
 }
 
@@ -1316,9 +1361,9 @@ static void sp_turn_steps(uint8_t *r, uint8_t knob, bool up) {
         if (!st || !step_on(st)) continue;
         sp_keep |= 1u << k;
         if (knob == 0) {
-            uint16_t mask = fit_degrees(r, st[0] | (uint16_t)st[1] << 7);
+            uint16_t mask = fit_degrees(r, step_mask(st));
             st[0] = mask & 0x7F;
-            st[1] = mask >> 7;
+            st[1] = (st[1] & STEP_MUTED) | mask >> 7;
             changed |= step_shift(st, rows, up);
         } else if (knob == 1) {
             uint8_t l = step_level(st);
@@ -1344,6 +1389,7 @@ static void sp_turn_steps(uint8_t *r, uint8_t knob, bool up) {
     if (changed) sp_edited();
     if (!changed || chance || !st || !step_on(st)) return;
     memcpy(sp_new, st, 3);
+    sp_new[1] &= ~STEP_MUTED;
     sp_new[2] &= STF_ACCENT | STF_VEL_LOW | STF_OCT_UP | STF_OCT_DOWN;
     preview_step(r, sp_last);
 }
@@ -1477,7 +1523,9 @@ static void push_pressed(uint8_t knob) {
     if (on_seq_page()) {
         if (knob == 2) {
             sp_big(true);
-        } else if (!sp_down) {
+        } else if (sp_down) {
+            sp_delete();
+        } else {
             /* always a way out of the page, whatever the knobs do elsewhere */
             page_step(cfg.push[knob] == PUSH_NEXT || (cfg.push[knob] != PUSH_PREV && knob == 1));
         }
@@ -1886,6 +1934,8 @@ static bool sp_leds(void) {
         } else if (playing == sp_bar * len + i) {
             if (state == SQ_PLAY) set_key_rgb(row, col, COLOR_STEP_PLAYING);
             else set_key_rgb(row, col, COLOR_STEP_LAST_BAR);
+        } else if (step_on(st) && !step_sounds(st)) {
+            set_key_rgb(row, col, COLOR_STEP_MUTED);
         } else if (step_on(st)) {
             uint8_t l = level_of[step_level(st)];
             set_key_rgb(row, col, c[0] * l / 255, c[1] * l / 255, c[2] * l / 255);

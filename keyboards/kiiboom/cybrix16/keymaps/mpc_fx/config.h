@@ -74,6 +74,7 @@
 #define COLOR_REC 255, 0, 0
 #define COLOR_REC_DIM 90, 0, 0
 #define COLOR_STEP_EMPTY 8, 8, 8
+#define COLOR_STEP_MUTED 60, 60, 60 /* grey: no page colour of a Sequencer page looks like it */
 #define COLOR_STEP_PLAYING 255, 255, 255
 #define COLOR_STEP_LAST_BAR 255, 0, 0 /* playing step while the sequence stops at the end of the bar */
 #define COLOR_SAVED 255, 255, 255

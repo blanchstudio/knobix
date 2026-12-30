@@ -45,7 +45,7 @@ def ok(c, t, extra=''):
     print(('OK   ' if c else 'FAIL ') + t + ('' if c else '  ' + str(extra))); fails += not c
 W, OFF, DIM, RED = '160,160,160', '0,0,0', '5,5,5', '160,0,0'
 kb = Kb(); kb.c('T 2000')
-h = kb.sx(1); ok(h[10] == 7, 'HELLO: features = Hold + Sequencer pages + Follow master', h)
+h = kb.sx(1); ok(h[10] == 15, 'HELLO: features = Hold + Sequencer pages + Follow master + muted steps', h)
 ok(setup(kb, [rec()], key4=0) == 0, 'a Sequencer page is accepted')
 d = kb.read(); bad = d[:]; bad[16 + (4 + 12 + 5) * 6] = 0; ok(kb.write(bad) == 1, 'half a Sequencer page is refused')
 bad = d[:]; bad[16] = 16; ok(kb.write(bad) == 1, 'the top row alone cannot be a Sequencer page')
@@ -55,7 +55,7 @@ L = kb.led(); ok(L == [DIM] * 16, 'the page opens on 16 empty steps, no FX', L)
 r = kb.c('K 0'); ok(r == '91 24 58', 'new step: note sent at once on the page channel (C1, 88)', r)
 r = kb.c('T 250'); ok('81 24 00' in r, 'the preview ends by itself', r); kb.c('U 0')
 ok(kb.led()[0] == '0,73,94', 'the step is lit', kb.led())
-r = kb.tap(0); ok(r == '' and kb.led()[0] == DIM, 'tap again: removed, no note', r)
+r = kb.tap(0); ok(r == '' and kb.led()[0] == '37,37,37', 'tap again: muted, no note', r); kb.c('K 0'); kb.c('P 0'); kb.c('Q 0'); kb.c('U 0'); ok(kb.led()[0] == DIM, 'deleted')
 kb.c('T 500'); kb.c('K 3')
 r = kb.c('E 0 1'); ok(r == '81 24 00 91 26 58', 'held + small left knob: next note of the scale (D)', r)
 L = kb.led(); ok(L[12 + 1] == W and L[12] != DIM and L[8 + 3] != DIM, 'the note is shown on the pads layout', L)
@@ -196,6 +196,19 @@ kb.c('S fa'); r = kb.clocks(97); ok([i for i, _ in ons(r)] == [0, 96], 'a new St
 follow(kb, 16, 16 | 4); kb.c('S fa'); r = kb.clocks(200); ok([i for i, _ in ons(r)] == [0], 'with Once: once for each Start', r); kb.c('S fc')
 follow(kb, 16, 16 | 2); kb.c('S f2 04 00'); kb.c('S fb'); r = kb.clocks(30); ok([i for i, _ in ons(r)] == [0], 'with Now: Continue starts it at the first clock', r); kb.c('S fc')
 kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()], key4=0); kb.read(); kb.click(1); kb.c('T 500'); kb.tap(0); kb.c('T 500'); kb.read(); follow(kb, 4, 16); follow(kb, 16, 16); kb.c('S fa'); r = kb.clocks(20); ok(sum('91 24' in x or '95 24' in x for _, x in r) == 1, 'a key and a page with the same sequence: one playback', r); kb.c('S fc')
+# muted steps: a tap keeps the notes; deleted with a small knob while held
+GREY = '37,37,37'
+def st0(kb, i=0): d = kb.read()[416:]; o = 25 + d[19] * 2 + i * 3; return tuple(d[o:o + 3])
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec(bars=1)]); kb.read(); kb.click(1); kb.c('T 500'); hold2 = lambda: (kb.c('P 2'), kb.c('T 1010'), kb.c('Q 2'))
+hold2(); kb.c('S fa'); kb.clocks(1); [kb.c('K %d' % k) for k in (12, 14, 8)]; [kb.c('U %d' % k) for k in (12, 14, 8)]; kb.clocks(5); click1(kb); was = st0(kb); kb.c('T 1000'); ok(was[0] == 0x15, 'a chord recorded on step 1', was)
+kb.tap(0); L = kb.led(); m = st0(kb); r = kb.clocks(96); ok(m == (was[0], was[1] | 0x40, was[2]) and not any('91' in x for _, x in r), 'a tap mutes it: nothing sounds, the notes are kept', (m, r))
+u = kb.tap(0); r = kb.clocks(96); ok(st0(kb) == was and '91' not in u and sum(x.count('91 ') for _, x in r) == 3, 'another tap brings the chord back, on its beat', (u, r))
+kb.c('S fc'); kb.c('T 500'); kb.tap(0); kb.c('T 5'); g = kb.led()[0]; ok(g == GREY, 'muted: grey', g); u = kb.tap(0); ok(u.count('91 ') == 3, 'brought back while stopped: heard', u)
+kb.tap(0); kb.click(); kb.click(); kb.c('T 2000'); kb.c('R'); kb.c('T 2000'); kb.sx(1); kb.led()[0] == GREY or kb.click(1); ok(kb.led()[0] == GREY and st0(kb) == (was[0], was[1] | 0x40, was[2]), 'saved and kept without power', st0(kb))
+kb.c('K 0'); kb.c('T 400'); kb.c('E 1 1'); kb.c('U 0'); ok(st0(kb)[1] & 0x40 and st0(kb)[2] & 1, 'edited while muted: stays muted', st0(kb)); full = st0(kb)
+kb.c('K 0'); a = kb.c('P 0'); kb.c('Q 0'); d = st0(kb); kb.c('P 1'); kb.c('Q 1'); b = st0(kb); kb.c('P 0'); kb.c('Q 0'); kb.c('U 0'); ok(d == (0, 0, 0) and b == full and st0(kb) == (0, 0, 0) and kb.led()[4] == DIM, 'held + small knob clicked: deleted, back, deleted; the page stays', (d, b, st0(kb)))
+kb.c('T 500'); kb.c('K 0'); kb.c('P 0'); kb.c('Q 0'); kb.c('U 0'); ok(st0(kb) == (0, 0, 0), 'a step placed then deleted in one press'); kb.tap(0); kb.c('T 500'); kb.tap(0); ok(st0(kb)[1] & 0x40, 'muted again')
+hold2(); kb.c('T 400'); kb.c('S fa'); kb.clocks(1); kb.c('K 13'); kb.c('U 13'); ok(st0(kb)[:2] == (2, 0), 'recording on a muted step replaces it', st0(kb)); kb.c('S fc')
 def hold(kb): kb.c('P 2'); a = kb.c('T 1010'); return a + kb.c('Q 2')
 def steps(kb, at=416): d = kb.read()[at:]; o = 25 + d[19] * 2; return {i: tuple(d[o + i * 3:o + i * 3 + 3]) for i in range(d[18] * d[19]) if d[o + i * 3] or d[o + i * 3 + 1]}
 def play(kb, n, ev):

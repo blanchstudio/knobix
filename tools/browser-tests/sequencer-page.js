@@ -97,7 +97,12 @@ const readline = require('readline');
   // editor open while the keys are used
   await page.click('[data-act=sqopen]'); ok(await cells() === 'Step 1, E3', 'the editor shows it: ' + await cells());
   await tap(6); await tap(9); ok(await cells() === 'Step 1, E3 | Step 7, E3 | Step 10, E3', 'live: ' + await cells());
-  await tap(6); ok(await cells() === 'Step 1, E3 | Step 10, E3', 'removed on the keys');
+  const muted = () => page.$$eval('#sgrid [data-act=lane][data-v=mute][aria-pressed=true]', e => e.map(x => +x.dataset.i));
+  await tap(6); ok(await cells() === 'Step 1, E3 | Step 7, E3 | Step 10, E3' && (await muted()).join() === '6', 'muted on the keys: the note stays in the editor: ' + await muted());
+  await page.click('#sgrid [data-act=lane][data-v=mute][data-i="6"]'); await page.click('#sgrid [data-act=lane][data-v=mute][data-i="9"]'); await page.waitForTimeout(600); await dv('T 1000'); { const l = await leds(); ok(new Set(l[9].split(',')).size === 1 && l[9] !== '5,5,5' && new Set(l[6].split(',')).size > 1, 'muted in the editor: grey on Knobix: ' + l[9] + ' / ' + l[6]); }
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-mute.png' });
+  await page.click('#sgrid [data-act=lane][data-v=mute][data-i="9"]'); await page.waitForTimeout(500);
+  await dv('K 6'); await dv('P 0'); await dv('Q 0'); await dv('U 6'); await dv('T 60'); await page.waitForTimeout(500); ok(await cells() === 'Step 1, E3 | Step 10, E3', 'deleted on the keys');
   await dv('T 1000'); await dv('E 1 1'); await dv('T 60'); await page.waitForTimeout(500); ok((await page.$$('.bthumb:not(.add)')).length === 2, 'a bar added on Knobix');
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-editor.png' });
   // editor -> Knobix
