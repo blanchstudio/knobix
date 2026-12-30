@@ -101,6 +101,16 @@ const readline = require('readline');
   ok((await page.getAttribute('[data-act=sqchord]', 'aria-pressed')) === 'true', 'chords are switched on');
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-rec.png' });
   await page.click('[data-act=sqplay]'); await page.waitForTimeout(500);
+  // Follow master: Play is enough, no tap on Knobix
+  await dv('T 600'); await page.click('[data-act=tab][data-v=edit]'); await page.click('[data-act=page][data-v="1"]'); await page.click('[data-act=launch][data-v="follow:16"]'); await page.waitForTimeout(600);
+  ok((await page.getAttribute('[data-act=launch][data-v="follow:16"]', 'aria-pressed')) === 'true', 'Follow master switched on for the page');
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-follow.png' });
+  await page.click('[data-act=tab][data-v=seqs]'); await page.evaluate(() => { window.__notes.length = 0; window.__voices = []; });
+  await page.click('[data-act=sqplay]'); await page.waitForTimeout(1700); await page.click('[data-act=sqplay]'); await page.waitForTimeout(400);
+  const fo = (await page.evaluate(() => window.__notes.slice())).filter(n => (n[0] & 0xF0) === 0x90).length, fh = await heard(); ok(fo >= 3 && Math.abs(fh - fo) <= 1, 'Play alone starts it, each note heard once: ' + fh + ' for ' + fo);
+  await page.click('[data-act=tab][data-v=edit]'); await page.click('[data-act=launch][data-v="follow:0"]'); await page.waitForTimeout(600);
+  await page.click('[data-act=tab][data-v=seqs]'); await page.evaluate(() => { window.__notes.length = 0; }); await page.click('[data-act=sqplay]'); await page.waitForTimeout(1200); await page.click('[data-act=sqplay]'); await page.waitForTimeout(400);
+  ok(!(await page.evaluate(() => window.__notes.slice())).some(n => (n[0] & 0xF0) === 0x90), 'switched off: Knobix waits for a tap again');
   // clock off
   await page.click('[data-act=tab][data-v=seqs]'); await page.click('label:has([data-act=pvclock])'); await page.evaluate(() => { window.__rt = []; window.__voices = []; });
   await page.click('[data-act=sqplay]'); await page.waitForTimeout(1500); ok(await page.evaluate(() => window.__rt.length) === 0 && await heard() >= 2, 'switched off: no clock, the editor is heard as before');

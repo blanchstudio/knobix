@@ -14,6 +14,7 @@
   (Start, Stop, Continue, Song Position, 4/4) on their own MIDI channel.
 - **Sequencer key:** a third key action beside Toggle and FX. Tap to start at the next bar, beat or at once, tap again to
   stop; loop or once; optional Bank Select and Program Change.
+- **Follow master** (launch setting of a key or page): the sequence starts by itself each time the clock master starts.
 - **Sequencer page:** a page Type that gives all 16 keys to one sequence, without FX or Toggle.
   - **Steps:** tap a key to add or remove a step; hold steps and turn the knobs for note, velocity, octave and chance.
     Each change is heard at once.

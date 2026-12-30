@@ -45,7 +45,7 @@ def ok(c, t, extra=''):
     print(('OK   ' if c else 'FAIL ') + t + ('' if c else '  ' + str(extra))); fails += not c
 W, OFF, DIM, RED = '160,160,160', '0,0,0', '5,5,5', '160,0,0'
 kb = Kb(); kb.c('T 2000')
-h = kb.sx(1); ok(h[10] == 3, 'HELLO: features = Hold + Sequencer pages', h)
+h = kb.sx(1); ok(h[10] == 7, 'HELLO: features = Hold + Sequencer pages + Follow master', h)
 ok(setup(kb, [rec()], key4=0) == 0, 'a Sequencer page is accepted')
 d = kb.read(); bad = d[:]; bad[16 + (4 + 12 + 5) * 6] = 0; ok(kb.write(bad) == 1, 'half a Sequencer page is refused')
 bad = d[:]; bad[16] = 16; ok(kb.write(bad) == 1, 'the top row alone cannot be a Sequencer page')
@@ -183,6 +183,19 @@ ok(red and RED not in L and '56,0,0' not in L and octs(kb) == [2, 2], 'Pads, hel
 kb.c('T 400'); kb.c('P 2'); kb.c('T 1100'); kb.c('Q 2'); kb.c('T 400'); kb.c('P 2'); kb.c('E 2 0'); kb.c('E 2 0'); kb.c('T 1200'); kb.c('Q 2'); L = kb.led(); ok((RED in L or '56,0,0' in L) and octs(kb) == [3, 3], 'octave changed while recording: still recording', L)
 kb.c('S fc'); kb.c('T 500')
 kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); kb.c('T 500'); kb.c('P 2'); kb.c('T 1100'); kb.c('E 2 0'); kb.c('E 2 0'); kb.c('Q 2'); kb.c('T 1000'); L = kb.led(); kb.c('S fa'); r = kb.clocks(30); ok(L == [DIM] * 16 and kb.led() == [DIM] * 16, 'from Steps, 1 s then turned: Steps again, and the sequence does not start', (L, kb.led()))
+# Follow master: launch setting 16, on a page and on a key
+def follow(kb, slot, l): kb.sx(1); o = 16 + slot * 6 + 3; kb.sx(3, o & 127, o >> 7, 1, l); return kb.sx(4)[5]
+def ons(r): return [(i, x) for i, x in r if ' 24 58' in ' ' + x]
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); kb.c('T 500'); kb.tap(0); kb.c('T 500'); kb.read()
+kb.c('S fa'); ok(not ons(kb.clocks(96)), 'without Follow master: the sequence waits for a tap'); kb.c('S fc')
+ok(follow(kb, 16, 16) == 0, 'Follow master accepted on a page'); kb.click(0)
+for n in range(2): a = kb.c('S fa'); r = kb.clocks(97); ok('91' not in a and [i for i, _ in ons(r)] == [0, 96], 'Start %d: plays from the first clock, on another page too' % (n + 1), r); r = kb.c('S fc'); ok(not ons(kb.clocks(30)), 'Stop ends it')
+kb.c('S f2 08 00'); kb.c('S fb'); r = kb.clocks(60); ok([i for i, _ in ons(r)] == [48], 'Continue in the middle of a bar: starts at the next bar', r)
+kb.click(1); kb.c('P 2'); kb.c('K 3'); kb.c('U 3'); kb.c('Q 2'); r = kb.clocks(200); ok(len(ons(r)) == 0, 'play / stop by hand still stops it, and it stays stopped', r)
+kb.c('S fa'); r = kb.clocks(97); ok([i for i, _ in ons(r)] == [0, 96], 'a new Start without a Stop: starts again', r); kb.c('S fc')
+follow(kb, 16, 16 | 4); kb.c('S fa'); r = kb.clocks(200); ok([i for i, _ in ons(r)] == [0], 'with Once: once for each Start', r); kb.c('S fc')
+follow(kb, 16, 16 | 2); kb.c('S f2 04 00'); kb.c('S fb'); r = kb.clocks(30); ok([i for i, _ in ons(r)] == [0], 'with Now: Continue starts it at the first clock', r); kb.c('S fc')
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()], key4=0); kb.read(); kb.click(1); kb.c('T 500'); kb.tap(0); kb.c('T 500'); kb.read(); follow(kb, 4, 16); follow(kb, 16, 16); kb.c('S fa'); r = kb.clocks(20); ok(sum('91 24' in x or '95 24' in x for _, x in r) == 1, 'a key and a page with the same sequence: one playback', r); kb.c('S fc')
 def hold(kb): kb.c('P 2'); a = kb.c('T 1010'); return a + kb.c('Q 2')
 def steps(kb, at=416): d = kb.read()[at:]; o = 25 + d[19] * 2; return {i: tuple(d[o + i * 3:o + i * 3 + 3]) for i in range(d[18] * d[19]) if d[o + i * 3] or d[o + i * 3 + 1]}
 def play(kb, n, ev):

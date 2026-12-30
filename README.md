@@ -115,7 +115,7 @@ SysEx `F0 7D 4B 58 <cmd> ... F7` (7D = non-commercial ID), max 32 data bytes per
 
 | Cmd | Request | Reply |
 | --- | --- | --- |
-| 01 | hello | 41 fw_major fw_minor layout size_lo size_hi features (bit 0 Hold mode, bit 1 Sequencer pages; also copies live settings to the work buffer) |
+| 01 | hello | 41 fw_major fw_minor layout size_lo size_hi features (bit 0 Hold mode, bit 1 Sequencer pages, bit 2 Follow master; also copies live settings to the work buffer) |
 | 02 | read off_lo off_hi len | 42 off_lo off_hi len data... |
 | 03 | write off_lo off_hi len data... (work buffer) | 43 off_lo off_hi status |
 | 04 | apply (validate work buffer, make it live, LEDs update) | 44 status |

@@ -8,6 +8,7 @@
  *        bar, where the sequence starts and loops; the key then blinks in its colour.
  *        Press while playing: stops at the next bar (blinks colour / red). Press while waiting: cancel.
  *        MIDI Stop ends every playing sequence; waiting keys start on the next Start.
+ *        Follow master (LCH_FOLLOW): the sequence also starts by itself at each Start or Continue.
  *   Sequencer page (F_PAGE, v1.5): rows 1-4 of that page are the 16 steps of one bar of a sequence, no FX and no Toggle.
  *        Tap = step on / off, hold + turn = note, velocity, octave, chance (big knob pressed); every audible change is
  *        sent at once as a short note. No key held: bar shown, number of bars, steps per bar. Double click on the big
@@ -29,7 +30,7 @@
  *   actif, tourner l'encodeur du groupe change ensemble leur 1er parametre.
  *
  * Reglages en EEPROM, lus et ecrits par SysEx (F0 7D 4B 58 cmd ... F7) :
- *   01 HELLO              -> 41 fw_major fw_minor layout size_lo size_hi features (bit 0 = FX Hold mode, bit 1 = Sequencer pages)
+ *   01 HELLO              -> 41 fw_major fw_minor layout size_lo size_hi features (bit 0 = FX Hold mode, bit 1 = Sequencer pages, bit 2 = Follow master)
  *   Bloc de reglages : 2000 octets (knobix_cfg_t : 416 + 12 sequences x 132), toutes les valeurs 0..127.
  *   02 READ off_lo off_hi len          -> 42 off_lo off_hi len data...
  *   03 WRITE off_lo off_hi len data... -> 43 off_lo off_hi status   (tampon de travail)
@@ -71,7 +72,7 @@
 #define F_GROUP 0x02
 #define F_HOLD 0x08 /* with F_FX: Hold mode (ON while held) instead of On/Off */
 #define F_PAGE 0x10 /* the 12 keys of a Sequencer page, all alike; the first one holds its settings: cc = sequence, knob[0] = MIDI channel, knob[1] = launch (as for F_SEQ) */
-#define FEATURES 0x03 /* HELLO: bit 0 = F_HOLD known, bit 1 = F_PAGE known */
+#define FEATURES 0x07 /* HELLO: bit 0 = F_HOLD known, bit 1 = F_PAGE known, bit 2 = LCH_FOLLOW known */
 #define F_SEQ 0x04 /* Sequencer key: cc = sequence 0..NUM_SEQS-1 (127 = none), knob[0] = MIDI channel 0..15, knob[1] = launch (LCH_*), own = colour */
 #define LCH_START_MASK 0x03 /* knob[1] of a Sequencer key, bits 0-1: start at the next bar (0), the next beat (1) or now (2) */
 #define LCH_BAR 0
@@ -79,7 +80,8 @@
 #define LCH_NOW 2
 #define LCH_ONCE 0x04       /* play the sequence once instead of looping */
 #define LCH_STOP_NOW 0x08   /* a second tap stops at once instead of at the end of the bar */
-#define LCH_ALL 0x0F
+#define LCH_FOLLOW 0x10     /* starts by itself with the Start or Continue of the clock master */
+#define LCH_ALL 0x1F
 
 /* ---- Sequences (v1.5) ----
  * The sequences sit one after the other in a pool (seq_pool), in the format of the step sequencer:
@@ -765,6 +767,8 @@ static void seq_stop_all(bool keep_waiting) {
     }
 }
 
+static void seq_follow(void);
+
 static void realtime_cb(MidiDevice *device, uint8_t b) {
     switch (b) {
         case 0xF8: { /* clock */
@@ -785,9 +789,11 @@ static void realtime_cb(MidiDevice *device, uint8_t b) {
             seq_stop_all(true);
             clk_count   = -1;
             clk_running = true;
+            seq_follow();
             break;
         case 0xFB: /* continue */
             clk_running = true;
+            seq_follow();
             break;
         case 0xFC: /* stop */
             clk_running = false;
@@ -818,28 +824,39 @@ static uint8_t player_of(uint8_t slot) {
     return slot;
 }
 
+/* an idle key gets ready: sends its Program Change, then waits for its bar, beat or clock */
+static bool seq_arm(uint8_t slot) {
+    const uint8_t *r = seq_of(slot);
+    if (!r) return false;
+    uint8_t ch = cfg.key[slot].knob[0];
+    if (r[14] & SQF_PC) {
+        if (r[14] & SQF_MSB) midi_send_cc(&midi_device, ch, 0, r[15]);
+        if (r[14] & SQF_LSB) midi_send_cc(&midi_device, ch, 32, r[16]);
+        midi_send_programchange(&midi_device, ch, r[17]);
+    }
+    rnd_state ^= timer_read32();
+    if (!rnd_state) rnd_state = 1;
+    sq_state[slot] = SQ_WAIT;
+    return true;
+}
+
+/* the clock master starts: so do the sequences set to follow it */
+static void seq_follow(void) {
+    for (uint8_t s = 0; s < NUM_SLOTS; s++) {
+        if (slot_used(s) && plays(s) && (launch_of(s) & LCH_FOLLOW) && sq_state[player_of(s)] == SQ_IDLE) seq_arm(s);
+    }
+}
+
 static void seq_pressed(uint8_t slot) {
     slot = player_of(slot);
     switch (sq_state[slot]) {
-        case SQ_IDLE: {
-            const uint8_t *r = seq_of(slot);
-            if (!r) return;
-            uint8_t ch = cfg.key[slot].knob[0];
-            if (r[14] & SQF_PC) {
-                if (r[14] & SQF_MSB) midi_send_cc(&midi_device, ch, 0, r[15]);
-                if (r[14] & SQF_LSB) midi_send_cc(&midi_device, ch, 32, r[16]);
-                midi_send_programchange(&midi_device, ch, r[17]);
-            }
-            rnd_state ^= timer_read32();
-            if (!rnd_state) rnd_state = 1;
+        case SQ_IDLE:
+            if (!seq_arm(slot)) return;
             if ((launch_of(slot) & LCH_START_MASK) == LCH_NOW && clk_running && clk_count >= 0) {
                 sq_start(slot, now_sub()); /* now: from the first step, at once */
                 seq_task();
-            } else {
-                sq_state[slot] = SQ_WAIT;
             }
             break;
-        }
         case SQ_WAIT: sq_state[slot] = SQ_IDLE; break;
         case SQ_PLAY:
             if (launch_of(slot) & LCH_STOP_NOW) sq_end(slot);

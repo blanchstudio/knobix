@@ -213,7 +213,7 @@ const condAB=c=>c?[(c&7)+1,(c>>3)+1]:null;
 const condText=c=>c?condAB(c).join(':'):'';
 const condOf=t=>{const r=/^\s*([1-8])\s*:\s*([2-8])\s*$/.exec(String(t??''));if(!r||+r[1]>+r[2])return 0;return (+r[1]-1)|((+r[2]-1)<<3);};
 const LAUNCH_START = ['Next bar','Next beat','Now'];
-const launchOf=k=>{const l=k.knobs[1];return l>15||(l&3)>2?0:l;};
+const launchOf=k=>{const l=k.knobs[1];return l>31||(l&3)>2?0:l;};
 
 /* ---------- sequences ----------
    A sequence, as in the step sequencer: {name, pc/msb/lsb ('' or 0-127: optional Program Change and bank, sent when the key is tapped),
@@ -321,7 +321,7 @@ function seqToJSON(q){
    rows 2-4), name 16, then the sequence pool (see seqRecord, ended by a 0 size). A Toggle key's knobs[0] is its own
    "on" colour and own its "off" colour (OWN_NONE = shared). A Sequencer key (flags 4): cc = sequence 0-15 (127 = none),
    An FX key has flags 1, + 2 in the FX group, + 8 in Hold mode (on while held).
-   knobs[0] = MIDI channel 0-15, knobs[1] = launch (bits 0-1 start: next bar, next beat, now; 4 = once; 8 = stop at once), own = colour. */
+   knobs[0] = MIDI channel 0-15, knobs[1] = launch (bits 0-1 start: next bar, next beat, now; 4 = once; 8 = stop at once; 16 = follow master), own = colour. */
 /* A Sequencer page: its 12 keys have flags 16; the first one holds cc = sequence, knobs[0] = MIDI channel, knobs[1] = launch.
    In the model they are Sequencer keys with page:true, the 11 others without sequence. The top row belongs to it too. */
 function encode(m){
@@ -361,7 +361,7 @@ function simDevice(name){
   const d={name,live,ee:live.slice(),staging:live.slice(),plugged:true,ports:null};
   d.handle=b=>{
     const cmd=b[4],p=b.slice(5,b.length-1),R=(c,arr)=>[...HDR,c,...arr,0xF7];
-    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,5,LAYOUT,SIZE&127,SIZE>>7,3]);}
+    if(cmd===1){d.staging=d.live.slice();return R(0x41,[1,5,LAYOUT,SIZE&127,SIZE>>7,7]);}
     if(cmd===2){const off=p[0]|(p[1]<<7),len=p[2];if(len>32||off+len>SIZE)return R(0x42,[p[0],p[1],0]);return R(0x42,[p[0],p[1],len,...d.live.slice(off,off+len)]);}
     if(cmd===3){const off=p[0]|(p[1]<<7),len=p[2];let st=1;if(len<=32&&p.length===3+len&&off+len<=SIZE){d.staging.set(p.slice(3),off);st=0;}return R(0x43,[p[0],p[1],st]);}
     if(cmd===4){let ok=true;try{const m=decode(d.staging);ok=m.pageCount>=1&&m.pageCount<=MAXP;}catch(e){ok=false;}if(ok)d.live=d.staging.slice();else d.staging=d.live.slice();return R(0x44,[ok?0:1]);}
@@ -479,7 +479,7 @@ async function scan(access){
     if(h[2]!==LAYOUT||(h[3]|(h[4]<<7))!==SIZE){found.push({out,inp:r.port,fw,old:true});continue;}
     let name='Knobix';
     try{const n=await reqRaw(2,[NAME_OFF&127,NAME_OFF>>7,NAME_LEN],800,out);name=nameOf(n.d.slice(3,3+NAME_LEN))||'Knobix';}catch(e){}
-    found.push({out,inp:r.port,fw,name,canHold:!!((h[5]||0)&1),canPage:!!((h[5]||0)&2)}); /* h[5] = features, bit 0: FX Hold mode, bit 1: Sequencer pages */
+    found.push({out,inp:r.port,fw,name,canHold:!!((h[5]||0)&1),canPage:!!((h[5]||0)&2),canFollow:!!((h[5]||0)&4)}); /* h[5] = features, bit 0: FX Hold mode, bit 1: Sequencer pages */
   }
   return found;
 }
@@ -510,7 +510,7 @@ async function connectOnce(auto){
 async function link(dev){
   S.busy='Reading settings…';render();
   try{
-    S.inp=dev.inp;S.out=dev.out;S.fw=dev.fw;S.canHold=dev.canHold;S.canPage=dev.canPage;S.kv=null;S.keyFlags=0;S.choices=null;
+    S.inp=dev.inp;S.out=dev.out;S.fw=dev.fw;S.canHold=dev.canHold;S.canPage=dev.canPage;S.canFollow=dev.canFollow;S.kv=null;S.keyFlags=0;S.choices=null;
     const bytes=await readAll();S.sent=bytes.slice();
     const keepEdits=S.wasLinked&&S.screen!=='connect'&&!S.online&&dirty();
     const own=canon(bytes),moved=keepEdits&&own.some((v,i)=>v!==S.saved[i]); /* changed on its keys and saved while it was away */
@@ -821,7 +821,7 @@ function vSeq(m,s,k){
     +row('MIDI channel',`${dd('seqch',k.knobs[0],Array.from({length:16},(_,c)=>[c,String(c+1)]),'MIDI channel',90)}`)
     +chNote(m,s,k)+(k.page?'':row('Colour',colPick('seqcol',k.own,'seqcol'))),q?`<span class="small mono">${q.bars.length}×${q.len}${progOf(q)?' · PC '+progOf(q).pc:''}</span>`:'');
   const l=launchOf(k),seg=(name,opts,cur)=>`<div class="seg" role="group" aria-label="${name}">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="launch" data-v="${name}:${v}" aria-pressed="${cur===v}">${t}</button>`).join('')}</div>`;
-  h+=sec('Launch',`<div class="lgrid"><span>Start</span>${seg('start',[[0,'Bar'],[1,'Beat'],[2,'Now']],l&3)}<span>Play</span>${seg('play',[[0,'Loop'],[4,'Once']],l&4)}<span>Stop</span>${seg('stop',[[0,'Bar end'],[8,'Now']],l&8)}</div>`);
+  h+=sec('Launch',`<div class="lgrid"><span>Start</span>${seg('start',[[0,'Bar'],[1,'Beat'],[2,'Now']],l&3)}<span>Play</span>${seg('play',[[0,'Loop'],[4,'Once']],l&4)}<span>Stop</span>${seg('stop',[[0,'Bar end'],[8,'Now']],l&8)}</div>`+row('<span title="The sequence starts by itself when the clock master starts, without a tap">Follow master</span>',seg('follow',[[0,'Off'],[16,'On']],l&16)));
   return h;
 }
 const opt=(v,cur,l)=>`<option value="${v}" ${String(v)===String(cur)?'selected':''}>${esc(l)}</option>`;
@@ -999,7 +999,7 @@ function delSeq(m,i){m.seqs.splice(i,1);m.keys.forEach(k=>{if(!k.seq||k.cc===NO_
 function assignSeq(m,s,i){const k=m.keys[s];if(!k.seq){k.fx=false;k.group=false;k.seq=true;k.own=SEQ_COLOR;k.knobs=[0,0,0];}k.cc=i;const q=m.seqs[i];if(q&&q.channel)k.knobs[0]=q.channel-1;}
 function launchText(l){
   const st=l&3,start=st===0?'blinks red in time until the next bar, then plays':st===1?'blinks red until the next beat, then plays':'plays at once';
-  return 'Tap: '+start+' its sequence '+(l&4?'once':'in a loop')+', in time with the MIDI clock of your External Device, and blinks in its colour. Tap again: stops '+(l&8?'at once.':'at the end of the bar.');
+  return 'Tap: '+start+' its sequence '+(l&4?'once':'in a loop')+', in time with the MIDI clock of your External Device, and blinks in its colour. Tap again: stops '+(l&8?'at once.':'at the end of the bar.')+(l&16?' It also starts by itself when the clock master starts.':'');
 }
 function seqName(m,base){const used=new Set(m.seqs.map(q=>q.name));for(let n=1;n<100;n++){const t=(base+' '+n).slice(0,SEQ_NAME);if(!used.has(t))return t;}return base;}
 const fitsMsg=q=>'Not enough room in Knobix for “'+q.name+'” ('+seqSize(q)+' bytes, '+(POOL-poolUsed(S.model))+' free): delete a sequence or remove bars';
@@ -1310,7 +1310,8 @@ function act(a,v,el){
     case 'pvsound':S.pv.sound=v;pvSave();render();try{const c=auCtx();const vv=voice(48,88,c.currentTime);vv.stop(c.currentTime+0.4);}catch(e){}return;
     case 'pvvol':S.pv.vol=+el.value;pvSave();if(AU.master)AU.master.gain.value=S.pv.vol/100;return;
     case 'pvout':S.pv.out=el.value;pvSave();return render();
-    case 'launch':{const {s}=curKey(),[nm,val]=v.split(':'),mask={start:3,play:4,stop:8}[nm];
+    case 'launch':{const {s}=curKey(),[nm,val]=v.split(':'),mask={start:3,play:4,stop:8,follow:16}[nm];
+      if(nm==='follow'&&+val&&S.online&&!S.canFollow)return toast('Follow master needs a newer Knobix firmware: flash knobix_v1.5.bin first');
       return edit(x=>{const k=x.keys[s];k.knobs[1]=(launchOf(k)&~mask)|+val;});}
     case 'sqroot':return edit(x=>{x.seqs[S.sq].bars[S.bar].root=+el.value;});
     case 'sqscale':return edit(x=>{setScale(x.seqs[S.sq].bars[S.bar],+el.value);});
