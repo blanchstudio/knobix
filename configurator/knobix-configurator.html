@@ -766,7 +766,7 @@ function vInspector(){
       if(tw.length)key+=`<div class="small" style="padding:6px 0">Linked with ${esc(tw.map(t=>'page '+(Math.floor((t-4)/KPP)+1)).join(', '))}</div>`;
       if(d.length)key+=`<div class="note">Also used by ${esc(d.slice(0,3).join(', '))}</div>`;
       if(k.fx){
-        key=row('Mode',`<div class="seg" role="group" aria-label="FX mode"><button class="${k.hold?'':'on'}" style="flex:none" data-act="fxmode" data-v="toggle" aria-pressed="${!k.hold}" title="Tap: on. Double tap: off">On/Off</button><button class="${k.hold?'on':''}" style="flex:none" data-act="fxmode" data-v="hold" aria-pressed="${!!k.hold}" title="On while the key is held. Quick tap: edit without turning it on">Hold</button></div>`)+key;
+        key=row('Mode',`<div class="seg" role="group" aria-label="FX mode"><button class="${k.hold?'':'on'}" style="flex:none" data-act="fxmode" data-v="toggle" aria-pressed="${!k.hold}" title="Tap: on. Double tap: off">On/Off</button><button class="${k.hold?'on':''}" style="flex:none" data-act="fxmode" data-v="hold" aria-pressed="${!!k.hold}" title="On while the key is held, then selected so that the knobs edit it">Hold</button></div>`)+key;
         key+=k.knobs.map((v,n)=>row('Param '+(n+1)+' CC',`<input type="number" min="0" max="127" value="${v}" data-act="knob" data-v="${n}" aria-label="Param ${n+1} CC">`)).join('');
         key+=row('In FX group',`<label class="switch"><input type="checkbox" data-act="ingroup" ${k.group?'checked':''} aria-label="In the FX group"><span></span></label>`);
         key+=row('LEDs',`<span class="ctl small">${ledc('#ff2d2d')}Off ${ledc('#2f5bff')}${k.hold?'Edit':'Selected'} ${ledc('#2bd65a')}${k.hold?'Held':'On'}</span>`);

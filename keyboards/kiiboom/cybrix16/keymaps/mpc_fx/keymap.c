@@ -18,8 +18,8 @@
  *        double appui (< DOUBLE_TAP_MS) sur un FX deja ON -> OFF
  *        les 3 encodeurs envoient les 3 CC du FX bleu (valeurs absolues 0..127)
  *   FX in Hold mode (F_HOLD, v1.5): ON only while the key is held. Red = OFF, green = held (ON), blue = OFF but
- *        selected: the knobs edit it. Quick tap (< HOLD_MS): select only, the FX stays OFF, no ON/OFF CC.
- *        Held for HOLD_MS: ON (and selected), OFF on release, then blue. Back to red after HOLD_EDIT_MS without use.
+ *        selected: the knobs edit it. ON as soon as the key is pressed (no delay), OFF on release, then blue.
+ *        Back to red after HOLD_EDIT_MS without use.
  *        In the FX group, the group push still switches it on and off with the others.
  *   Toggle (Mute) : 127 / 0 a chaque appui ; couleurs eteinte / allumee reglables par touche (rangees 2-4)
  *   Toutes les touches Toggle de meme CC partagent leur etat (d'une page a l'autre).
@@ -368,7 +368,6 @@ static uint32_t enc_last_turn[NUM_KNOBS];
 static uint8_t  page = 0;
 static bool     group_active = false;
 static uint8_t  key_down[16];    /* Hold FX slot pressed by each key, NO_SEL = none (the page can change while it is held) */
-static uint32_t key_down_at[16];
 static bool     held[NUM_SLOTS]; /* Hold FX switched on by its key */
 static uint32_t edit_time;       /* last use of the selected Hold FX */
 
@@ -472,10 +471,8 @@ static void fx_pressed(uint8_t slot) {
 
 /* ---- FX in Hold mode (v1.5) ------------------------------------------ */
 static void hold_pressed(uint8_t key, uint8_t slot) {
-    key_down[key]    = slot;
-    key_down_at[key] = timer_read32();
-    selected         = slot; /* blue at once: the knobs edit it */
-    edit_time        = key_down_at[key];
+    key_down[key] = slot; /* hold_task sends ON */
+    selected      = slot; /* the knobs edit it */
 }
 
 static void hold_released(uint8_t key) {
@@ -490,7 +487,7 @@ static void hold_released(uint8_t key) {
 static void hold_task(void) {
     for (uint8_t i = 0; i < 16; i++) {
         uint8_t s = key_down[i];
-        if (s != NO_SEL && !held[s] && timer_elapsed32(key_down_at[i]) >= HOLD_MS) held[s] = true;
+        if (s != NO_SEL) held[s] = true;
     }
     for (uint8_t s = 0; s < NUM_SLOTS; s++) {
         if (!is_hold(s)) continue;
@@ -1460,6 +1457,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             uint8_t slot = slot_for_key(keycode - KX_K0);
             if (is_hold(slot)) {
                 hold_pressed(keycode - KX_K0, slot);
+                hold_task(); /* ON at once */
             } else if (is_fx(slot)) {
                 fx_pressed(slot);
             } else if (is_seq(slot)) {

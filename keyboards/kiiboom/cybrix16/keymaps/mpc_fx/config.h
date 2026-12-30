@@ -34,7 +34,6 @@
 #define DOUBLE_TAP_MS 300 /* fenetre du double appui */
 
 /* FX in Hold mode */
-#define HOLD_MS 200         /* shorter press = tap (edit only), longer = the FX goes ON until release */
 #define HOLD_EDIT_MS 30000  /* blue goes back to red after this time without use */
 
 /* ---- Encodeurs ----------------------------------------------------- */

@@ -116,13 +116,13 @@ static void test_hold(void){
   /* Hold without FX, or on a Sequencer key, is refused */
   { knobix_cfg_t b=c; b.key[5].flags=F_HOLD; write_raw(&b); assert(out[outn-2]==1); b=c; b.key[5].flags=F_SEQ|F_HOLD; b.key[5].own=1; b.key[5].knob[0]=0; write_raw(&b); assert(out[outn-2]==1); write_cfg(&c); }
   assert(led(0)=='R');
-  /* quick tap: blue, nothing sent, knobs edit it while it is OFF */
-  outn=0; press(0); assert(led(0)=='B'); ms(150); release(0); ms(1000); assert(outn==0&&led(0)=='B'&&!on[0]);
+  /* quick tap: ON at once, OFF on release, then blue: knobs edit it while it is OFF */
+  outn=0; press(0); assert(cc3(102,127)&&led(0)=='G'); outn=0; ms(30); release(0); assert(cc3(102,0)); outn=0; ms(1000); assert(outn==0&&led(0)=='B'&&!on[0]);
   encoder_update_user(0,true); assert(cc3(106,65));
-  /* double tap: still only editing */
-  outn=0; press(0); ms(50); release(0); ms(50); press(0); ms(50); release(0); ms(300); assert(outn==0&&led(0)=='B');
-  /* hold: ON after 200 ms, knobs still edit it, OFF on release, then blue */
-  press(0); ms(199); assert(outn==0); ms(2); assert(cc3(102,127)&&led(0)=='G'); outn=0; encoder_update_user(1,false); assert(cc3(107,63));
+  /* double tap: ON and OFF twice, still selected */
+  outn=0; press(0); ms(50); release(0); ms(50); press(0); ms(50); release(0); ms(300); assert(outn==12&&led(0)=='B'&&!on[0]);
+  /* hold: ON until release, knobs still edit it, OFF on release, then blue */
+  outn=0; press(0); assert(cc3(102,127)&&led(0)=='G'); outn=0; encoder_update_user(1,false); assert(cc3(107,63));
   outn=0; ms(40000); assert(outn==0&&led(0)=='G'); release(0); assert(cc3(102,0)&&led(0)=='B');
   /* 30 s after the last use: red, knobs do nothing. A knob turn restarts the 30 s, also at the end of its range */
   outn=0; ms(29000); assert(led(0)=='B'); encoder_update_user(0,true); outn=0; ms(29000); assert(led(0)=='B'); enc_value[0][2]=127; encoder_update_user(2,false); assert(outn==0); ms(29000); assert(led(0)=='B'); ms(1100); assert(led(0)=='R'&&outn==0);
@@ -130,8 +130,8 @@ static void test_hold(void){
   /* hold straight from red */
   press(0); ms(300); assert(cc3(102,127)&&led(0)=='G'); outn=0; release(0); assert(cc3(102,0)&&led(0)=='B');
   /* with an On/Off FX: it stays ON (green) while the Hold FX is edited; its own rules do not change */
-  outn=0; press(1); release(1); assert(cc3(103,127)&&led(1)=='B'&&led(0)=='R'); outn=0; press(0); ms(20); release(0); ms(400); assert(outn==0&&led(1)=='G'&&led(0)=='B');
-  ms(30000); assert(led(0)=='R'&&led(1)=='G'&&on[1]&&outn==0);
+  outn=0; press(1); release(1); assert(cc3(103,127)&&led(1)=='B'&&led(0)=='R'); outn=0; press(0); ms(20); release(0); ms(400); assert(outn==6&&led(1)=='G'&&led(0)=='B');
+  outn=0; ms(30000); assert(led(0)=='R'&&led(1)=='G'&&on[1]&&outn==0);
   press(1); release(1); ms(400); assert(led(1)=='B'); ms(40000); assert(led(1)=='B'); /* no timeout in On/Off mode */
   press(1); release(1); ms(50); press(1); release(1); assert(cc3(103,0)&&led(1)=='R');
   /* two Hold keys together; page changed while a page key is held: its release still turns it off */
