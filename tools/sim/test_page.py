@@ -164,11 +164,25 @@ r = kb.c('E 2 1'); d = kb.read(); ok(d[441:443] == [11, 1 | 1 << 3] and '91 23' 
 for _ in range(80): kb.c('E 2 1')
 d = kb.read(); ok(d[442] >> 3 == 0 and d[443] - d[441] == 4, 'stops at the bottom, the bars keep their distance', d[441:445])
 kb.c('T 400'); kb.c('P 2'); kb.c('E 2 0'); kb.c('T 50'); kb.c('Q 2'); kb.c('E 2 0'); ok(kb.read() == d, 'a click that turns the knob changes nothing')
-kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); click1(kb); kb.c('P 2'); kb.c('T 1010'); kb.c('Q 2'); kb.c('E 2 0'); kb.c('E 2 0'); kb.c('E 0 1'); kb.c('E 1 0'); kb.c('T 1000')
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); click1(kb); kb.c('P 2'); kb.c('T 1010'); kb.c('Q 2'); kb.c('E 2 0'); kb.c('T 110'); kb.c('E 2 0'); kb.c('E 2 0'); kb.c('E 0 1'); kb.c('E 1 0'); kb.c('T 1000')
 ok(RED in kb.led() or '56,0,0' in kb.led(), 'still recording after the root, octave and velocity changed'); a = kb.tap(12); kb.c('P 2'); kb.c('T 1010'); kb.c('Q 2'); b = kb.tap(12); ok(a == b == '91 32 40 81 32 00', 'the changes made while recording stay in Pads', (a, b))
 click1(kb); click1(kb); b = kb.tap(12); kb.click(1); kb.click(0); click1(kb); c = kb.tap(12); ok(a == b == c, 'also after Steps, and after another page', (a, b, c))
-kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); kb.c('P 2'); kb.c('T 1010'); kb.c('Q 2'); kb.c('S fa'); kb.clocks(1); kb.c('K 12'); kb.c('U 12'); kb.c('E 2 0'); r = kb.clocks(97); ok(any('91 25' in x for _, x in r), 'recorded notes follow the new root', r)
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); kb.c('P 2'); kb.c('T 1010'); kb.c('Q 2'); kb.c('T 110'); kb.c('S fa'); kb.clocks(1); kb.c('K 12'); kb.c('U 12'); kb.c('E 2 0'); r = kb.clocks(97); ok(any('91 25' in x for _, x in r), 'recorded notes follow the new root', r)
 # recording
+# octave of the whole sequence: big knob pressed and turned ('E 2 0' = up), in Steps and in Pads
+def octs(kb): p = kb.read()[416:]; return [x >> 3 for x in p[26:25 + p[19] * 2:2]]
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec(bars=2, oct=2)]); kb.read(); kb.click(1); kb.c('T 500'); kb.tap(0); kb.tap(4); kb.c('T 500'); base = kb.read()
+kb.c('P 2'); kb.c('E 2 0'); ok(octs(kb) == [2, 2], 'pressed, one click of the knob: nothing yet (a push turns it a little)'); r = kb.c('E 2 0'); L = kb.led()
+ok(octs(kb) == [3, 3] and r == '91 30 58' and L[:5] == [C4] * 4 + [OFF], 'the next one: all the bars an octave up, heard and shown', (r, L))
+kb.c('E 2 1'); kb.c('E 2 1'); kb.c('T 1500'); kb.c('Q 2'); kb.c('E 2 1'); kb.c('T 1000'); ok(kb.read() == base and kb.led()[0] != W and kb.led()[1] == DIM, 'back down: same sequence, still in Steps, no recording after 1.5 s', kb.led())
+kb.c('P 2'); [kb.c('E 2 0') for _ in range(9)]; kb.c('Q 2'); ok(octs(kb) == [5, 5], 'stops at the top'); kb.c('P 2'); [kb.c('E 2 1') for _ in range(9)]; kb.c('Q 2'); ok(octs(kb) == [0, 0], 'and at the bottom'); kb.c('P 2'); [kb.c('E 2 0') for _ in range(3)]; kb.c('Q 2'); kb.c('T 1000')
+kb.c('P 2'); kb.c('K 3'); kb.c('U 3'); kb.c('Q 2'); kb.c('S fa'); r = kb.clocks(20); ok(any('91 24' in x for _, x in r), 'plays as set', r); r = kb.clocks(76)
+kb.c('P 2'); a = kb.c('E 2 0') + kb.c('E 2 0'); kb.c('Q 2'); r = kb.clocks(97); s = [x for _, x in r]; ok('91' not in a and any('91 30' in x for x in s) and not any('91 24' in x for x in s), 'while it plays: an octave up from the next note', (a, s))
+kb.c('T 400'); kb.c('P 2'); kb.c('Q 2'); kb.c('T 400'); kb.c('P 2'); kb.c('T 1100'); red = RED in kb.led() or '56,0,0' in kb.led(); kb.c('E 2 1'); kb.c('E 2 1'); kb.c('Q 2'); L = kb.led()
+ok(red and RED not in L and '56,0,0' not in L and octs(kb) == [2, 2], 'Pads, held for 1 s then turned: the octave changes and the recording is taken back', L)
+kb.c('T 400'); kb.c('P 2'); kb.c('T 1100'); kb.c('Q 2'); kb.c('T 400'); kb.c('P 2'); kb.c('E 2 0'); kb.c('E 2 0'); kb.c('T 1200'); kb.c('Q 2'); L = kb.led(); ok((RED in L or '56,0,0' in L) and octs(kb) == [3, 3], 'octave changed while recording: still recording', L)
+kb.c('S fc'); kb.c('T 500')
+kb = Kb(); kb.c('T 2000'); kb.sx(1); setup(kb, [rec()]); kb.read(); kb.click(1); kb.c('T 500'); kb.c('P 2'); kb.c('T 1100'); kb.c('E 2 0'); kb.c('E 2 0'); kb.c('Q 2'); kb.c('T 1000'); L = kb.led(); kb.c('S fa'); r = kb.clocks(30); ok(L == [DIM] * 16 and kb.led() == [DIM] * 16, 'from Steps, 1 s then turned: Steps again, and the sequence does not start', (L, kb.led()))
 def hold(kb): kb.c('P 2'); a = kb.c('T 1010'); return a + kb.c('Q 2')
 def steps(kb, at=416): d = kb.read()[at:]; o = 25 + d[19] * 2; return {i: tuple(d[o + i * 3:o + i * 3 + 3]) for i in range(d[18] * d[19]) if d[o + i * 3] or d[o + i * 3 + 1]}
 def play(kb, n, ev):

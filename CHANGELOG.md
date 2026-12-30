@@ -20,6 +20,7 @@
   - **Pads:** one click on the big knob; the keys play the notes of the scale, lowest at the bottom left. The knobs set
     octave, velocity and root note.
   - **Recording:** hold the big knob for 1 second and play: notes go to the nearest 16th. The length of the notes is not kept.
+  - Big knob pressed and turned: the whole sequence moves by an octave, also while it plays or records.
   - Double click on the big knob = save in the keyboard. Big knob held + any key = play / stop.
 - A sequence can be on keys and on pages at the same time: they share one playback.
 

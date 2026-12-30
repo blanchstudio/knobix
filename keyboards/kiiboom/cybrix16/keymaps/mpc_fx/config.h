@@ -69,6 +69,7 @@
 #define SAVE_BLINK_MS 500    /* saved: all the keys blink SAVE_BLINKS times, once every SAVE_BLINK_MS */
 #define SAVE_BLINKS 3
 #define ED_NOTIFY_MS 40
+#define KNOB_SETTLE_MS 100   /* the big knob is ignored for this time after its release: it often turns a little */
 #define RECORD_HOLD_MS 1000  /* big knob held: record on / off */
 #define COLOR_REC 255, 0, 0
 #define COLOR_REC_DIM 90, 0, 0

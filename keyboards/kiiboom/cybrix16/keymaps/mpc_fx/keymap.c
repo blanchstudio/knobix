@@ -11,7 +11,7 @@
  *   Sequencer page (F_PAGE, v1.5): rows 1-4 of that page are the 16 steps of one bar of a sequence, no FX and no Toggle.
  *        Tap = step on / off, hold + turn = note, velocity, octave, chance (big knob pressed); every audible change is
  *        sent at once as a short note. No key held: bar shown, number of bars, steps per bar. Double click on the big
- *        knob = save. Big knob held + any key = play / stop. One click = Pads: the keys
+ *        knob = save. Big knob held + any key = play / stop; pressed and turned = octave of the whole sequence. One click = Pads: the keys
  *        play the scale; big knob held for 1 s = record them. See "Sequencer page" below.
  *   FX : rouge = OFF, bleu = ON + selectionne, vert = ON non selectionne (couleurs fixes)
  *        appui simple : OFF -> ON + selection ; vert -> selection ; bleu -> rien
@@ -911,7 +911,7 @@ static void save_cfg(void) {
 /* ---- Sequencer page --------------------------------------------------
  * All 16 keys show one bar of the page's sequence, step 1 at the top left. The record in cfg.seq_pool is changed in
  * place, so the configurator and the keys work on the same bytes. Kept in RAM until a double click on the big knob. */
-enum { OV_NONE, OV_BARS, OV_LEN, OV_CHANCE, OV_OCT, OV_NOTE, OV_FULL, OV_PAD_OCT, OV_PAD_VEL, OV_ROOT };
+enum { OV_NONE, OV_BARS, OV_LEN, OV_CHANCE, OV_OCT, OV_NOTE, OV_FULL, OV_PAD_OCT, OV_PAD_VEL, OV_ROOT, OV_SEQ_OCT };
 
 static uint16_t sp_down;       /* steps held, bit = key */
 static uint16_t sp_keep;       /* of these, placed or changed since the press: the release leaves them */
@@ -928,6 +928,8 @@ static uint16_t pad_on;        /* pads sounding, bit = key */
 static uint8_t  pad_note[16], pad_ch[16];
 static uint8_t  sp_new[3];     /* a new step takes the last note edited: degrees, velocity and octave */
 static bool     big_down, big_used, big_click;
+static int8_t   big_dir;       /* pressed and turned: direction of the last click of the knob, 0 = none yet */
+static uint8_t  big_rec;       /* this press switched the recording: 1 = Steps, 2 = Pads, 3 = recording before it */
 static uint32_t big_at;        /* press, then release of the first click */
 static uint8_t  ov, pv_count, pv_ch, pv_notes[CHORD_MAX];
 static uint32_t ov_time, pv_time, saved_time;
@@ -1176,24 +1178,16 @@ static void pad_press(const uint8_t *r, uint8_t key) {
     step_put(sp_new, bar_rows(r), &a, 1);
 }
 
-/* moves the root of all the bars by a semitone: the sequence and the pads change key together */
-static void root_turn(uint8_t *r, bool up) {
-    overlay(OV_ROOT);
+/* moves all the bars by a number of semitones: the sequence and the pads change key together */
+static void seq_shift(uint8_t *r, int8_t semitones) {
     for (uint8_t pass = 0; pass < 2; pass++) {
         for (uint8_t b = 0; b < r[19]; b++) {
-            uint8_t *bar  = r + SEQ_HEAD + b * 2;
-            int8_t   root = bar[0] + (up ? 1 : -1), oct = bar[1] >> 3;
-            if (root > 11) {
-                root = 0;
-                oct++;
-            } else if (root < 0) {
-                root = 11;
-                oct--;
-            }
-            if (oct < 0 || oct > 5) return; /* first pass: one bar cannot move, none does */
+            uint8_t *bar = r + SEQ_HEAD + b * 2;
+            int8_t   key = (bar[1] >> 3) * 12 + bar[0] + semitones;
+            if (key < 0 || key > 71) return; /* first pass: one bar cannot move, none does */
             if (pass) {
-                bar[0] = root;
-                bar[1] = (bar[1] & 7) | oct << 3;
+                bar[0] = key % 12;
+                bar[1] = (bar[1] & 7) | (key / 12) << 3;
             }
         }
     }
@@ -1210,6 +1204,30 @@ static void root_turn(uint8_t *r, bool up) {
     midi_send_noteon(&midi_device, pv_ch, p, vel_of[pad_vel]);
 }
 
+/* big knob pressed and turned, no step held: the whole sequence moves by an octave. The first click of the knob in a
+ * direction does nothing: pushing the knob often turns it a little. Never records: undoes it if 1 s went by before. */
+static void seq_octave_turn(uint8_t *r, bool up) {
+    int8_t dir = up ? 1 : -1;
+    if (big_dir != dir) {
+        big_dir = dir;
+        return;
+    }
+    big_used = true;
+    if (big_rec) {
+        sp_rec  = big_rec == 3;
+        sp_pads = big_rec != 1;
+        if (big_rec != 3 && sq_state[player_of(page_head(page))] == SQ_WAIT) seq_pressed(page_head(page));
+        big_rec = 0;
+    }
+    overlay(OV_SEQ_OCT);
+    seq_shift(r, up ? 12 : -12);
+}
+
+/* the big knob also turns a little when it is released */
+static inline bool big_settling(void) {
+    return timer_elapsed32(big_at) < (big_click ? DOUBLE_TAP_MS : KNOB_SETTLE_MS);
+}
+
 static void pads_turn(uint8_t *r, uint8_t knob, bool up) {
     if (knob == 0) {
         overlay(OV_PAD_OCT);
@@ -1219,8 +1237,9 @@ static void pads_turn(uint8_t *r, uint8_t knob, bool up) {
     } else if (knob == 1) {
         overlay(OV_PAD_VEL);
         if (pad_vel != (up ? 3 : 0)) pad_vel += up ? 1 : -1;
-    } else if (!big_down && !(big_click && timer_elapsed32(big_at) < DOUBLE_TAP_MS)) { /* a click often turns it a little */
-        root_turn(r, up);
+    } else if (!big_settling()) {
+        overlay(OV_ROOT);
+        seq_shift(r, up ? 1 : -1);
     }
 }
 
@@ -1349,6 +1368,10 @@ static bool sp_resize(uint8_t *r, uint8_t bars, uint8_t len) {
 static void sp_turn(uint8_t knob, bool up) {
     uint8_t *r = sp_seq();
     if (!r) return;
+    if (knob == 2 && big_down && (sp_pads || !sp_down)) {
+        seq_octave_turn(r, up);
+        return;
+    }
     if (sp_pads) {
         pads_turn(r, knob, up);
         return;
@@ -1368,8 +1391,7 @@ static void sp_turn(uint8_t knob, bool up) {
         if (bars == (up ? SEQ_MAX_BARS : 1)) return;
         bars += up ? 1 : -1;
     } else {
-        /* a click often turns the big knob a little */
-        if (big_down || (big_click && timer_elapsed32(big_at) < DOUBLE_TAP_MS)) return;
+        if (big_settling()) return;
         overlay(OV_LEN);
         if (len == (up ? SEQ_MAX_LEN : 1)) return;
         len += up ? 1 : -1;
@@ -1381,7 +1403,8 @@ static void sp_turn(uint8_t knob, bool up) {
 /* big knob held for RECORD_HOLD_MS: records what the pads play, and starts the sequence if it does not run */
 static void sp_record(void) {
     if (!sp_seq()) return;
-    ov = OV_NONE;
+    ov      = OV_NONE;
+    big_rec = sp_rec ? 3 : sp_pads ? 2 : 1;
     if (sp_rec) {
         sp_rec = false;
         return;
@@ -1395,6 +1418,8 @@ static void sp_record(void) {
 static void sp_big(bool down) {
     if (down) {
         big_down = true;
+        big_dir  = 0;
+        big_rec  = 0;
         big_used = sp_down != 0;
         if (!big_used && big_click && timer_elapsed32(big_at) < DOUBLE_TAP_MS) {
             big_used = true;
@@ -1784,7 +1809,7 @@ static bool sp_leds(void) {
     bool           beat  = clk_running && clk_count >= 0 ? (clk_count % 24) < 12 : (timer_read32() / SEQ_NO_CLOCK_BLINK_MS) & 1;
     const uint8_t *cur = sp_step(r, sp_last);
     if (sp_pads) {
-        uint8_t n = ov == OV_PAD_OCT ? pad_oct + 3 : ov == OV_PAD_VEL ? pad_vel + 1 : 0, per = bar_rows(r) - 1;
+        uint8_t n = ov == OV_PAD_OCT ? pad_oct + 3 : ov == OV_PAD_VEL ? pad_vel + 1 : ov == OV_SEQ_OCT ? (r[SEQ_HEAD + sp_bar * 2 + 1] >> 3) + 1 : 0, per = bar_rows(r) - 1;
         for (uint8_t i = 0; i < 16; i++) {
             uint8_t row = i / 4, col = i % 4;
             int16_t note = pad_pitch(r, i, pad_oct);
@@ -1826,7 +1851,7 @@ static bool sp_leds(void) {
         return true;
     }
     if (shown) { /* a value as a row of lit keys; the bar shown is white */
-        uint8_t n = shown == OV_BARS ? r[19] : shown == OV_LEN ? len : shown == OV_OCT ? step_oct(cur) + 2 : 4 - ((cur[2] >> STF_PROBA_SHIFT) & 3);
+        uint8_t n = shown == OV_BARS ? r[19] : shown == OV_LEN ? len : shown == OV_SEQ_OCT ? (r[SEQ_HEAD + sp_bar * 2 + 1] >> 3) + 1 : shown == OV_OCT ? step_oct(cur) + 2 : 4 - ((cur[2] >> STF_PROBA_SHIFT) & 3);
         for (uint8_t i = 0; i < 16; i++) {
             if (shown == OV_BARS && i == sp_bar) set_key_rgb(i / 4, i % 4, COLOR_STEP_PLAYING);
             else if (i < n) set_key_rgb(i / 4, i % 4, c[0], c[1], c[2]);
